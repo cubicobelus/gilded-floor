@@ -2613,7 +2613,7 @@ function departmentReport(L){
   get('Bar').out += L.cogsBar || 0;      // what the drinks themselves cost
   get('Dining').out += L.cogsFood || 0;  // what the food itself cost
   get('Investor').inc = 0;
-  get('Events').inc = L.events || 0; get('Events').out += L.eventCost || 0;
+  get('Events').inc = L.events || 0; get('Events').out += (L.eventCost || 0) + (L.licenses || 0);   // (licence fees sit with events)
   get('Gift shop').inc = L.gifts || 0; get('Gift shop').out += L.cogsGifts || 0;  // what the souvenirs cost
   // wages, split by what each role looks after
   Object.entries(staffCounts).forEach(([role, n])=>{
@@ -2817,7 +2817,7 @@ function buildEntrance(){
 buildEntrance();
 
 // ---------------- Placeholder machines ----------------
-function makeLabel(text){
+function makeLabel(text, tag){
   const c = document.createElement('canvas');
   c.width = 256; c.height = 64;
   const ctx = c.getContext('2d');
@@ -2828,7 +2828,10 @@ function makeLabel(text){
   ctx.fillStyle = '#f0e6d2';
   ctx.font = 'bold 26px Arial';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(text, 128, 32);
+  if(tag){   // a second, smaller gold line (a table in the High Limit Room)
+    ctx.font = 'bold 22px Arial'; ctx.fillText(text, 128, 22);
+    ctx.fillStyle = '#e6c34a'; ctx.font = 'bold 15px Arial'; ctx.fillText(tag, 128, 47);
+  } else ctx.fillText(text, 128, 32);
   const tex = new THREE.CanvasTexture(c);
   const mat = new THREE.SpriteMaterial({ map: tex, depthTest:false });
   const sprite = new THREE.Sprite(mat);
@@ -3565,6 +3568,8 @@ const BUILD_ITEMS = {
     desc:'Climbs to the upper floor (build one in the Building tab first). Guests and you can walk up; place it with both ends inside the room.' },
   wall:      { name:'Interior Wall',    cost:120, income:0,  radius:1.7,  category:'decoration', tab:'architecture',
     desc:'A 4m partition in your current wallpaper. Build rooms and boundaries; guests walk around it. Boosts Architecture stars.' },
+  hlroom:    { name:'High Limit Room',  cost:4000, income:0,  radius:7,    category:'decoration', tab:'architecture',
+    desc:'A 14 x 10 m zone of plum carpet roped off on three sides. While your licence is in good standing, tables inside play for double stakes and limits, and VIPs and whales head for them first. Place it over tables you already have. Needs a Basic licence.' },
 };
 
 const ROULETTE_POCKETS = 37;
@@ -4775,6 +4780,57 @@ function buildMachineMesh(key, nick, noMerge){
     const sag = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-1.98, 0.86, 0), new THREE.Vector3(0, 0.2, 0), new THREE.Vector3(1.98, 0.86, 0));
     g.add(new THREE.Mesh(new THREE.TubeGeometry(sag, 24, 0.035, 8, false), velvet));
     mesh = g; radius = 1.7; name = 'Velvet Ropes';
+  } else if(type === 'hlroom'){
+    // A 14 x 10 m floor zone (local x = long side, local z = depth; the long front side at +z is open): plum carpet inlay
+    // with a gold border, a brass post every two metres with velvet rope along the back and both short sides, and a small
+    // standing sign. All static (it merges into a few draws); only the sign face is kept apart so it can say SUSPENDED.
+    const g = new THREE.Group(), W = HL_ZONE_W, D = HL_ZONE_D, ins = 0.15;
+    const plum = new THREE.MeshStandardMaterial({ color:0x3a1530, roughness:0.95 });
+    const gold = new THREE.MeshStandardMaterial({ color:0xc9a227, metalness:0.7, roughness:0.3 });
+    const velvet = new THREE.MeshStandardMaterial({ color:0x7a1426, roughness:0.75 });
+    const carpet = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.02, D - 0.2), plum); carpet.position.y = 0.012; g.add(carpet);
+    [[0, -D/2 + 0.2, W - 0.4, 0.14], [0, D/2 - 0.2, W - 0.4, 0.14], [-W/2 + 0.2, 0, 0.14, D - 0.4], [W/2 - 0.2, 0, 0.14, D - 0.4]].forEach(([bx, bz, bw, bd])=>{
+      const b = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.03, bd), gold); b.position.set(bx, 0.015, bz); g.add(b);
+    });
+    // posts, walked round the three roped sides: front-left corner, up the left side, along the back, down the right side
+    const path = [];
+    const x0 = -W/2 + ins, x1 = W/2 - ins, zb = -D/2 + ins, zf = D/2 - ins;
+    for(let k = 0; k <= 5; k++) path.push([x0, zf - k * (zf - zb) / 5]);
+    for(let k = 1; k <= 6; k++) path.push([x0 + k * (x1 - x0) / 6, zb]);
+    for(let k = 1; k <= 5; k++) path.push([x1, zb + k * (zf - zb) / 5]);
+    const postGeo = new THREE.CylinderGeometry(0.045, 0.06, 0.95, 8), baseGeo = new THREE.CylinderGeometry(0.16, 0.18, 0.05, 10), capGeo = new THREE.SphereGeometry(0.075, 8, 6);
+    path.forEach(([px, pz])=>{
+      const post = new THREE.Mesh(postGeo, gold); post.position.set(px, 0.5, pz);
+      const base = new THREE.Mesh(baseGeo, gold); base.position.set(px, 0.025, pz);
+      const cap = new THREE.Mesh(capGeo, gold); cap.position.set(px, 1.0, pz);
+      g.add(post, base, cap);
+    });
+    for(let i = 0; i + 1 < path.length; i++){
+      const a = path[i], b = path[i + 1];
+      const sag = new THREE.QuadraticBezierCurve3(new THREE.Vector3(a[0], 0.86, a[1]), new THREE.Vector3((a[0] + b[0]) / 2, 0.22, (a[1] + b[1]) / 2), new THREE.Vector3(b[0], 0.86, b[1]));
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(sag, 8, 0.032, 6, false), velvet));
+    }
+    // the standing sign, front-left, facing out of the open side
+    const sx = -W/2 + 1.4, sz = D/2 - 0.7;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.05, 8), gold); pole.position.set(sx, 0.55, sz);
+    const sbase = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.05, 12), gold); sbase.position.set(sx, 0.03, sz);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.54, 0.05), gold); frame.position.set(sx, 1.3, sz);
+    g.add(pole, sbase, frame);
+    const signTex = (txt, bg, fg)=>{
+      const c = document.createElement('canvas'); c.width = 256; c.height = 112;
+      const x = c.getContext('2d');
+      x.fillStyle = bg; x.fillRect(0, 0, 256, 112);
+      x.strokeStyle = fg; x.lineWidth = 5; x.strokeRect(6, 6, 244, 100);
+      x.fillStyle = fg; x.font = 'bold 40px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      if(x.measureText(txt).width > 220) x.font = 'bold ' + Math.floor(40 * 220 / x.measureText(txt).width) + 'px Georgia, serif';   // fit the board
+      x.fillText(txt, 128, 58);
+      const t = new THREE.CanvasTexture(c); return t;
+    };
+    const texOn = signTex('HIGH LIMIT', '#2a0f24', '#e6c34a'), texOff = signTex('SUSPENDED', '#3a0d12', '#ff8a7a');
+    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.46), new THREE.MeshBasicMaterial({ map: texOn }));
+    signFace.position.set(sx, 1.3, sz + 0.03); signFace.userData.keep = true; g.add(signFace);
+    parts = { signFace, signOn: texOn, signOff: texOff };
+    mesh = g; radius = 7; name = 'High Limit Room';
   } else if(OFFICE_INFO[type]){
     // a small back-office booth: desk, glowing screen, chair, and a sign behind.
     // Scaled up (~1.25x) and the sign pushed back - reported as looking small next to the clerk who
@@ -5119,7 +5175,7 @@ function makeColliders(type, x, z, rotation, radius){
   // or place one over anything else, despite it visually being nowhere near floor level). Fixing it
   // at the source instead - an empty collider list - covers all of that at once and can't be missed
   // again by some future fourth consumer the same way the old scattered exemptions could be.
-  if(type === 'chandelier') return [];
+  if(type === 'chandelier' || type === 'hlroom') return [];   // (the High Limit Room is a zone on the floor: nothing in it is blocked, ropes included)
   if(type === 'lift'){
     const out = [], sn = Math.sin(rotation), cs = Math.cos(rotation);
     const put = (lx, lz)=> out.push({ x: x + lx*cs + lz*sn, z: z - lx*sn + lz*cs, r: 0.34 });
@@ -5184,7 +5240,7 @@ function placeMachine(key, x, z, rotation=0, nickArg, level=0){
   const yOffset = type === 'lift' ? 0 : level * LEVEL_H;
   mesh.position.set(x, yOffset, z);
   mesh.rotation.y = rotation;
-  if(type !== 'wall' && type !== 'room' && type !== 'stairs' && type !== 'lift' && type !== 'chandelier' && type !== 'ropes'){
+  if(type !== 'wall' && type !== 'room' && type !== 'stairs' && type !== 'lift' && type !== 'chandelier' && type !== 'ropes' && type !== 'hlroom'){
     const sz = Math.max(1.6, radius * 3.4);
     gfLod(mesh).vfar.push(addBlob(mesh, SHADOW_MAT_MACHINE, sz, 0.02, 1));
   }
@@ -5229,7 +5285,7 @@ function placeMachine(key, x, z, rotation=0, nickArg, level=0){
   if(type === 'stairs' || type === 'lift') refreshLevels();
   refreshPilasters();
   if(type === 'room'){ const rm = machines[machines.length-1]; rm.room = newRoomState(item.tier); rebuildRoomInterior(rm); updateRoomLamp(rm); rm.parts.door.visible = !casinoClosed; }
-  gfFreezeMachine(machines[machines.length-1]); machGrid = null;
+  gfFreezeMachine(machines[machines.length-1]); machGrid = null; hlZoneCache = null;
   // The desk comes with Bronze already running - there's no reason to sell someone the stand and then
   // separately charge them to switch it on. Only bumps clubLevel up, never down, so re-placing a second
   // desk (or loading a save where it's already ahead) can never undo further upgrades.
@@ -5241,7 +5297,7 @@ function removeMachine(m){
   scene.remove(m.label);
   const idx = machines.indexOf(m);
   if(idx !== -1) machines.splice(idx, 1);
-  machGrid = null;
+  machGrid = null; hlZoneCache = null;
   if(m.type === 'wall') recomputeWallChains();
   if(m.type === 'stairs' || m.type === 'lift') refreshLevels();
   refreshPilasters();
@@ -5805,7 +5861,7 @@ function settleDayFinances(dayNet){
 addCash(0);
 
 // Running ledger for the end-of-day breakdown: where money came from and where it went.
-function newLedger(){ return { slotWon:0, slotPaid:0, tableWon:0, tablePaid:0, atmFees:0, wages:0, upkeep:0, bribes:0, theft:0, debtRepaid:0, personalWon:0, personalLost:0, rooms:0, food:0, drinks:0, cage:0, purchases:0, cogs:0, cogsBar:0, cogsFood:0, events:0, eventCost:0, gifts:0, cogsGifts:0 }; }
+function newLedger(){ return { slotWon:0, slotPaid:0, tableWon:0, tablePaid:0, atmFees:0, wages:0, upkeep:0, bribes:0, theft:0, debtRepaid:0, personalWon:0, personalLost:0, rooms:0, food:0, drinks:0, cage:0, purchases:0, cogs:0, cogsBar:0, cogsFood:0, events:0, eventCost:0, licenses:0, gifts:0, cogsGifts:0 }; }
 let ledger = newLedger();
 // Money spent buying things (machines, hires, training, upgrades, floor, parking, wallpaper, club tiers, room furnishing). Only used so the day report can say how much of a day's net went on purchases.
 function spendOn(amount){ addCash(-amount); ledger.purchases += amount; }
@@ -6153,6 +6209,7 @@ function updatePeakLabel(){
 }
 function updateDayNight(dt){
   dayTime += dt;
+  licenseTick();
   updatePeakLabel();
   const cyclePos = dayTime / DAY_LENGTH;
   hemi.intensity = 0.3 + 0.15*Math.sin(cyclePos*Math.PI*2 - Math.PI/2) + 0.15;
@@ -6161,6 +6218,7 @@ function updateDayNight(dt){
     dayTime = 0;
     ageRegulars();
     payDay();
+    licenseDayEnd();
     settleDayFinances(dayCashChange()); // investor repayment / days-in-the-red bookkeeping first, so the report includes it
     const dayNet = Math.round(dayCashChange());
     const guestsToday = totalGuestsServed - dayStartGuestsServed;
@@ -6191,10 +6249,10 @@ function showDaySummary(day, net, guests, L, S){
   const plain = (label, value)=> `<div style="display:flex;justify-content:space-between;gap:16px;"><span>${label}</span><span>${value}</span></div>`;
   const slotNet = L.slotWon - L.slotPaid, tableNet = L.tableWon - L.tablePaid;
   const personalNet = L.personalWon - L.personalLost; // your own bets come out of / go into your cash directly
-  const known = slotNet + tableNet + L.atmFees + L.rooms + L.food + L.drinks + L.cage + (L.events || 0) + (L.gifts || 0) - L.wages - L.upkeep - L.bribes - L.theft - L.debtRepaid - L.purchases - (L.eventCost || 0) - (L.cogs || 0) + personalNet;
+  const known = slotNet + tableNet + L.atmFees + L.rooms + L.food + L.drinks + L.cage + (L.events || 0) + (L.gifts || 0) - L.wages - L.upkeep - L.bribes - L.theft - L.debtRepaid - L.purchases - (L.eventCost || 0) - (L.licenses || 0) - (L.cogs || 0) + personalNet;
   const other = net - known; // building, selling, expanding, ads, etc.
   const takenIn = L.slotWon + L.tableWon, paidOut = L.slotPaid + L.tablePaid;
-  const otherMinus = (L.cogs || 0) + (L.eventCost || 0) + L.wages + L.upkeep + L.bribes + L.theft + L.debtRepaid + L.purchases + Math.max(0, -other) + Math.max(0, -personalNet);
+  const otherMinus = (L.cogs || 0) + (L.eventCost || 0) + (L.licenses || 0) + L.wages + L.upkeep + L.bribes + L.theft + L.debtRepaid + L.purchases + Math.max(0, -other) + Math.max(0, -personalNet);
   const otherPlus = L.atmFees + L.rooms + L.food + L.drinks + L.cage + (L.events || 0) + (L.gifts || 0) + Math.max(0, other) + Math.max(0, personalNet);
   const barBonus = (L.slotWon + L.tableWon) * (1 - 1/amenitySpendMultiplier());
   const repDelta = reputation - S.repStart;
@@ -6253,6 +6311,7 @@ function showDaySummary(day, net, guests, L, S){
       ${L.debtRepaid > 0 ? row('Investor repayment', L.debtRepaid, -1) : ''}
       ${L.purchases > 0 ? row('Purchases', L.purchases, -1) : ''}
       ${(L.eventCost || 0) > 0 ? row('Event fees', L.eventCost, -1) : ''}
+      ${(L.licenses || 0) > 0 ? row('Licence fees', L.licenses, -1) : ''}
       ${Math.abs(other) >= 1 ? row('Ads, comps, loans &amp; other', other, other > 0 ? 1 : -1) : ''}
     </div>
     <div style="${box}">${sh('By department')}${departmentTable(L)}</div>`;
@@ -6393,11 +6452,10 @@ function eventBoost(){
 }
 function eventReadiness(rows){ const r = rows.filter(x => !x.required); return r.length ? r.filter(x => x.ok).length / r.length : 1; }
 function headlineRows(){
-  const guards = staffNPCs.filter(s => s.type === 'security').length;
   return [
     { label:'A Stage on the floor', required:true, ok: !!eventStage(), gripe:'there was no stage' },
     { label:'A staffed bar', ok: machines.some(m => m.type === 'bar' && isStaffed(m)), gripe:'the bar had nobody serving' },
-    { label:'Security on duty', ok: guards >= 1 && roleLoad('security') <= 1, gripe:'too few security guards for the crowd' },
+    { label:'Security on duty', ok: securityOnDuty(), gripe:'too few security guards for the crowd' },
     { label:'A Lounge', ok: machines.some(m => m.type === 'lounge'), gripe:'nowhere to sit (no Lounge)' },
     { label:'Restrooms', ok: machines.some(m => m.type === 'restroom'), gripe:'no restrooms' },
   ];
@@ -6513,12 +6571,12 @@ function tourneyBlinds(level){
 // A staffed Hold'em table (the assigned dealer, not whether they are at their post this second).
 function tourneyTables(){ return machines.filter(m => m.type === 'holdem' && (m.staffer || houseDealerOn())); }
 function tourneyRows(){
-  const guards = staffNPCs.filter(s => s.type === 'security').length, n = tourneyTables().length;
+  const n = tourneyTables().length;
   return [
     { label:"A Hold'em table with a dealer", required:true, ok: n >= 1, gripe:"there was no Hold'em table" },
     { label:"A second Hold'em table with a dealer", ok: n >= 2, gripe:'only one table for the whole field' },
     { label:'A staffed bar', ok: machines.some(m => m.type === 'bar' && isStaffed(m)), gripe:'the bar had nobody serving' },
-    { label:'Security on duty', ok: guards >= 1 && roleLoad('security') <= 1, gripe:'too few security guards for the crowd' },
+    { label:'Security on duty', ok: securityOnDuty(), gripe:'too few security guards for the crowd' },
     { label:'Restrooms', ok: machines.some(m => m.type === 'restroom'), gripe:'no restrooms' },
   ];
 }
@@ -6819,14 +6877,14 @@ function tourneyPrize(e, amt, msg){
 const HIROLL_UNLOCK = 27500;
 function hirollTables(){ return machines.filter(m => BUILD_ITEMS[m.key] && BUILD_ITEMS[m.key].style === 'highroller' && (m.staffer || houseDealerOn())); }
 function hirollRows(){
-  const guards = staffNPCs.filter(x => x.type === 'security').length, n = hirollTables().length;
+  const n = hirollTables().length;
   return [
     { label:'A High Roller table with a dealer', required:true, ok: n >= 1, gripe:'there was no High Roller table' },
     { label:'Two more High Roller tables with dealers', ok: n >= 3, gripe:'too few High Roller tables for the guests of honour' },
     { label:'A VIP Lounge', ok: machines.some(m => m.type === 'viplounge'), gripe:'nowhere private for the guests of honour' },
     { label:'A free Suite for the guests of honour', ok: hotelRooms().some(m => m.room.tier === 'suite' && !m.room.occupant && !m.room.dirty), gripe:'no suite ready for the guests of honour' },
     { label:'A staffed bar', ok: machines.some(m => m.type === 'bar' && isStaffed(m)), gripe:'the bar had nobody serving' },
-    { label:'Security on duty', ok: guards >= 1 && roleLoad('security') <= 1, gripe:'too few security guards for the crowd' },
+    { label:'Security on duty', ok: securityOnDuty(), gripe:'too few security guards for the crowd' },
   ];
 }
 // The night's state lives in hirollState from the first invitee (boost hour) to the end, so takings count from their arrival.
@@ -6876,6 +6934,137 @@ function hirollAdvance(dt, readiness){
     if(net > 2000) logEvent(`${g.npc.name} leaves $${net.toLocaleString()} up`, '#e08a8a');
     else if(net < -2000) logEvent(`${g.npc.name} leaves $${(-net).toLocaleString()} behind`, '#8fd6a8');
   });
+}
+// ----- Licences: paid permits that open new content (only the Basic tier is on sale in this build) -----
+// A licence is bought once, cannot be sold, costs a fee every day and is audited every 7 days. It only gates NEW things:
+// nothing a save already has is ever locked by it.
+const LICENSES = {
+  basic:   { name:'Basic',   unlock:40000,  cost:5000,   fee:100,  opens:'High Limit Room', onSale:true },
+  gaming:  { name:'Gaming',  unlock:100000, cost:15000,  fee:250,  opens:'Penthouse suites and a VIP host' },
+  premium: { name:'Premium', unlock:250000, cost:40000,  fee:600,  opens:"The Main Event and a New Year's gala" },
+  royal:   { name:'Royal',   unlock:500000, cost:100000, fee:1500, opens:'A Private Salon and invitations' },
+};
+const LICENSE_ORDER = ['basic', 'gaming', 'premium', 'royal'];
+const LICENSE_AUDIT_DAYS = 7, LICENSE_AUDIT_TIME = DAY_LENGTH * 6 / 24, LICENSE_SUSPEND_DAYS = 3, LICENSE_PASS_REP = 2;   // audits run at 14:00 (the day starts at 8:00)
+const HL_ZONE_W = 14, HL_ZONE_D = 10;
+let licenseHeld = null;            // key of the licence held, or null
+let licenseDayBought = 0, licenseNextAudit = 0, licenseFails = 0, licenseSuspendedUntil = 0;
+let licenseLastAudit = null;       // { day, ok } of the latest audit
+let rigCaughtDay = -999;           // the last day an inspector caught a rigged machine
+let licenseWasSuspended = false, licenseTickN = 0, hlZoneCache = null;
+function licenseSuspended(){ return licenseHeld !== null && currentDay < licenseSuspendedUntil; }
+function licenseInForce(){ return licenseHeld !== null && currentDay >= licenseSuspendedUntil; }
+function licenseDailyFee(){ return licenseHeld !== null ? LICENSES[licenseHeld].fee : 0; }
+// The same rule the event readiness rows use.
+function securityOnDuty(){ return staffNPCs.filter(s => s.type === 'security').length >= 1 && roleLoad('security') <= 1; }
+// The four things an audit looks at, judged on the floor as it is right now.
+function licenseChecks(){
+  const noDealer = machines.filter(m => needsDealer(m) && !(m.staffer || houseDealerOn())).length;
+  // Rooms waiting for a housekeeper are normal turnover at 14:00 (a well-run hotel has a third of them dirty then),
+  // so the audit asks whether housekeeping is staffed for the rooms (one per 15, the Staff tab's own rule), not for spotless rooms.
+  const dirty = hotelRooms().length && roleLoad('housekeeper') > 1 ? 1 : 0;
+  const noLoo = !machines.some(m => m.type === 'restroom');
+  const since = currentDay - rigCaughtDay, secOk = securityOnDuty();
+  return [
+    { id:'dealers', label:'Every table has its dealer', ok: noDealer === 0,
+      note: noDealer ? noDealer + (noDealer === 1 ? ' table has' : ' tables have') + ' no dealer' : '', gripe:'a table had no dealer' },
+    { id:'security', label:'Enough security for the crowd', ok: secOk,
+      note: secOk ? '' : 'too few security guards', gripe:'too few security guards for the crowd' },
+    { id:'rigging', label:'No rigging caught this week', ok: since >= LICENSE_AUDIT_DAYS,
+      note: since >= LICENSE_AUDIT_DAYS ? '' : 'caught ' + (since <= 0 ? 'today' : since + (since === 1 ? ' day ago' : ' days ago')), gripe:'rigging was caught this week' },
+    { id:'clean', label:'Restrooms on the floor, housekeeping staffed', ok: dirty === 0 && !noLoo,
+      note: noLoo ? 'no restrooms' : dirty ? 'too few housekeepers for the rooms' : '', gripe: noLoo ? 'there were no restrooms' : 'too few housekeepers for the hotel rooms' },
+  ];
+}
+function buyLicense(key){
+  const L = LICENSES[key];
+  if(!L || !L.onSale || licenseHeld !== null || lifetimeRevenue() < L.unlock || cash < L.cost) return false;
+  spendOn(L.cost);
+  licenseHeld = key; licenseDayBought = currentDay; licenseNextAudit = currentDay + LICENSE_AUDIT_DAYS; licenseFails = 0; licenseSuspendedUntil = 0; licenseLastAudit = null;
+  logEvent(`${L.name} licence bought: the ${L.opens} is now open to build. First audit on Day ${licenseNextAudit}`, '#e6c34a');
+  playSound('achievement');
+  return true;
+}
+function runLicenseAudit(){
+  const failed = licenseChecks().filter(c => !c.ok);
+  licenseLastAudit = { day: currentDay, ok: failed.length === 0 };
+  licenseNextAudit = currentDay + LICENSE_AUDIT_DAYS;
+  if(!failed.length){
+    licenseFails = 0; reputation = Math.min(100, reputation + LICENSE_PASS_REP);
+    logEvent(`Licence audit passed on Day ${currentDay}: reputation +${LICENSE_PASS_REP}`, '#8fd6a8'); playSound('ding');
+    return;
+  }
+  const names = failed.map(c => c.gripe).join('; ');
+  licenseFails++;
+  if(licenseFails >= 2){
+    licenseFails = 0; licenseSuspendedUntil = currentDay + LICENSE_SUSPEND_DAYS;
+    logEvent(`Licence audit failed again (${names}). The licence is suspended until Day ${licenseSuspendedUntil}: the High Limit Room is closed`, '#e08a8a');
+  } else logEvent(`Licence audit failed: ${names}. This is a warning: fail the next one and the licence is suspended`, '#e08a8a');
+  playSound('lose');
+}
+// Called from the day rollover, before the day's ledger is closed: the fee is due whether or not the licence is suspended.
+function licenseDayEnd(){
+  const fee = licenseDailyFee();
+  if(fee > 0){ addCash(-fee); ledger.licenses = (ledger.licenses || 0) + fee; }
+}
+function licenseTick(){
+  if(licenseHeld === null && lifetimeRevenue() >= LICENSES.basic.unlock) tip('licenseReady', `Lifetime revenue has passed $${LICENSES.basic.unlock.toLocaleString()}: the Basic licence is on sale in the Events tab [8]. It opens the High Limit Room.`);
+  if(licenseHeld !== null){
+    if(currentDay >= licenseNextAudit && dayTime >= LICENSE_AUDIT_TIME){
+      if(casinoClosed){ licenseNextAudit = currentDay + 1; logEvent('The licence audit was put off a day: the casino was closed at 14:00', '#9fb3a8'); }
+      else runLicenseAudit();
+    }
+    const sus = licenseSuspended();
+    if(licenseWasSuspended && !sus) logEvent('The licence suspension is over: the High Limit Room is open again', '#8fd6a8');
+    licenseWasSuspended = sus;
+  } else licenseWasSuspended = false;
+  if(++licenseTickN % 20 === 0){ refreshHlLabels(); updateHlSigns(); }
+}
+// ---- the High Limit Room ----
+function hlZones(){ return hlZoneCache || (hlZoneCache = machines.filter(m => m.type === 'hlroom')); }
+function hlTable(m){ return m.category === 'gambling' && !isSlotLike(m) && m.type !== 'holdem'; }   // tables only: not slots, wheels or Hold'em
+// Live from position, so moving or selling the zone or a table just works. Only while the licence is in good standing.
+function inHighLimit(m){
+  if(licenseHeld === null || currentDay < licenseSuspendedUntil || !hlTable(m)) return false;
+  const Z = hlZones();
+  for(let i = 0; i < Z.length; i++){
+    const z = Z[i]; if((z.level || 0) !== (m.level || 0)) continue;
+    const dx = m.x - z.x, dz = m.z - z.z, c = Math.cos(z.rotation || 0), sn = Math.sin(z.rotation || 0);
+    if(Math.abs(dx * c - dz * sn) <= HL_ZONE_W / 2 && Math.abs(dx * sn + dz * c) <= HL_ZONE_D / 2) return true;
+  }
+  return false;
+}
+function hlMult(m){ return inHighLimit(m) ? 2 : 1; }
+function hlSignPos(z){ const lx = -HL_ZONE_W / 2 + 1.4, lz = HL_ZONE_D / 2 - 0.7, c = Math.cos(z.rotation || 0), sn = Math.sin(z.rotation || 0); return { x: z.x + lx * c + lz * sn, z: z.z - lx * sn + lz * c }; }
+function hlOverEntrance(cx, cz, ext){ return Math.abs(cx) - ext.hx < DOOR_HALF + 1 && cz + ext.hz > ROOM_FRONT_Z - 5; }
+function updateHlSigns(){
+  const off = licenseSuspended();
+  hlZones().forEach(z => { const sf = z.parts && z.parts.signFace; if(sf) sf.material.map = off ? z.parts.signOff : z.parts.signOn; });
+}
+// "High limit" on the name plate of a table that is playing at the doubled limits.
+function refreshHlLabels(){
+  for(let i = 0; i < machines.length; i++){
+    const m = machines[i]; if(!hlTable(m)) continue;
+    const want = inHighLimit(m);
+    if(want === !!m._hl) continue;
+    m._hl = want;
+    const lab = makeLabel(m.nick || m.name, want ? 'HIGH LIMIT' : undefined);
+    lab.position.copy(m.label.position); lab.visible = m.label.visible;
+    scene.remove(m.label); if(m.label.material){ if(m.label.material.map) m.label.material.map.dispose(); m.label.material.dispose(); }
+    scene.add(lab); m.label = lab;
+  }
+}
+function licenseSaveState(){ return { license: { held: licenseHeld, bought: licenseDayBought, next: licenseNextAudit, fails: licenseFails, susp: licenseSuspendedUntil, last: licenseLastAudit, rig: rigCaughtDay } }; }
+function licenseResetState(){ licenseHeld = null; licenseDayBought = 0; licenseNextAudit = 0; licenseFails = 0; licenseSuspendedUntil = 0; licenseLastAudit = null; rigCaughtDay = -999; licenseWasSuspended = false; hlZoneCache = null; }
+function licenseLoadState(data){
+  licenseResetState();
+  const L = data.license;
+  if(!L || typeof L !== 'object' || !LICENSES[L.held]) return;   // a save from before licences: none held
+  const n = (v, d) => Number.isFinite(v) ? v : d;
+  licenseHeld = L.held; licenseDayBought = n(L.bought, 1); licenseNextAudit = n(L.next, currentDay + LICENSE_AUDIT_DAYS);
+  licenseFails = Math.max(0, n(L.fails, 0)); licenseSuspendedUntil = n(L.susp, 0); rigCaughtDay = n(L.rig, -999);
+  licenseLastAudit = (L.last && Number.isFinite(L.last.day)) ? { day: L.last.day, ok: !!L.last.ok } : null;
+  licenseWasSuspended = licenseSuspended();
 }
 // ----- the data table -----
 const EVENTS = {
@@ -7441,7 +7630,7 @@ let densityAvg = null, densityAt = 0;
 // Retail-Tycoon-style scoring: five categories, each 0-5 stars, averaged into an overall score.
 function computeCasinoStars(){
   const amenityCount = machines.filter(m=>m.category==='amenity' && !OFFICE_INFO[m.type]).length;
-  const decorationCount = machines.filter(m=>m.category==='decoration' && m.type!=='wall' && m.type!=='stairs' && m.type!=='lift').length;
+  const decorationCount = machines.filter(m=>m.category==='decoration' && m.type!=='wall' && m.type!=='stairs' && m.type!=='lift' && m.type!=='hlroom').length;
   const wallCount = machines.filter(m=>m.type==='wall').length;
   const gamblingMachines = machines.filter(m=>m.category==='gambling');
   const distinctTypes = new Set(gamblingMachines.map(m=>m.type)).size;
@@ -8449,7 +8638,7 @@ function renameMachine(m, text){
   m.upFx = null; m._cwMats = null; m._cwApplied = undefined; m.brokenSign = null;
   if(m.broken) setBrokenSign(m, true);
   if(SLOT_CATALOG[m.type]) refreshSlotDisplay(m);
-  const lab = makeLabel(text); lab.position.copy(m.label.position); lab.visible = m.label.visible;
+  const lab = makeLabel(text, m._hl ? 'HIGH LIMIT' : undefined); lab.position.copy(m.label.position); lab.visible = m.label.visible;
   scene.remove(m.label); scene.add(lab); m.label = lab;
   logEvent(`Renamed to ${text}`, '#e6c34a');
   return true;
@@ -8725,6 +8914,7 @@ function isUnlocked(key){
   if(typeof devUnlockAll !== 'undefined' && devUnlockAll) return true;
   if(sandbox && !((key === 'stairs' || key === 'lift') && !upperBuilt)) return true;
   if(OFFICE_INFO[key]) return officeUnlocked.has(key) || officesGranted;
+  if(key === 'hlroom') return licenseHeld !== null;
   if(key === 'viplounge' && reputation < VIP_LOUNGE_REP_REQUIREMENT) return false;
   if((key === 'stairs' || key === 'lift') && !upperBuilt) return false; // nothing to climb to yet
   return lifetimeRevenue() >= (UNLOCK_THRESHOLDS[key] || 0);
@@ -8735,6 +8925,7 @@ function unlockNoteFor(key){
   }
   if(key === 'stairs' || key === 'lift') return 'Build an upper floor first (Building tab)';
   if(OFFICE_INFO[key]) return 'Unlocks with ' + OFFICE_INFO[key].unlock;
+  if(key === 'hlroom') return 'Needs a Basic licence (Events tab)';
   return `Unlocks at $${(UNLOCK_THRESHOLDS[key] || 0).toLocaleString()} lifetime revenue`;
 }
 
@@ -8820,7 +9011,7 @@ function returnMovedMachine(){
   applyMachineState(machines[machines.length - 1], md);
 }
 // Offices and the hotel Front Desk are one-per-casino: a second one would just sit there redundant.
-function isSingleInstance(key){ return !!OFFICE_INFO[key] || key === 'frontdesk'; }
+function isSingleInstance(key){ return !!OFFICE_INFO[key] || key === 'frontdesk' || key === 'hlroom'; }
 // Valet parking stops helping after 3 (effectiveParkingCapacity counts at most 9 spots), so it is limited to 3.
 const VALET_LIMIT = 3;
 function buildLimit(key){ return key === 'valet' ? VALET_LIMIT : isSingleInstance(key) ? 1 : Infinity; }
@@ -9179,7 +9370,7 @@ const SNAP_MAGNET = 2.4; // how close a big footprint has to get before it click
 // neighbor-relative magnet system below - see snapPlacement for why.
 const WALL_GRID = 4;
 function axisAligned(rot){ const s = Math.abs(Math.sin(rot)), c = Math.abs(Math.cos(rot)); return s < 0.01 || c < 0.01; }
-function quarterTurnItem(key){ const it = BUILD_ITEMS[key]; return !!it && (it.base === 'room' || key === 'stairs' || key === 'wall' || key === 'ropes'); }
+function quarterTurnItem(key){ const it = BUILD_ITEMS[key]; return !!it && (it.base === 'room' || key === 'stairs' || key === 'wall' || key === 'ropes' || key === 'hlroom'); }
 function itemHalfExtents(key, rot){
   const it = BUILD_ITEMS[key] || {};
   let w = it.radius * 2, d = it.radius * 2;
@@ -9187,6 +9378,7 @@ function itemHalfExtents(key, rot){
   else if(key === 'stairs'){ w = STAIR_W; d = STAIR_L; }
   else if(key === 'wall'){ w = 4; d = 0.4; }
   else if(key === 'ropes'){ w = 4; d = 0.3; }
+  else if(key === 'hlroom'){ w = HL_ZONE_W; d = HL_ZONE_D; }
   const swap = Math.abs(Math.sin(rot)) > 0.5;
   return { hx: (swap ? d : w) / 2, hz: (swap ? w : d) / 2 };
 }
@@ -9304,6 +9496,8 @@ function updateGhost(){
   const gr = BUILD_ITEMS[buildType].radius;
   const gcols = makePlacementCols(buildType, cx, cz, rot, gr);
   machines.forEach(m=>{
+    if(m.type === 'hlroom') return;   // a zone never blocks anything placed inside it
+    if(buildType === 'hlroom' && !(m.type === 'wall' || m.type === 'stairs' || m.type === 'lift' || m.type === 'room')) return;   // it may go over tables and the like
     // stairs AND lifts occupy both floors - a lift's own mesh already spans both (built with a
     // [0, LEVEL_H].forEach loop), but this check only ever exempted stairs from the same-floor
     // requirement, so a lift recorded on one floor could be built straight through by something
@@ -9334,6 +9528,7 @@ function updateGhost(){
     : gcols.every(a => a.x - a.r >= ROOM_LEFT_X && a.x + a.r <= ROOM_RIGHT_X && a.z - a.r >= ROOM_BACK_Z && a.z + a.r <= ROOM_FRONT_Z);
   if(!fits){ valid = false; reason = 'inside a wall'; }
   if(OFFICE_INFO[buildType] && machines.some(m => m.type === buildType)){ valid = false; reason = 'you only need one'; }
+  if(buildType === 'hlroom' && hlOverEntrance(cx, cz, ext) && lvl === 0){ valid = false; reason = 'it would block the entrance'; }
   if(isStairs){
     const s = { x:cx, z:cz, rotation:rot }, e1 = stairWorld(s, 0, STAIR_L/2 + 1.3), e2 = stairWorld(s, 0, -(STAIR_L/2 + 1.3));
     if(!upperBuilt){ valid = false; reason = 'build the Upper Floor first (Building tab)'; }
@@ -9359,7 +9554,8 @@ function raycastClosestMachine(maxDist=5){
   const lvl = playerLevel();
   machines.forEach(m=>{
     if((m.level || 0) !== lvl) return;
-    const dx = m.x-camera.position.x, dz = m.z-camera.position.z;
+    const sp = m.type === 'hlroom' ? hlSignPos(m) : m;   // a 14 x 10 m zone is picked by its standing sign, not its centre
+    const dx = sp.x-camera.position.x, dz = sp.z-camera.position.z;
     const dist = Math.sqrt(dx*dx+dz*dz);
     if(dist < closestDist){
       const dir = new THREE.Vector3(dx,0,dz).normalize();
@@ -9617,9 +9813,9 @@ function startBetChoice(m){
     const unit = slotUnit(m), cfg = SLOT_CATALOG[m.type];
     game = { kind:'betChoice', m, bet: unit*2, step: unit, minBet: unit, maxBet: unit*cfg.maxCredits, unit };
   } else {
-    const mult = m.stakeMult || 1;
+    const mult = (m.stakeMult || 1) * hlMult(m);
     const base = Math.max(5, Math.round(m.income * 2 * mult));
-    game = { kind:'betChoice', m, bet: base, step: Math.max(5, Math.round(base*0.25)), maxBet: Math.max(base*8, m.income * 60 * (m.limitMult || 1)) };
+    game = { kind:'betChoice', m, bet: base, step: Math.max(5, Math.round(base*0.25)), maxBet: Math.max(base*8, m.income * 60 * (m.limitMult || 1) * hlMult(m)) };
   }
   // keep whatever stake you last played at this machine instead of resetting it every round
   if(m.lastBet !== undefined){
@@ -10136,7 +10332,7 @@ function guestSuitsMachine(npc, m){
   if(m.closed || m.broken) return false; // shut down by the inspectors, or broken down
   if(needsService(m) && Math.random() < 0.45){ gripe('brokenKit', 0.12); return false; } // it looks rough - most guests walk past
   if(isSlotLike(m) && managerAtMachine(m)) return false; // you're sitting there
-  if(isHighRollerMachine(m) && npc.startingWallet < 350) return false;
+  if((isHighRollerMachine(m) || inHighLimit(m)) && npc.startingWallet < 350) return false;
   if(m.type === 'holdem' && npc.wallet < holdemBB(m) * HOLDEM_MIN_BUYIN_BB) return false; // can't cover a buy-in
   if(m.type === 'holdem' && m.hd && m.hd.tour) return false; // reserved for the Poker tournament
   if(npc.hiroll && (!isSeatedTable(m) || m.type === 'holdem')) return false; // a High-roller night's guests of honour play tables, never slots
@@ -10168,7 +10364,8 @@ function findGambleSpot(npc){
   if(candidates.length === 0){ gripe('nothingNew', 0.12); return null; }
   // a whale specifically seeks out High Roller tables and high-limit slots when there are any free -
   // falls back to the normal pool if the floor doesn't have one yet, rather than standing idle
-  const hrOnly = (npc.wantsMaxBet || npc.hiroll) ? candidates.filter(isHighRollerMachine) : null;   // (a High-roller night's guests of honour head for the High Roller tables too)
+  let hrOnly = (npc.wantsMaxBet || npc.hiroll) ? candidates.filter(isHighRollerMachine) : null;
+  if(npc.isVIP || npc.wantsMaxBet){ const zoneTables = candidates.filter(inHighLimit); if(zoneTables.length) hrOnly = zoneTables; }   // VIPs and whales try the High Limit Room first   // (a High-roller night's guests of honour head for the High Roller tables too)
   const pool0 = hrOnly && hrOnly.length ? hrOnly : candidates;
   pool0.sort((a,b)=>{
     // tables with a dealer standing at them feel "closer" - guests are drawn to them
@@ -10555,10 +10752,11 @@ function computeBet(actor, m, play){
     return bet;
   }
   const tableStake = (!isSlotLike(m) && !(m.limitMult > 1)) ? 2 : 1; // regular table games play for twice the stake (High Roller tables have their own)
-  let tableCap = Math.min(m.income * 6 * (m.limitMult || 1), (30 + 470 * stakeStage()) * (m.limitMult || 1)) * tableStake; // table limit, and a young casino's limits start low
+  const hl = hlMult(m);   // High Limit Room: stakes and limits doubled on top of the table's own
+  let tableCap = Math.min(m.income * 6 * (m.limitMult || 1) * hl, (30 + 470 * stakeStage()) * (m.limitMult || 1) * hl) * tableStake; // table limit, and a young casino's limits start low
   if(actor) tableCap = Math.min(tableCap, bankBetLimit());
   if(actor && actor.wantsMaxBet) return Math.min(tableCap, actor.wallet);
-  let bet = m.income * BET_SCALE * (m.stakeMult || 1) * tableStake * (0.6 + Math.random()*0.9);
+  let bet = m.income * BET_SCALE * (m.stakeMult || 1) * hl * tableStake * (0.6 + Math.random()*0.9);
   if(!isSlotLike(m)) bet *= 1 + (isStaffed(m) ? 0.15 * machinePower(m) : 0); // a dealer at the table matters most
   bet *= chaseFactor(actor);
   bet *= amenitySpendMultiplier();
@@ -12586,7 +12784,7 @@ function updatePopulation(dt){
 
 function updateReputation(dt){
   const amenityCount = machines.filter(m=>m.category==='amenity' && !OFFICE_INFO[m.type]).length;
-  const decorationCount = machines.filter(m=>m.category==='decoration' && m.type!=='wall' && m.type!=='stairs' && m.type!=='lift').length;
+  const decorationCount = machines.filter(m=>m.category==='decoration' && m.type!=='wall' && m.type!=='stairs' && m.type!=='lift' && m.type!=='hlroom').length;
   const rigged = machines.filter(m => m.category === 'gambling');
   const avgEdge = rigged.length ? rigged.reduce((s,m)=>s+rigLevel(m),0)/rigged.length : 0;
   const vipLounges = machines.filter(m=>m.type==='viplounge').length;
@@ -12707,7 +12905,7 @@ function inspectMachine(m){
   const at = new THREE.Vector3(m.x, 2.7, m.z);
   inspector.checked++;
   if(Math.random() < catchChance(m)){
-    inspector.caught++; inspectionsCaught++;
+    inspector.caught++; inspectionsCaught++; rigCaughtDay = currentDay;
     const rig = rigLevel(m);
     const fine = Math.round(150 + rig * 1800);
     addCash(-fine); ledger.bribes += fine;
@@ -13611,7 +13809,7 @@ function saveGame(){
       staffXpScheme: 2, staffRoster: staffNPCs.map(s => ({ type:s.type, name:s.name, xp:Math.round(s.xp||0), morale:Math.round(s.morale||70) })),
       machines: machines.map(machineState),
       jackpot: jackpotSaveState(),
-      ...eventsSaveState(),
+      ...eventsSaveState(), ...licenseSaveState(),
       autoMarketingEnabled, autoMarketingSmart, autoMarketingBudget, autoCompEnabled, autoCompSmart, autoCompThreshold, autoCompBudget,
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -13725,7 +13923,7 @@ function loadGame(){
   if(!!data.casinoClosed !== casinoClosed) setCasinoClosed(!!data.casinoClosed);
   ledger = Object.assign(newLedger(), data.ledger || {});
   jackpotLoadState(data.jackpot);
-  eventsLoadState(data);
+  eventsLoadState(data); licenseLoadState(data);
   daysInRed = data.daysInRed || 0;
   investorDebt = data.investorDebt || 0;
   bailoutsUsed = data.bailoutsUsed || 0;
@@ -13834,7 +14032,7 @@ function resetGame(){
   parkingUpgradeCost = 500;
   clubLevel = 0;
   campaignTimeLeft = 0; campaignStrength = 0; campaignKey = null;
-  eventsResetState();
+  eventsResetState(); licenseResetState();
   hrOutreachTimeLeft = 0; prPushCooldown = 0; winbackCooldown = 0;
   autoMarketingEnabled = false; autoMarketingSmart = true; autoMarketingBudget = 300; autoMarketingSpentToday = 0; marketingEventLog = []; lastSettleRev = null; avgDayGamblingRev = 0; smartHrLastT = -Infinity;
   autoCompEnabled = false; autoCompSmart = true; autoCompThreshold = 50; autoCompBudget = 200; autoCompSpentToday = 0; autoCompTimer = 0; autoMarketingTimer = 0;
@@ -14470,6 +14668,59 @@ function evIcon(key, size){
   const z = size || 40;
   return `<span style="flex:0 0 ${z}px;width:${z}px;height:${z}px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(201,162,39,0.12);border:1px solid #c9a227;"><svg viewBox="0 0 24 24" width="${Math.round(z * 0.56)}" height="${Math.round(z * 0.56)}" fill="none" stroke="#e6c34a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${EV_ICON[key] || ''}</svg></span>`;
 }
+// The Licences section at the top of the Events tab: the ladder, then (by stage) a locked line, the buy card, or the held card with live audit checks.
+function licIcon(size){
+  const z = size || 40;
+  return `<span style="flex:0 0 ${z}px;width:${z}px;height:${z}px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(201,162,39,0.12);border:1px solid #c9a227;"><svg viewBox="0 0 24 24" width="${Math.round(z * 0.56)}" height="${Math.round(z * 0.56)}" fill="none" stroke="#e6c34a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>`;
+}
+function licensePanelHtml(chip, sh, money){
+  const rev = lifetimeRevenue(), L = LICENSES.basic, held = licenseHeld !== null, sus = licenseSuspended(), open = evOpen.has('lic');
+  const kfmt = n => '$' + (n >= 1000 ? (n / 1000) + 'k' : n);
+  const pip = key => {
+    const d = LICENSES[key];
+    let state, col, bg, bd, op = 1;
+    if(licenseHeld === key){ state = sus ? 'Suspended' : 'Held'; col = sus ? '#e08a8a' : '#8fd6a8'; bg = sus ? 'rgba(224,138,138,0.12)' : 'rgba(60,140,90,0.16)'; bd = sus ? '#e08a8a' : '#3fae6a'; }
+    else if(d.onSale && rev >= d.unlock){ state = 'Available'; col = '#e6c34a'; bg = 'rgba(201,162,39,0.14)'; bd = '#c9a227'; }
+    else if(d.onSale){ state = 'Locked at ' + kfmt(d.unlock); col = '#9fb3a8'; bg = 'rgba(0,0,0,0.22)'; bd = '#2a4a3c'; }
+    else { state = 'In a later update'; col = '#9fb3a8'; bg = 'rgba(0,0,0,0.18)'; bd = '#2a4a3c'; op = 0.55; }
+    return `<div style="flex:1;min-width:0;padding:6px 8px;border-radius:6px;background:${bg};border:1px solid ${bd};opacity:${op};text-align:center;"><b style="font-size:12px;">${d.name}</b><div style="font-size:10px;color:${col};margin-top:2px;">${state}</div></div>`;
+  };
+  let h = sh('Licences');
+  h += `<div style="display:flex;gap:6px;">${LICENSE_ORDER.map(pip).join('<span style="align-self:center;color:#2a4a3c;">&#9656;</span>')}</div>`;
+  const card = 'padding:10px 12px;margin-top:8px;border-radius:6px;background:rgba(0,0,0,0.22);border:1px solid #2a4a3c;';
+  const detBtn = `<button class="hotbarSlot evMore" data-k="lic" style="font-size:11px;">${open ? 'Less' : 'Details'}</button>`;
+  const line = (ok, label, note) => `<div style="font-size:11px;margin-top:3px;"><span style="color:${ok ? '#8fd6a8' : '#e08a8a'};font-weight:bold;">${ok ? '&#10003;' : '&#10007;'}</span> ${label}${!ok && note ? ` <span style="color:#9fb3a8;font-size:10px;">(${note})</span>` : ''}</div>`;
+  const rules = `A licence is bought once and cannot be sold. Its fee is charged every day, even while it is suspended. Every ${LICENSE_AUDIT_DAYS} days at 14:00 an auditor checks the four things listed here (if the casino is closed at 14:00 the audit moves to the next day).`
+    + ` Pass all four and your reputation goes up by ${LICENSE_PASS_REP}. Fail any and the first time is only a warning. Fail the next audit as well and the licence is suspended for ${LICENSE_SUSPEND_DAYS} days: whatever it opens stops working (it stays on your floor) until the suspension ends.`;
+  if(!held && rev < L.unlock){
+    h += `<div style="${card}color:#e6c34a;font-size:12px;">${icn('lock')}Unlocks at $${L.unlock.toLocaleString()} lifetime revenue</div>`;
+  } else if(!held){
+    const why = cash < L.cost ? 'Not enough cash (needs ' + money(L.cost) + ')' : '';
+    h += `<div style="${card}">
+      <div style="display:flex;gap:10px;align-items:center;">${licIcon()}
+        <div style="flex:1;min-width:0;"><b style="font-size:14px;color:#e6c34a;">${L.name} licence</b>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">${chip('Buy', money(L.cost))}${chip('Fee', money(L.fee) + ' a day')}${chip('Audit', 'every ' + LICENSE_AUDIT_DAYS + ' days')}</div></div>
+        ${detBtn}</div>
+      <div style="font-size:12px;margin-top:8px;color:#cfd9d0;">Opens: <b>${L.opens}</b></div>
+      ${open ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #2a4a3c;color:#cfd9d0;font-size:11px;">
+        <div>The High Limit Room is a roped-off zone you build (Build, Architecture) over your tables. While your licence is in good standing, the tables inside play for double stakes and limits, and VIPs and whales go there first.</div>
+        <div style="margin-top:4px;">${rules}</div></div>` : ''}
+      <div style="display:flex;gap:8px;align-items:center;margin-top:9px;"><button class="hotbarSlot licBuy" style="font-size:12px;${why ? 'opacity:.4;' : ''}" ${why ? 'disabled' : ''} title="${why}">Buy for ${money(L.cost)}</button>${why ? `<span style="color:#9fb3a8;font-size:11px;">${why}</span>` : ''}</div></div>`;
+  } else {
+    const checks = licenseChecks(), left = licenseNextAudit - currentDay;
+    const status = sus ? ['Suspended until Day ' + licenseSuspendedUntil, '#e08a8a', 'rgba(224,138,138,0.12)'] : licenseFails >= 1 ? ['Warning: one failed audit', '#e6c34a', 'rgba(201,162,39,0.14)'] : ['Good standing', '#8fd6a8', 'rgba(60,140,90,0.16)'];
+    const bdr = sus ? '#e08a8a' : licenseFails >= 1 ? '#c9a227' : '#3fae6a';
+    h += `<div style="${card}background:${status[2]};border-color:${bdr};">
+      <div style="display:flex;gap:10px;align-items:center;">${licIcon()}
+        <div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;"><b style="font-size:14px;color:#e6c34a;">${LICENSES[licenseHeld].name} licence</b><b style="font-size:12px;color:${status[1]};">${status[0]}</b></div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">${chip('Fee', money(licenseDailyFee()) + ' a day')}${chip('Opens', LICENSES[licenseHeld].opens)}</div></div>
+        ${detBtn}</div>
+      <div style="font-size:12px;margin-top:8px;">Next audit: <b>Day ${licenseNextAudit}</b> <span style="color:#9fb3a8;">(${left <= 0 ? 'today at 14:00' : 'in ' + left + (left === 1 ? ' day' : ' days')})</span>${licenseLastAudit ? ` <span style="color:#9fb3a8;font-size:11px;">&middot; last: Day ${licenseLastAudit.day} ${licenseLastAudit.ok ? 'passed' : 'failed'}</span>` : ''}</div>
+      <div style="margin-top:6px;">${checks.map(c => line(c.ok, c.label, c.note)).join('')}</div>
+      ${open ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #2a4a3c;color:#cfd9d0;font-size:11px;">${rules}<div style="margin-top:4px;color:#9fb3a8;">The ticks above show what an audit would find right now, so you can fix things ahead of time.</div></div>` : ''}</div>`;
+  }
+  return h;
+}
 function updateEventsPanel(){
   const scroll = eventsPanelEl.scrollTop;
   const money = v => (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString();
@@ -14478,8 +14729,9 @@ function updateEventsPanel(){
   const chip = (l, v) => `<span style="display:inline-block;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,0.28);border:1px solid #2a4a3c;font-size:11px;white-space:nowrap;"><span style="color:#9fb3a8;">${l}</span> <b>${v}</b></span>`;
   const bar = (f, col, h) => `<div style="height:${h || 6}px;background:#0d1a14;border-radius:3px;overflow:hidden;"><div style="height:100%;width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%;background:${col};border-radius:3px;"></div></div>`;
   const tile = t => `<div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:7px 9px;"><div style="color:#9fb3a8;font-size:10px;">${t.l}</div><b style="font-size:16px;color:${t.c || 'inherit'};">${t.v}</b>${t.s ? ` <span style="color:#9fb3a8;font-size:10px;">${t.s}</span>` : ''}</div>`;
-  let html = `<h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:13px;">Events</h3>
+  let html = `<h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:13px;">Events &amp; Licences</h3>
     <p style="color:#9fb3a8;font-size:11px;margin:0 0 6px 0;">Book a night. The fee is paid when you book; cancel and half comes back.</p>`;
+  html += licensePanelHtml(chip, sh, money);
   if(eventActive){
     const ev = eventActive, def = EVENTS[ev.key], len = evLen(def), left = Math.max(0, Math.ceil((len - ev.t) / len * def.maxHours * 60));
     html += `<div style="padding:10px 12px;margin:6px 0;border-radius:6px;background:rgba(201,162,39,0.14);border:1px solid #c9a227;">
@@ -14536,6 +14788,7 @@ function updateEventsPanel(){
   eventsPanelEl.innerHTML = html;
   eventsPanelEl.querySelectorAll('.evMore').forEach(b => b.addEventListener('click', (ev)=>{ ev.stopPropagation(); const k = b.dataset.k; if(evOpen.has(k)) evOpen.delete(k); else evOpen.add(k); updateEventsPanel(); }));
   eventsPanelEl.querySelectorAll('.evBook').forEach(b => b.addEventListener('click', (ev)=>{ ev.stopPropagation(); if(bookEvent(b.dataset.k, parseInt(b.dataset.d))) updateEventsPanel(); }));
+  eventsPanelEl.querySelectorAll('.licBuy').forEach(b => b.addEventListener('click', (ev)=>{ ev.stopPropagation(); if(buyLicense('basic')) updateEventsPanel(); }));
   const c = document.getElementById('evCancel'); if(c) c.addEventListener('click', (ev)=>{ ev.stopPropagation(); cancelEventBooking(); updateEventsPanel(); });
   document.getElementById('eventsClose').addEventListener('click', (ev)=>{ ev.stopPropagation(); eventsPanelEl.style.display = 'none'; });
   eventsPanelEl.scrollTop = scroll;
@@ -14667,6 +14920,7 @@ function thrivingFits(key, x, z, rot, level){
   if(Math.abs(x) < 5.5 && z > 2 && level === 0) return false; // leave the red carpet from the door clear
   const gcols = makePlacementCols(key, x, z, rot, it.radius);
   for(const m of machines){
+    if(m.type === 'hlroom') continue;
     if(!(key === 'stairs' || key === 'lift' || m.type === 'stairs' || m.type === 'lift' || (m.level || 0) === level)) continue;
     const boxy = (quarterTurnItem(key) || m.type === 'room' || m.type === 'wall' || m.type === 'stairs' || m.type === 'ropes') && axisAligned(rot) && axisAligned(m.rotation || 0);
     let hit;
@@ -14923,7 +15177,8 @@ function updateHint(){
   const lvl = playerLevel();
   machines.forEach(m=>{
     if((m.level || 0) !== lvl) return;
-    const dx = m.x-camera.position.x, dz = m.z-camera.position.z;
+    const sp = m.type === 'hlroom' ? hlSignPos(m) : m;   // a 14 x 10 m zone is picked by its standing sign, not its centre
+    const dx = sp.x-camera.position.x, dz = sp.z-camera.position.z;
     const dist = Math.sqrt(dx*dx+dz*dz);
     if(dist < closestDist){
       const dir = new THREE.Vector3(dx,0,dz).normalize();
@@ -15012,6 +15267,12 @@ function updateMinimap(dt){
       c.beginPath(); pts.forEach(([px,pz],i)=> i ? c.lineTo(px,pz) : c.moveTo(px,pz)); c.closePath();
       c.fillStyle = m.room.dirty ? 'rgba(255,176,32,0.35)' : m.room.occupant ? 'rgba(255,90,90,0.35)' : 'rgba(80,220,140,0.3)'; c.fill();
       c.strokeStyle = '#e8d9a8'; c.lineWidth = 1.5; c.stroke(); return;
+    }
+    if(m.type === 'hlroom'){
+      const cs = Math.cos(m.rotation || 0), sn = Math.sin(m.rotation || 0), hw = HL_ZONE_W / 2, hd = HL_ZONE_D / 2;
+      const pts = [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([lx,lz]) => [mx(m.x + lx*cs + lz*sn), mz(m.z - lx*sn + lz*cs)]);
+      c.beginPath(); pts.forEach(([px,pz],i)=> i ? c.lineTo(px,pz) : c.moveTo(px,pz)); c.closePath();
+      c.fillStyle = 'rgba(120,40,100,0.22)'; c.fill(); c.strokeStyle = 'rgba(230,195,74,0.7)'; c.lineWidth = 1; c.stroke(); return;
     }
     if(m.type === 'wall' || m.type === 'ropes'){
       c.strokeStyle = m.type === 'ropes' ? '#c25a6a' : '#d8d8d0'; c.lineWidth = m.type === 'ropes' ? 2 : 3; c.beginPath();
