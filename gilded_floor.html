@@ -4176,6 +4176,7 @@ function gfColorwayHexes(item, type){
 function gfUberMat(side, toneMapped){
   return gfOnce('uber'+side+'_'+toneMapped, ()=>{
     const m = new THREE.MeshStandardMaterial({ vertexColors:true, side, toneMapped });
+    m.userData.gfShared = true; // one material for every machine: these meshes can batch across machines (gfBatchAdd)
     m.onBeforeCompile = sh=>{
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aPbr;\nattribute vec3 aEmi;\nvarying vec2 vPbr;\nvarying vec3 vEmi;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr = aPbr; vEmi = aEmi;');
@@ -4189,7 +4190,7 @@ function gfUberMat(side, toneMapped){
   });
 }
 function gfBasicVcMat(src){
-  return gfOnce('basicvc'+src.side+'_'+src.fog+'_'+src.toneMapped, ()=>{ const m = src.clone(); m.color.setHex(0xffffff); m.vertexColors = true; return m; });
+  return gfOnce('basicvc'+src.side+'_'+src.fog+'_'+src.toneMapped, ()=>{ const m = src.clone(); m.color.setHex(0xffffff); m.vertexColors = true; m.userData = { gfShared: true }; return m; });
 }
 // parts: [{ geo, m: Matrix4, col: Color, pbr: [metal, rough]|null, emi: [r,g,b]|null }]; colour is baked per vertex
 // (attribute colour, if the geometry has one, times `col`) when `useCol`; uv kept when `useUv`
@@ -4315,6 +4316,100 @@ function gfFreezeMachine(m){
     for(let i = 0; i < ch.length; i++) if(ch[i].matrixAutoUpdate || ch[i].matrixWorldNeedsUpdate) ch[i].updateMatrixWorld(false);
     for(let i = 0; i < live.length; i++) live[i].updateMatrixWorld(false);
   };
+  gfBatchAdd(m);
+}
+
+// ---- Cross-machine batching: after gfMergeStatic a machine still keeps a few merged meshes, and with hundreds of
+// machines those add up to hundreds of draw calls. The ones on the machine's root that use the shared uber or basic
+// vertex-colour material are copied, in world space, into one mesh per material for each 24 m square of floor (per
+// storey). The originals stay in the tree on a layer the camera skips. gfbSync() runs every frame: a machine that was
+// removed, rebuilt, moved or hidden leaves its square (its originals come back on), and that square is rebuilt.
+const GFB_CELL = 24, GFB_LAYER = 30;
+const gfbChunks = new Map();
+let gfbScanT = 0;
+function gfBatchAdd(m){
+  const g = m.mesh, made = g && g.userData.mergedGeos;
+  if(!made || (m._gfb && m._gfb.mesh === g)) return;
+  const src = [];
+  for(const ch of g.children) if(ch.isMesh && ch.visible && ch.material && ch.material.userData && ch.material.userData.gfShared && made.includes(ch.geometry)) src.push(ch);
+  if(!src.length) return;
+  g.updateMatrixWorld(true);
+  const p = g.position, key = (m.level | 0) + ':' + Math.floor(p.x / GFB_CELL) + ':' + Math.floor(p.z / GFB_CELL);
+  const e = { m, mesh: g, src, key, x: p.x, y: p.y, z: p.z, ry: g.rotation.y };
+  src.forEach(o => o.layers.set(GFB_LAYER));
+  let c = gfbChunks.get(key);
+  if(!c) gfbChunks.set(key, c = { members: new Set(), meshes: [], dirty: true });
+  c.members.add(e); c.dirty = true; m._gfb = e;
+}
+function gfbDrop(e){
+  const c = gfbChunks.get(e.key);
+  if(c){ c.members.delete(e); c.dirty = true; }
+  e.src.forEach(o => o.layers.set(0));
+  if(e.m._gfb === e) e.m._gfb = null;
+}
+function gfbValid(e){
+  const g = e.mesh, p = g.position;
+  return g.parent === scene && g.visible && e.m.mesh === g && p.x === e.x && p.y === e.y && p.z === e.z && g.rotation.y === e.ry;
+}
+function gfbSync(){
+  gfbChunks.forEach(c => c.members.forEach(e => { if(!gfbValid(e)) gfbDrop(e); }));
+  if((gfbScanT = (gfbScanT + 1) % 30) === 0) for(let i = 0; i < machines.length; i++){ const m = machines[i]; if(!m._gfb && m.mesh.parent === scene) gfBatchAdd(m); }
+  gfbChunks.forEach((c, key) => {
+    if(c.dirty) gfbRebuild(c);
+    if(!c.members.size) gfbChunks.delete(key);
+  });
+}
+function gfbRebuild(c){
+  c.meshes.forEach(o => { scene.remove(o); o.geometry.dispose(); });
+  c.meshes = []; c.dirty = false;
+  const groups = new Map();
+  c.members.forEach(e => e.src.forEach(o => {
+    const g = o.geometry, sig = o.material.id + '|' + o.castShadow + o.receiveShadow + '|' + Object.keys(g.attributes).sort().map(k => k + g.attributes[k].array.constructor.name + g.attributes[k].itemSize).join(',') + (g.index ? '|i' : '|n');
+    let G = groups.get(sig);
+    if(!G) groups.set(sig, G = { mat: o.material, cast: o.castShadow, recv: o.receiveShadow, list: [] });
+    G.list.push(o);
+  }));
+  groups.forEach(G => {
+    const out = new THREE.Mesh(gfbConcat(G.list), G.mat);
+    out.castShadow = G.cast; out.receiveShadow = G.recv; out.matrixAutoUpdate = false; out.userData.gfBatch = true;
+    scene.add(out); c.meshes.push(out);
+  });
+}
+// Joins geometries that share one attribute layout into one, baking each mesh's world matrix in.
+function gfbConcat(list){
+  const a0 = list[0].geometry.attributes, names = Object.keys(a0);
+  let nv = 0, ni = 0;
+  list.forEach(o => { const g = o.geometry, n = g.attributes.position.count; nv += n; ni += g.index ? g.index.count : n; });
+  const arrs = {};
+  names.forEach(n => { arrs[n] = new a0[n].array.constructor(nv * a0[n].itemSize); });
+  const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+  let vo = 0, io = 0;
+  list.forEach(o => {
+    const g = o.geometry, mw = o.matrixWorld, n = g.attributes.position.count;
+    nm.getNormalMatrix(mw);
+    names.forEach(name => {
+      const a = g.attributes[name], s = a.itemSize, dst = arrs[name], base = vo * s;
+      if(name === 'position') for(let i = 0; i < n; i++){ v.fromBufferAttribute(a, i).applyMatrix4(mw); dst[base + i*3] = v.x; dst[base + i*3 + 1] = v.y; dst[base + i*3 + 2] = v.z; }
+      else if(name === 'normal') for(let i = 0; i < n; i++){ v.fromBufferAttribute(a, i).applyMatrix3(nm).normalize(); dst[base + i*3] = v.x; dst[base + i*3 + 1] = v.y; dst[base + i*3 + 2] = v.z; }
+      else dst.set(a.array.subarray(0, n * s), base);
+    });
+    const flip = mw.determinant() < 0; // a mirrored mesh would turn its faces inside out
+    if(g.index){
+      const s = g.index.array;
+      for(let i = 0; i < s.length; i += 3){ idx[io + i] = s[i] + vo; idx[io + i + 1] = s[flip ? i + 2 : i + 1] + vo; idx[io + i + 2] = s[flip ? i + 1 : i + 2] + vo; }
+      io += s.length;
+    } else {
+      for(let i = 0; i < n; i += 3){ idx[io + i] = vo + i; idx[io + i + 1] = vo + (flip ? i + 2 : i + 1); idx[io + i + 2] = vo + (flip ? i + 1 : i + 2); }
+      io += n;
+    }
+    vo += n;
+  });
+  const out = new THREE.BufferGeometry();
+  names.forEach(n => out.setAttribute(n, new THREE.BufferAttribute(arrs[n], a0[n].itemSize, a0[n].normalized)));
+  out.setIndex(new THREE.BufferAttribute(idx, 1));
+  out.computeBoundingSphere();
+  return out;
 }
 
 // Builds any slot cabinet from its catalog entry: `reels` columns by `rows` symbols,
@@ -16665,6 +16760,7 @@ function animate(ts){        // machine - a standing banner says so regardless o
   updateDetailLOD();
   updateDecorAnim();
   updateCarLOD();
+  gfbSync();
   giSync();
   upiSync();
   renderer.render(scene, camera);
