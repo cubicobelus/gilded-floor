@@ -173,6 +173,14 @@
   @keyframes soPulse{ 0%,100%{ opacity:0.45; } 50%{ opacity:1; } }
   #startOverlay .soKeys{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px 22px; color:#9fb3a8; font-size:12px; }
   #startOverlay .soKeys b{ color:#e6c34a; font-weight:600; border:1px solid rgba(201,162,39,0.45); border-radius:4px; padding:1px 6px; margin-right:4px; }
+  /* Title showreel: fly-through footage of showcase casinos plays behind the title card (see SHOW in the script). */
+  #showreelFade{ position:fixed; inset:0; background:#000; opacity:1; z-index:9; pointer-events:none; display:none; }
+  #showreelCap{ position:fixed; left:30px; bottom:26px; z-index:11; pointer-events:none; display:none; opacity:0; color:#e6c34a;
+    font-family:Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size:13px; letter-spacing:0.22em; text-transform:uppercase; text-shadow:0 1px 8px #000, 0 0 2px #000; }
+  body.showreelOn #startOverlay{ background:radial-gradient(ellipse 55% 50% at 50% 50%, rgba(5,9,7,0.82) 0%, rgba(5,9,7,0.55) 55%, rgba(5,9,7,0.0) 100%),
+    linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.55) 100%); }
+  body.showreelOn #startOverlay .soTag, body.showreelOn #startOverlay .soGo, body.showreelOn #startOverlay .soKeys{ text-shadow:0 1px 8px #000, 0 0 3px #000; }
+  body.showreelOn > *:not(canvas):not(#startOverlay):not(#showreelFade):not(#showreelCap):not(#iconSprite):not(script){ visibility:hidden !important; }
   #devPanel{
     position:fixed; top:14px; right:14px; background:rgba(18,36,29,0.9);
     border:1px solid #c9a227; border-radius:6px; padding:10px 14px;
@@ -195,6 +203,9 @@
     <div class="soKeys"><span><b>WASD</b> walk</span><span><b>Mouse</b> look</span><span><b>Tab</b> free the cursor</span><span><b>Help</b> top right, for everything else</span></div>
   </div>
 </div>
+
+<div id="showreelFade"></div>
+<div id="showreelCap"></div>
 
 <svg id="iconSprite" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-build" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-2 2-5-5z"/><path d="M12.5 6.5L5 14"/><path d="M5 14l-1.5 5.5L9 18l7.5-7.5"/></symbol><symbol id="i-club" viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="2.6"/><path d="M3.5 18c0-3 2.2-5 5-5s5 2 5 5"/><circle cx="16.5" cy="9" r="2.1"/><path d="M15 13.2c3.2-.4 5.5 1.3 5.5 4.3"/></symbol><symbol id="i-staff" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 20c0-3.8 2.8-6 6.5-6s6.5 2.2 6.5 6z"/><path d="M12 14.5l-1.3 1.8 1.3 3.2 1.3-3.2z"/></symbol><symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="8" rx=".6"/><rect x="10.5" y="5" width="3" height="15" rx=".6"/><rect x="15.5" y="9" width="3" height="11" rx=".6"/></symbol><symbol id="i-money" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-1-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.4 5.8 4.4 0 1.3-1.3 2.1-3 2.1-1.4 0-2.5-.6-3-1.6"/><path d="M12 6v1.7M12 16.3V18"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1"/><path d="M8.5 7.5h1.5M14 7.5h1.5M8.5 11h1.5M14 11h1.5"/><path d="M10 20.5v-4.5h4v4.5"/></symbol><symbol id="i-regulars" viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.3 5.7.7-4.2 4 1.1 5.7L12 16.4 6.9 19.2 8 13.5l-4.2-4 5.7-.7z"/></symbol><symbol id="i-rigging" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="15.5" cy="15.5" r=".9"/><circle cx="15.5" cy="8.5" r=".9"/><circle cx="8.5" cy="15.5" r=".9"/></symbol><symbol id="i-hotel" viewBox="0 0 24 24"><path d="M12 5v1.5"/><path d="M5 17a7 7 0 0 1 14 0z"/><path d="M3.5 19.5h17"/><path d="M10.5 5h3"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5l-5.4 3 1.2-6-4.5-4.2 6.1-.7z"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14.5 6.5v2M14.5 11v2M14.5 15.5v2"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.3-2.7 4"/><circle cx="12" cy="17.3" r=".6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol><symbol id="i-floor" viewBox="0 0 24 24"><path d="M3 20l3-9h12l3 9z"/><path d="M5 15.5h14"/><path d="M9.5 11l-1.5 9"/><path d="M14.5 11l1.5 9"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="11" width="13" height="9" rx="1.8"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol><symbol id="i-load" viewBox="0 0 24 24"><path d="M3.5 6.5h6l2 2h9v10h-17z"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/></symbol><symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M9 17h6M10 20h4M12 3.5a5.5 5.5 0 0 0-3.2 10c.6.5.7 1.1.7 1.8V17h5v-1.7c0-.7.1-1.3.7-1.8A5.5 5.5 0 0 0 12 3.5z"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5L19 4M16 7l2.5 2.5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17v.2"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M9 9v.1M15 15v.1M12 12v.1"/></symbol><symbol id="i-sofa" viewBox="0 0 24 24"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3.5 12a1.5 1.5 0 0 1 3 0v2h11v-2a1.5 1.5 0 0 1 3 0v5h-17zM6 17v2M18 17v2"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l8-8"/></symbol><symbol id="i-columns" viewBox="0 0 24 24"><path d="M3.5 8L12 4l8.5 4M5.5 9.5v8M10 9.5v8M14 9.5v8M18.5 9.5v8M3.5 20h17"/></symbol></defs></svg>
 <div id="hud">
@@ -349,6 +360,7 @@
   <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Display</div>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">Always show nametags <input type="checkbox" id="nametagsAlwaysToggle"></label>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">Show unlock popups <input type="checkbox" id="unlockPopupsToggle" checked></label>
+  <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">Title screen showreel <input type="checkbox" id="showreelToggle" checked></label>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;">Table view <select id="tableViewSelect"><option value="overhead">Overhead</option><option value="seated">Seated</option></select></label>
 
   <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Game</div>
@@ -503,6 +515,9 @@
 </script>
 <script>
 // ---------------- Setup ----------------
+// Title showreel state (the code is further down, near the benchmark). While SHOW.on the casino in memory is a
+// showcase, not the player's: nothing is saved, paid, logged, popped up or played, and it is wiped on Play.
+const SHOW = { on:false };
 const scene = new THREE.Scene();
 scene.matrixAutoUpdate = false; // the scene root never moves; without this every object's world matrix is rebuilt every frame
 scene.background = new THREE.Color(0x0c0c0c);
@@ -6013,7 +6028,7 @@ function slotJingle(dest, t, gain){
 // Small named palette so call sites don't hand-tune sounds inline.
 // opts: { gain, cutoff } - callers far from the player pass a lower gain and a low-pass cutoff.
 function playSound(name, opts = {}){
-  if(soundMuted || soundVolume <= 0) return;
+  if(SHOW.on || soundMuted || soundVolume <= 0) return;
   const ctx = getAudioCtx(); if(!ctx) return;
   const t = ctx.currentTime + 0.01, out = sfxOut(opts.gain === undefined ? 1 : opts.gain, opts.cutoff || 0);
   if(name === 'click'){ noise(out, t, 0.02, 'highpass', 2500, 0.7, 0.18); tone(out, 1900, t, 0.03, 'sine', 0.07, 0.001); }
@@ -6208,13 +6223,13 @@ function advanceUnlockPopup(){
   unlockPopupTimer = setTimeout(advanceUnlockPopup, Math.min(30000, Math.max(10000, 5000 + plainLen * 55)));
 }
 function showUnlockPopup(text){
-  if(!unlockPopupsEnabled) return;
+  if(!unlockPopupsEnabled || SHOW.on) return;
   unlockPopupQueue.push(text);
   if(!unlockPopupTimer) advanceUnlockPopup();
 }
 unlockPopupEl.addEventListener('click', (e)=>{ e.stopPropagation(); advanceUnlockPopup(); });
 function tip(key, text){
-  if(!tipsEnabled || tipsSeen.has(key)) return;
+  if(!tipsEnabled || SHOW.on || tipsSeen.has(key)) return;
   tipsSeen.add(key); tipList.push({ key, text });
   // the toast already shows this text, so only fall back to the event log when toasts are switched off
   if(unlockPopupsEnabled) showUnlockPopup(icn('lightbulb') + text);
@@ -6248,6 +6263,7 @@ let sandbox = false, sandboxRealCash = 0, sandboxTally = 0, sandboxDayStart = 0;
 function dayCashChange(){ return sandbox ? sandboxTally - sandboxDayStart : cash - dayStartCash; }
 const cashDisp = document.getElementById('cashDisp');
 function addCash(amount){
+  if(SHOW.on) return; // the showreel earns and spends nothing
   if(sandbox){ sandboxTally += amount; cash = SANDBOX_CASH; } else cash += amount; // cash is allowed to go negative - see the bankruptcy rules below
   cashDisp.textContent = sandbox ? '$\u221e sandbox' : (cash < 0 ? '-' : '') + '$' + Math.abs(Math.round(cash)).toLocaleString();
   cashDisp.style.color = cash < 0 ? '#e08a8a' : '';
@@ -6481,6 +6497,7 @@ function renderEventLog(){
 }
 function icn(k){ return '<svg class="ic inl"><use href="#i-' + k + '"/></svg>'; } // small inline icon from the sprite
 function logEvent(text, color){
+  if(SHOW.on) return;
   eventEntries.unshift({ text, color: color||'#f0e6d2', t: Date.now() });
   if(typeof DS === 'function'){ const l = DS().log; l.push(text.replace(/<[^>]+>/g,'')); if(l.length > 40) l.shift(); }
   if(eventEntries.length > 6) eventEntries.pop();
@@ -6563,6 +6580,7 @@ const ACHIEVEMENTS = [
   { id:'familiar_crowd',      name:'A Familiar Crowd',         desc:'Fill your Regulars roster to capacity',      check:()=> tabUnlocked('tabRegulars') && maxRegulars() > 0 && regularPool.length >= maxRegulars(), progress:()=> ({ cur: regularPool.length, max: Math.max(1,maxRegulars()) }) },
 ];
 function checkAchievements(){
+  if(SHOW.on) return;
   const before = unlockedAchievements.size;
   ACHIEVEMENTS.forEach(a=>{
     if(unlockedAchievements.has(a.id)) return;
@@ -9750,7 +9768,7 @@ function animateUpgradeLooks(){
     if(!fx) return;
     const dx = m.x - player.pos.x, dz = m.z - player.pos.z, d2 = dx * dx + dz * dz, near = d2 < 900;
     fx.dress.visible = near;
-    if(fx.stars) fx.stars.visible = d2 < UPI_STARS_D2;   // the star badge is unreadable further off and each one is a draw call
+    if(fx.stars) fx.stars.visible = d2 < UPI_STARS_D2 && !SHOW.on;   // the star badge is unreadable further off and each one is a draw call
     if(!near) return;
     if(fx.stools) fx.stools.forEach((s, i) => { s.visible = !(m.seatOwners && m.seatOwners[i]); });
     if(fx.frontStool) fx.frontStool.visible = !((m.occupants || 0) > 0 || m.spinning || managerAtMachine(m));
@@ -10722,8 +10740,9 @@ document.addEventListener('mouseup', (e)=>{
 // ---- table camera: overhead (default) or seated, both fitted to the table's real footprint ----
 let tableViewMode = 'overhead'; // 'overhead' | 'seated' - player preference, saved apart from the casino save
 const PREFS_KEY = 'gilded_floor_prefs_v1';
-function loadPrefs(){ try{ const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); if(p.tableView === 'seated' || p.tableView === 'overhead') tableViewMode = p.tableView; }catch(e){} }
-function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify({ tableView: tableViewMode })); }catch(e){} }
+let showreelPref = true; // title screen showreel on/off - a player preference, saved apart from the casino save
+function loadPrefs(){ try{ const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); if(p.tableView === 'seated' || p.tableView === 'overhead') tableViewMode = p.tableView; if(p.showreel === false) showreelPref = false; }catch(e){} }
+function savePrefs(){ try{ localStorage.setItem(PREFS_KEY, JSON.stringify({ tableView: tableViewMode, showreel: showreelPref })); }catch(e){} }
 loadPrefs();
 const TABLE_HALF = { blackjack:[1.63,1.63], poker:[1.63,1.63], baccarat:[1.58,1.58], roulette:[1.1,1.1], sicbo:[1.15,1.15], craps:[1.7,0.85], holdem:[1.63,1.27] }; // outer rail, local x / z
 const TABLE_TOP_Y = 0.93;
@@ -11779,6 +11798,7 @@ function stepTowardOnce(npc, dt, ignoreMachine){
 // ---------------- Floating money text ----------------
 const floaters = [];
 function spawnFloatingText(text, pos, color){
+  if(SHOW.on) return;
   const c = document.createElement('canvas');
   const measure = c.getContext('2d');
   measure.font = 'bold 34px Arial';
@@ -14404,7 +14424,7 @@ const modeBtn = document.getElementById('modeBtn');
 const settingsBtn = document.getElementById('settingsBtn');
 const settingsPanel = document.getElementById('settingsPanel');
 
-function requestPlay(){ domEl.requestPointerLock(); }
+function requestPlay(){ domEl.requestPointerLock(); if(SHOW.on) showEnd(); } // (Play while the showreel runs: wipe the showcase and load the real game first)
 // While sitting at a machine you can't drop into UI mode - every "free the cursor"
 // path in the game goes through exitPointerLock, so guard it once here. (Escape is
 // handled by the browser itself; clicking the screen re-locks in that case.)
@@ -14939,7 +14959,7 @@ function updateHelpPanel(){
 // ---------------- Save / Load (browser localStorage) ----------------
 const SAVE_KEY = 'gildedFloorSave';
 function saveGame(){
-  if(BENCH.on) return false; // a benchmark run never touches the saved game
+  if(BENCH.on || SHOW.on) return false; // a benchmark run (or the title showreel) never touches the saved game
   try{
     const data = {
       version: 2,
@@ -15168,10 +15188,14 @@ function clearTransientState(){
 // below is put back to its initial value (sound settings are a preference, so they stay).
 function resetGame(){
   if(BENCH.on) return;
+  localStorage.removeItem(SAVE_KEY);
+  resetGameState();
+  logEvent('A fresh start! Buy your first machines, then click Open Casino.', '#e6c34a');
+}
+// The in-memory half of a reset (also used to wipe the title showreel's showcase casinos).
+function resetGameState(){
   // location.reload() is unreliable in this preview sandbox, so reset happens
   // fully in-memory instead.
-  localStorage.removeItem(SAVE_KEY);
-
   clearActiveGames();
   managerGame = null;
   managerCameraLock = null;
@@ -15245,7 +15269,6 @@ function resetGame(){
   renderStaffPanel();   // the Staff tab still listed the people you just let go
   checkTabUnlocks(true);
   updateBusinessPanel();
-  logEvent('A fresh start! Buy your first machines, then click Open Casino.', '#e6c34a');
 }
 document.getElementById('resetBtn').addEventListener('click', (e)=>{
   e.stopPropagation();
@@ -16641,17 +16664,19 @@ function animate(ts){        // machine - a standing banner says so regardless o
   requestAnimationFrame(animate);
   if(BENCH.on){ if(BENCH.stop) return; benchTick(ts); }
   const dt = Math.min(clock.getDelta(), 0.1);
+  if(SHOW.on){ if(gameStarted) showEnd(); else if(!document.hidden) showTick(dt); } // (a hidden tab pauses the showreel)
+  const showOn = SHOW.on; // the showreel runs only guests, staff and games; the economy, events and HUD upkeep sleep
   stepGlowFade(dt);
   updateChasers(dt);
-  updateMinimap(dt);
-  updateBrokenArrow();
+  if(!showOn) updateMinimap(dt);
+  if(!showOn) updateBrokenArrow();
   staffPanelRefreshT -= dt;
   if(staffPanelRefreshT <= 0){
     staffPanelRefreshT = 2;
     if(staffPanel.style.display === 'block') renderStaffPanel();
   }
   brokenIndicatorT -= dt;
-  if(brokenIndicatorT <= 0){
+  if(brokenIndicatorT <= 0 && !showOn){
     brokenIndicatorT = 1.5;
     const pl = playerLevel();
     // Used to only ever count the player's current floor, so a breakdown on the other floor never
@@ -16745,10 +16770,10 @@ function animate(ts){        // machine - a standing banner says so regardless o
   // driven by simDt below stops cold. A fresh game starts closed (see casinoClosed's declaration), so
   // time no longer quietly runs in the background before you've even opened for the first time.
   const simDt = (bankrupt || casinoClosed) ? 0 : dt * timeScale;
-  updateHotel(simDt);   // (these two used to run on real time, so they ignored the speed buttons)
-  updateFloods(simDt);
+  if(!showOn){ updateHotel(simDt);   // (these two used to run on real time, so they ignored the speed buttons)
+  updateFloods(simDt); }
   updateNPCs(simDt);
-  updateEvents(simDt, dt);
+  if(!showOn) updateEvents(simDt, dt);
   updateStaff(simDt);
   npcs.forEach(n => animateFigure(n.mesh, dt, guestPose(n)));
   staffNPCs.forEach(s => animateFigure(s.mesh, dt, ''));
@@ -16756,16 +16781,16 @@ function animate(ts){        // machine - a standing banner says so regardless o
   houseDealers.forEach(mesh => animateFigure(mesh, dt, ''));
   if(inspector) animateFigure(inspector.mesh, dt, 'clip');
   updatePopulation(simDt);
-  updateReputation(simDt);
+  if(!showOn){ updateReputation(simDt);
   updateInspections(simDt);
   updateRandomEvents(simDt);
-  updateChoiceEvents(simDt, dt);
+  updateChoiceEvents(simDt, dt); }
   updateActiveGames(simDt);
   updateFloaters(dt); // floating text always animates at real speed even when paused
   syncUpgradeLooks(dt);
   animateUpgradeLooks();
-  updateStatsTracking(simDt);
-  updateDayNight(simDt);
+  if(!showOn){ updateStatsTracking(simDt);
+  updateDayNight(simDt); }
   updateSellHold(dt); // player interaction, unaffected by game speed
   hudStarsT -= dt; if(hudStarsT <= 0){ hudStarsT = 1; updateHudStars(); }
   statsRefreshT -= dt;
@@ -16819,8 +16844,8 @@ function benchScatter(n){
   n.state = 'wander'; n.waitTimer = Math.random() * 1.5;
   pickWanderTarget(n);
 }
-function benchTopUp(scatter){
-  for(let i = 0; i < 300 && npcs.length < BENCH.guests; i++){
+function benchTopUp(scatter, want = BENCH.guests){
+  for(let i = 0; i < 300 && npcs.length < want; i++){
     const n = makeNPC();
     if(!n) break;
     if(scatter) benchScatter(n);
@@ -17073,6 +17098,225 @@ function benchSetup(){
     chooser.style.display = 'flex';
   });
 })();
+// ---------------- Title showreel ----------------
+// While the title card is up, the 3D view behind it plays a looping reel of three showcase casinos (a five-star
+// grand floor, a three-star mid-size one and a plain early one), each built from a fixed seed with the same
+// builders the benchmark uses. How it stays out of the player's way:
+//  - The game keeps ONE casino in global state, so the showcase is built into that same state (SHOW.on is true the
+//    whole time). While SHOW.on: addCash, logEvent, tips, unlock popups, floating text, achievements, sounds and
+//    saveGame are all no-ops, and animate() skips the economy, events, inspections, day clock and HUD upkeep. Only
+//    guests, staff and the games animate. The player's save in localStorage is never read or written meanwhile.
+//  - showEnd() (any click on the title, or gameStarted being set) runs resetGameState() (the very reset New game
+//    uses, which clears machines, staff, guests, room, finishes, money, day, tabs, licence state and so on) and then
+//    the normal boot path: loadGame() if there is a save, otherwise the fresh Plain $5,000 game. So the real game is
+//    rebuilt by the same code that builds it on a page load, from the save (or nothing), not from leftovers.
+//  - It is skipped in benchmark mode, under automation (navigator.webdriver, unless ?showreel=1), with
+//    prefers-reduced-motion, with ?showreel=0 and when the Settings toggle is off.
+// Casinos are built lazily: A after the first paint, B and C while the screen is black at each cut.
+const SHOW_FADE = 0.4;      // seconds to fade out, and again to fade in, at every cut
+Object.assign(SHOW, {
+  done: false, building: false, rate: 1, seed: 20240611,
+  si: 0, st: 0, cas: -1, first: true, timer: 0, loops: 0, buildMs: [], log: [],
+  fadeEl: document.getElementById('showreelFade'), capEl: document.getElementById('showreelCap'),
+});
+// Frees the GPU side of whatever the showcase's resets take out of the scene (geometry, materials, their textures). The game's own
+// removals only drop the object, which is fine for one guest leaving but would leave a whole showcase's worth of buffers and canvas
+// textures behind. Anything still in use later is simply uploaded again by three.js, so freeing a shared one is safe.
+// Only switched on around the showcase's wipes (SHOW.sweep), never during normal play.
+function showDispose(o){
+  o.traverse(c => {
+    if(c.geometry) c.geometry.dispose();
+    (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => {
+      if(!m) return;
+      for(const k in m){ const v = m[k]; if(v && v.isTexture) v.dispose(); }
+      m.dispose();
+    });
+  });
+}
+const showSceneRemove = scene.remove;
+scene.remove = function(...objs){ showSceneRemove.apply(this, objs); if(SHOW.sweep) objs.forEach(showDispose); return this; };
+// Geometries and materials get a 'dispose' listener the first time the renderer uploads them, so that is the moment to note them down:
+// everything uploaded while the showreel runs is freed at each wipe (and re-uploaded by three.js if something still uses it).
+const showUp = new Set(), showAddListener = THREE.EventDispatcher.prototype.addEventListener;
+THREE.EventDispatcher.prototype.addEventListener = function(type, fn){
+  if(SHOW.track && type === 'dispose' && (this.isBufferGeometry || this.isMaterial)) showUp.add(this);
+  return showAddListener.apply(this, arguments);
+};
+function showFreeUploads(){ showUp.forEach(o => o.dispose()); showUp.clear(); }
+function showWipe(){ SHOW.sweep = true; try{ resetGameState(); } finally { SHOW.sweep = false; } showFreeUploads(); }
+function showPut(key, x, z, rot = 0, level = 0){
+  if(!thrivingFits(key, x, z, rot, level)) return false;
+  placeMachine(key, x, z, rot, undefined, level); return true;
+}
+function showFinish(guests){
+  machines.forEach(m=>{ m.labelUntil = -1; if(m.label) m.label.visible = false; });
+  labelsHidden = true;
+  const spare = effectiveParkingCapacity() - parkingCapacity;
+  parkingCapacity = Math.max(1, guests - spare);
+  npcs.slice().forEach(benchScatter);
+  benchTopUp(true, guests);
+  assignStaffPosts();
+  setCasinoClosed(false, true);
+}
+// A: the five-star floor. Every expansion, Grand finishes, a second storey, about 90 guests (the benchmark's "full" casino).
+function showBuildGrand(){
+  makeThrivingCasino();
+  dayTime = 40; showFinish(90);
+}
+// B: a three-star room. Part-expanded, Smart finishes, the benchmark's "typical" fit-out, about 30 guests.
+function showBuildMid(){
+  cash = 9000000;
+  ROOM_BACK_Z = -17 - 2 * EXPAND_SIZE.back; ROOM_LEFT_X = -22 - EXPAND_SIZE.left; ROOM_RIGHT_X = 22 + EXPAND_SIZE.right;
+  expansionCounts.back = 2; expansionCounts.left = 1; expansionCounts.right = 1; floorExpansions = 4;
+  finishFloor = finishWalls = finishCeiling = 1; wallpaperKey = 'emerald';
+  parkingCapacity = 40; rebuildRoom();
+  benchBuildTypical();
+  dayTime = 70; showFinish(30);
+}
+// C: opening day. The starting room, Plain finishes, a few machines, a handful of guests.
+function showBuildEarly(){
+  cash = 9000000;
+  const E = Math.PI/2, W = -Math.PI/2;
+  for(let i = 0; i < 6; i++) showPut('slot', -10 + 4*i, -15.2, 0);
+  for(let i = 0; i < 3; i++) showPut('slot', -20.4, -9 + 4.5*i, E);
+  showPut('blackjack', -8, -3); showPut('blackjack', 8, -3); showPut('roulette', 0, -8.5);
+  showPut('atm', -18, 12); showPut('plant', 18, 14); showPut('plant', -20, 14);
+  hireStaff('dealer'); hireStaff('dealer');
+  dayTime = 25; showFinish(7);
+}
+// Shots: dolly/crane (p0 -> p1 eye, t0 -> t1 look-at) or orbit (c centre, r radius, a0 -> a1 angle, h0 -> h1 eye height, ty look height).
+const SHOW_CAS = [   // the reel grows up: opening day, then a three-star room, then the five-star finale (the cheap builds come first)
+  { caption: 'Lucky Break  -  opening day', build: showBuildEarly, shots: [
+    { dur: 6, fov: 62, p0:[0,2.0,15.5], p1:[0,2.5,3], t0:[0,1.4,-8], t1:[0,1.4,-12] },
+    { dur: 6, fov: 60, p0:[-13,2.2,-3], p1:[13,2.4,-3], t0:[-6,1.3,-14], t1:[20,1.3,-12] },
+  ] },
+  { caption: 'Emerald Room  -  three stars', build: showBuildMid, shots: [
+    { dur: 7, fov: 62, p0:[6,2.4,14], p1:[3,3.0,-24], t0:[0,1.8,-30], t1:[0,2.0,-46] },
+    { dur: 7, fov: 56, orbit:{ c:[0,0,-25], r:13, a0:0.5, a1:-0.4, h0:2.9, h1:3.6, ty:1.1 } },
+  ] },
+  { caption: 'The Gilded Floor  -  five stars', build: showBuildGrand, shots: [
+    { dur: 7.5, fov: 62, p0:[7,2.5,14],   p1:[7,3.5,-30],  t0:[0,2.2,-40],  t1:[0,2.6,-62] },
+    { dur: 7.5, fov: 56, orbit:{ c:[0,0,-60], r:8, a0:0.9, a1:2.5, h0:3.0, h1:3.6, ty:1.1 } },
+    { dur: 7.5, fov: 64, p0:[-40.5,3.3,-12], p1:[-40.5,3.5,-52], t0:[-49,1.2,-20], t1:[-49,1.4,-60] },
+  ] },
+];
+SHOW.slots = [];
+SHOW_CAS.forEach((c, ci) => c.shots.forEach((s, k) => SHOW.slots.push({ c: ci, k, dur: s.dur })));
+SHOW.loopLength = SHOW.slots.reduce((a, s) => a + s.dur, 0);
+
+function showWanted(){
+  if(BENCH.on || !showreelPref) return false;
+  let q = null; try{ q = new URLSearchParams(location.search).get('showreel'); }catch(e){}
+  if(q === '0') return false;
+  if(navigator.webdriver && q !== '1') return false; // test harnesses see the plain title (and a plain, untouched game state)
+  try{ if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false; }catch(e){}
+  return true;
+}
+function showLoadCasino(ci){
+  const t0 = performance.now(), real = Math.random;
+  SHOW.building = true;
+  Math.random = benchRng(SHOW.seed + ci);   // the same casino every time, on every device
+  try{
+    showWipe();
+    tipsEnabled = false; timeScale = 1; devUnlockAll = false;
+    SHOW_CAS[ci].build();
+  } finally { Math.random = real; }
+  for(let i = 0; i < 32; i++){ updateNPCs(0.25); updateStaff(0.25); updateActiveGames(0.25); if(i % 8 === 7) updatePopulation(0.25); } // a few seconds in, so people are already playing
+  syncHouseDealers();
+  hemi.intensity = 0.62;   // brighter than the night-time default, so the footage reads behind the title (the real game resets it every frame)
+  SHOW.cas = ci; SHOW.building = false;
+  SHOW.buildMs[ci] = Math.round(performance.now() - t0);
+  SHOW.capEl.textContent = SHOW_CAS[ci].caption;
+}
+function showPose(shot, u){
+  const e = u * 0.5 + 0.5 * u * u * (3 - 2 * u);   // gentle ease in and out, mostly steady speed in between
+  let px, py, pz, tx, ty, tz;
+  if(shot.orbit){
+    const o = shot.orbit, a = o.a0 + (o.a1 - o.a0) * e;
+    px = o.c[0] + o.r * Math.sin(a); pz = o.c[2] + o.r * Math.cos(a); py = o.h0 + (o.h1 - o.h0) * e;
+    tx = o.c[0]; ty = o.ty; tz = o.c[2];
+  } else {
+    const L = (a, b) => a + (b - a) * e;
+    px = L(shot.p0[0], shot.p1[0]); py = L(shot.p0[1], shot.p1[1]); pz = L(shot.p0[2], shot.p1[2]);
+    tx = L(shot.t0[0], shot.t1[0]); ty = L(shot.t0[1], shot.t1[1]); tz = L(shot.t0[2], shot.t1[2]);
+  }
+  const dx = tx - px, dz = tz - pz;
+  player.pos.set(px, py, pz);
+  player.yaw = Math.atan2(-dx, -dz);
+  player.pitch = Math.atan2(ty - py, Math.hypot(dx, dz));
+  player.velocityY = 0; player.grounded = true;
+  if(Math.abs(camera.fov - shot.fov) > 0.01){ camera.fov = shot.fov; camera.updateProjectionMatrix(); }
+}
+function showApply(){
+  const slot = SHOW.slots[SHOW.si], shot = SHOW_CAS[slot.c].shots[slot.k];
+  showPose(shot, Math.min(1, SHOW.st / slot.dur));
+  const inF = SHOW.first ? 1.2 : SHOW_FADE;
+  const a = Math.max(0, 1 - SHOW.st / inF, 1 - (slot.dur - SHOW.st) / SHOW_FADE);
+  SHOW.alpha = a;
+  SHOW.fadeEl.style.opacity = a.toFixed(3);
+  SHOW.capEl.style.opacity = (1 - a).toFixed(3);
+}
+function showTick(dt){
+  if(SHOW.building) return;
+  SHOW.st += dt * SHOW.rate;
+  while(SHOW.st >= SHOW.slots[SHOW.si].dur){
+    SHOW.st -= SHOW.slots[SHOW.si].dur;
+    SHOW.fadeEl.style.opacity = '1';             // black before anything is swapped
+    SHOW.si = (SHOW.si + 1) % SHOW.slots.length;
+    if(SHOW.si === 0) SHOW.loops++;
+    SHOW.first = false;
+    if(SHOW.slots[SHOW.si].c !== SHOW.cas) showLoadCasino(SHOW.slots[SHOW.si].c);
+    SHOW.st = Math.min(SHOW.st, 0.05); // (a build hitch is not showreel time)
+  }
+  showApply();
+  for(let i = 0; i < npcs.length; i++){ const w = npcs[i].walletLabel; if(w) w.visible = false; } // no money tags over guests in the footage
+  if(SHOW.log.length < 400) SHOW.log.push([SHOW.si, SHOW.slots[SHOW.si].c, SHOW.slots[SHOW.si].k]);
+}
+// debug / test aid: jump to slot i, st seconds into it
+SHOW.goto = function(i, st){
+  if(SHOW.slots[i].c !== SHOW.cas) showLoadCasino(SHOW.slots[i].c);
+  SHOW.si = i; SHOW.st = st || 0; SHOW.first = false; showApply();
+};
+function showStart(){
+  if(SHOW.done || SHOW.on || gameStarted || pointerLocked || startOverlay.style.display === 'none') return;
+  if(document.hidden){ document.addEventListener('visibilitychange', function f(){ if(!document.hidden){ document.removeEventListener('visibilitychange', f); showStart(); } }); return; }
+  SHOW.on = true; SHOW.track = true;
+  document.body.classList.add('showreelOn');
+  SHOW.fadeEl.style.display = 'block'; SHOW.fadeEl.style.opacity = '1';
+  SHOW.capEl.style.display = 'block'; SHOW.capEl.style.opacity = '0';
+  showLoadCasino(0);
+  SHOW.si = 0; SHOW.st = 0; SHOW.first = true;
+  showApply();
+  clock.getDelta();   // (the first frame after a build must not count the build as elapsed time)
+}
+function showEnd(){
+  if(!SHOW.on) return;
+  SHOW.on = false; SHOW.done = true;
+  clearTimeout(SHOW.timer);
+  document.body.classList.remove('showreelOn');
+  SHOW.fadeEl.style.display = 'none'; SHOW.capEl.style.display = 'none';
+  camera.fov = 75; camera.updateProjectionMatrix();
+  showWipe();                                     // everything the showcase touched, the same reset New game uses
+  // small leftovers that reset/load do not cover: running averages, id counters, the build ghost, and the guest instancing pools
+  // (they are rebuilt on demand by the first guest, exactly as on a fresh page)
+  resetGripes(); densityAvg = null; densityAt = 0; regularSeq = 0; ghostRotation = 0; lastPlacedKey = null; lastPlacedRot = 0; figShirtHues = null;
+  for(const k in giPools){ const pl = giPools[k]; scene.remove(pl.mesh); pl.mesh.dispose(); pl.geo.dispose(); delete giPools[k]; }
+  for(const k in giTmpl){ giTmpl[k].dispose(); delete giTmpl[k]; }
+  for(const k in giDefs) delete giDefs[k];
+  gfbSync();                                       // the machine batches drop every machine the wipe removed, now rather than next frame
+  upiPools.forEach(pl => { scene.remove(pl.mesh); pl.mesh.dispose(); }); upiPools.clear(); // dressing pools, rebuilt on demand
+  showFreeUploads(); SHOW.track = false;
+  const loaded = loadGame();                       // then the normal start: the save if there is one,
+  if(loaded) logEvent('Welcome back, loaded your saved casino', '#e6c34a');
+  else logEvent('Welcome! Press 1 to buy your first machines, then click Open Casino.', '#e6c34a'); // otherwise a fresh game
+  syncHouseDealers();
+}
+document.addEventListener('keydown', (e)=>{ if(SHOW.on && !e.ctrlKey && !e.metaKey && !e.altKey && !/^F\d+$/.test(e.key)) e.stopImmediatePropagation(); }, true); // the title is not the game: keys do nothing to the showcase
+(function(){
+  const t = document.getElementById('showreelToggle');
+  t.checked = showreelPref;
+  t.addEventListener('change', (e)=>{ e.stopPropagation(); showreelPref = t.checked; savePrefs(); });
+})();
 buildExterior();
 checkTabUnlocks(true);
 if(BENCH.on) benchSetup();
@@ -17080,6 +17324,7 @@ else{
   if(loadGame()) logEvent('Welcome back, loaded your saved casino', '#e6c34a');
   else logEvent('Welcome! Press 1 to buy your first machines, then click Open Casino.', '#e6c34a');
   warmThumbs();
+  if(showWanted()) requestAnimationFrame(()=>{ SHOW.timer = setTimeout(showStart, 150); }); // the title is already up and clickable; the showreel builds after its first paint
 }
 animate();
 </script>
