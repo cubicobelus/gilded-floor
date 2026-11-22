@@ -9471,7 +9471,10 @@ const UPFX_MAT = {
   brass: new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.4, roughness: 0.35, emissive: 0x3a2c08 }),
   shade: new THREE.MeshStandardMaterial({ color: 0xf3d89a, emissive: 0x8a6a20, emissiveIntensity: 0.6, side: THREE.DoubleSide }),
   glass: new THREE.MeshStandardMaterial({ color: 0xd98a2b, transparent: true, opacity: 0.75, roughness: 0.2 }),
+  ring: new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.8, roughness: 0.25, emissive: 0x5a4300 }),
 };
+const upRingGeos = {};
+function upRingGeo(r){ const k = (r + 0.3).toFixed(2); return upRingGeos[k] || (upRingGeos[k] = new THREE.TorusGeometry(r + 0.3, 0.035, 6, 44)); }
 const chipTex = {};
 function chipStackMat(hex){ // a stack of five chips: coloured bands separated by pale edges
   if(chipTex[hex]) return chipTex[hex];
@@ -9581,11 +9584,11 @@ function buildUpgradeFx(m, sig){
     const st = upStarsTexture(total);
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: st.tex, transparent: true, depthWrite: false }));
     sprite.scale.set(0.3 * st.aspect, 0.3, 1); sprite.position.set(0, top + 0.35, 0);
-    g.add(sprite);
+    g.add(sprite); fx.stars = sprite;
   }
   if(ap >= 1){
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 0.3, 0.035, 6, 44), new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.8, roughness: 0.25, emissive: 0x5a4300 }));
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0.045; g.add(ring);
+    const ring = new THREE.Mesh(upRingGeo(r), UPFX_MAT.ring);
+    ring.rotation.x = Math.PI / 2; ring.position.y = 0.045; dress.add(ring);
   }
   if(fam === 'table'){
     const velvet = total >= 7;
@@ -9616,11 +9619,14 @@ function buildUpgradeFx(m, sig){
       [top2, leg, glass].forEach(o => { o.position.set(sx, 0, 0.15); dress.add(o); });
     }
   }
-  // the dressing is static too: bake its small static parts (chips, lamp, side table) per material, give each stool one
-  // mesh (stools still hide on their own), and compute its matrices once
-  gfMergeStatic(dress, { stools: fx.stools, frontStool: fx.frontStool }, []);
+  // Every dressing mesh uses a shared geometry and material, so instead of drawing them one by one they move to a
+  // layer the camera skips and upiSync() draws them all through one InstancedMesh per geometry+material pair.
+  // The meshes stay in the tree, so stools still hide on their own and matrices work as before.
+  fx.inst = [];
+  dress.traverse(o=>{ if(o.isMesh){ o.layers.set(UPI_LAYER); fx.inst.push(o); } });
   g.traverse(o=>{ o.updateMatrix(); o.matrixAutoUpdate = false; });
   m.mesh.add(g);
+  g.updateMatrixWorld(true);
   return fx;
 }
 let upFxTimer = 0;
@@ -9643,11 +9649,56 @@ function animateUpgradeLooks(){
   machines.forEach(m => {
     const fx = m.upFx;
     if(!fx) return;
-    const dx = m.x - player.pos.x, dz = m.z - player.pos.z, near = dx * dx + dz * dz < 900;
+    const dx = m.x - player.pos.x, dz = m.z - player.pos.z, d2 = dx * dx + dz * dz, near = d2 < 900;
     fx.dress.visible = near;
+    if(fx.stars) fx.stars.visible = d2 < UPI_STARS_D2;   // the star badge is unreadable further off and each one is a draw call
     if(!near) return;
     if(fx.stools) fx.stools.forEach((s, i) => { s.visible = !(m.seatOwners && m.seatOwners[i]); });
     if(fx.frontStool) fx.frontStool.visible = !((m.occupants || 0) > 0 || m.spinning || managerAtMachine(m));
+  });
+}
+// Upgrade dressing instancing: one InstancedMesh per (geometry, material) pair, refilled every frame from the visible
+// dressing of nearby machines that are in view. Pools grow by doubling, like the guest pools.
+const UPI_LAYER = 30, UPI_STARS_D2 = 400; // stars badge shows within 20 m
+const upiPools = new Map(), upiSph = new THREE.Sphere();
+function upiPool(geo, mat, need){
+  const key = geo.id + '_' + mat.id;
+  let p = upiPools.get(key);
+  if(p && p.cap >= need) return p;
+  const cap = p ? p.cap * 2 : 64;
+  const im = new THREE.InstancedMesh(geo, mat, cap);
+  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  im.frustumCulled = false; im.matrixAutoUpdate = false; im.visible = false;
+  if(p){ im.instanceMatrix.array.set(p.mesh.instanceMatrix.array.subarray(0, p.n * 16)); scene.remove(p.mesh); p.mesh.dispose(); }
+  const np = { mesh: im, cap, n: p ? p.n : 0 };
+  scene.add(im); upiPools.set(key, np);
+  return np;
+}
+function upiSync(){
+  upiPools.forEach(p => { p.n = 0; });
+  // giSync() set up giFrustum for this frame's camera already when it runs first; do it here too so the order does not matter
+  camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+  giFrM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); giFrustum.setFromProjectionMatrix(giFrM);
+  for(let i = 0; i < machines.length; i++){
+    const m = machines[i], fx = m.upFx;
+    if(!fx || !fx.inst || !fx.dress.visible || !m.mesh.visible || !m.mesh.parent) continue;
+    const mp = m.mesh.position;
+    upiSph.center.set(mp.x, mp.y + 0.6, mp.z); upiSph.radius = (m.radius || 1) + 1.6;
+    if(!giFrustum.intersectsSphere(upiSph)) continue;
+    for(let k = 0; k < fx.inst.length; k++){
+      const o = fx.inst[k];
+      let on = true;
+      for(let a = o; a && a !== fx.group; a = a.parent) if(!a.visible){ on = false; break; }
+      if(!on) continue;
+      const p = upiPool(o.geometry, o.material, (upiPools.get(o.geometry.id + '_' + o.material.id) || { n: 0 }).n + 1);
+      p.mesh.instanceMatrix.array.set(o.matrixWorld.elements, p.n * 16);
+      p.n++;
+    }
+  }
+  upiPools.forEach(p => {
+    const im = p.mesh;
+    im.count = p.n; im.visible = p.n > 0;
+    if(p.n){ im.instanceMatrix.updateRange.count = p.n * 16; im.instanceMatrix.needsUpdate = true; }
   });
 }
 // What a machine has done for you over its whole life, shown when you click it.
@@ -16615,6 +16666,7 @@ function animate(ts){        // machine - a standing banner says so regardless o
   updateDecorAnim();
   updateCarLOD();
   giSync();
+  upiSync();
   renderer.render(scene, camera);
 }
 // ---------------- Benchmark ----------------
