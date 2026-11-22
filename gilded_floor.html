@@ -14946,7 +14946,7 @@ function saveGame(){
       cash: cash + holdemSeatedCash(), reputation, parkingCapacity, parkingUpgradeCost, clubLevel, loanPrincipal, loanOwed, loanRate, loanMissed,
       totalGamblingRevenue, revenueHigh, statHistory: statHistory.slice(-2400).map(s=>[Math.round(s.t*10)/10, Math.round(s.cash), Math.round(s.rev), +s.rep.toFixed(1), s.guests, Math.round(s.happy), Math.round(s.loyalty)]), totalGuestsServed,
       currentDay, dayStartCash, dayStartGuestsServed, dayTime,
-      floorExpansions, roomBackZ: ROOM_BACK_Z, roomLeftX: ROOM_LEFT_X, roomRightX: ROOM_RIGHT_X, wallpaperKey, finishFloor, finishWalls, finishCeiling, upperBuilt, unlockedTabs: Array.from(unlockedTabs), keybinds: {...keybinds}, checklistDone, playedAMachine, hotel: { rateMult: hotel.rateMult, dynamic: hotel.dynamic, fromH: hotel.fromH, toH: hotel.toH },
+      floorExpansions, roomBackZ: ROOM_BACK_Z, roomLeftX: ROOM_LEFT_X, roomRightX: ROOM_RIGHT_X, wallpaperKey, finishFloor, finishWalls, finishCeiling, upperBuilt, unlockedTabs: Array.from(unlockedTabs), keybinds: {...keybinds}, kbVer: 2, checklistDone, playedAMachine, hotel: { rateMult: hotel.rateMult, dynamic: hotel.dynamic, fromH: hotel.fromH, toH: hotel.toH },
       soundVolume, soundMuted, ambienceOn, ambienceVolume, nametagsAlwaysOn, unlockPopupsEnabled, casinoClosed, ledger, sandbox, sandboxRealCash, officeUnlocked: Array.from(officeUnlocked), officesGranted, tipsOn: tipsEnabled, tips: tipList.slice(-40), bigSpenderPct, dayOpenTime, wageUnit: 'day2',
       daysInRed, investorDebt, bailoutsUsed, loyaltyScore, regularPool: regularPool.slice(0, MAX_REGULARS).map(e => Object.assign({}, e, { onFloor:false })),
       unlockedAchievements: Array.from(unlockedAchievements),
@@ -15015,7 +15015,18 @@ function loadGame(){
   unlockedTabs = new Set(['tabBuild', ...(data.unlockedTabs || [])]);
   normalizeUnlockedTabs();
   checklistDone = !!data.checklistDone; playedAMachine = !!data.playedAMachine; updateChecklist();
-  if(data.keybinds) BIND_DEFS.forEach(b => { if(data.keybinds[b.a] !== undefined) keybinds[b.a] = data.keybinds[b.a]; });
+  if(data.keybinds){
+    // Saves from before the Money tab (no kbVer) hold the old tab keys: Building 5, Regulars 6, Rigging 7, Events 8,
+    // Hotel 9. Those are dropped so the new defaults apply (Money 5 ... Hotel 0); keys the player rebound are kept.
+    const OLD_TAB_DEF = { tab5: 'Digit5', tab6: 'Digit6', tab7: 'Digit7', tab8: 'Digit8', tab9: 'Digit9' };
+    BIND_DEFS.forEach(b => {
+      const v = data.keybinds[b.a];
+      if(v === undefined || (!data.kbVer && OLD_TAB_DEF[b.a] === v)) return;
+      keybinds[b.a] = v;
+    });
+    // one key, one job: if a loaded key clashes with another action, that other action loses it
+    BIND_DEFS.forEach(b => { const v = data.keybinds[b.a]; if(v && keybinds[b.a] === v) BIND_DEFS.forEach(o => { if(o.a !== b.a && keybinds[o.a] === v && data.keybinds[o.a] !== v) keybinds[o.a] = null; }); });
+  }
   parkingCapacity = data.parkingCapacity ?? parkingCapacity;
   rebuildRoom();
 
