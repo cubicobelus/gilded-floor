@@ -2144,10 +2144,11 @@ function freeDinerTable(npc){
   free.sort((a,b)=> ((a.x-npc.pos.x)**2 + (a.z-npc.pos.z)**2) * (isStaffed(a) ? 0.6 : 1) - ((b.x-npc.pos.x)**2 + (b.z-npc.pos.z)**2) * (isStaffed(b) ? 0.6 : 1));
   return free[0];
 }
-function dinerSeatPos(m, i){
+function dinerSeatPos(m, i, r = 1.35){
   const a = (i / DINER_SEATS) * Math.PI * 2 + Math.PI/4;
-  return localToWorld(m, Math.sin(a) * 1.35, Math.cos(a) * 1.35);
+  return localToWorld(m, Math.sin(a) * r, Math.cos(a) * r);
 }
+const DINER_CHAIR_R = 1.0;   // the chair seats in the Dining Table model
 // Will they pay that for dinner? A good kitchen carries a higher price; a dear one with no chefs does not.
 function mealAcceptChance(m, npc){
   const price = mealPrice(m), q = diningQuality();
@@ -2171,7 +2172,7 @@ function updateDiningGuest(npc, dt){
         return true;
       }
       npc.kitchen = kitchen;
-      npc.state = 'eating';
+      npc.state = 'eating'; npc.seatK = 0;
       npc.eatT = (isStaffed(m) ? 16 / machinePower(m) : 26) * (1.3 - diningQuality() * 0.4); // a waitress on the table keeps it moving
       npc.served = false; // a waitress on this table (see waitressServeTick) will walk to the kitchen and back with their food
     }
@@ -2182,8 +2183,12 @@ function updateDiningGuest(npc, dt){
     const m = npc.diner;
     if(!m || !machines.includes(m)){ releaseDiner(npc); npc.state = 'wander'; pickWanderTarget(npc); return true; }
     npc.mesh.rotation.y = Math.atan2(m.x - npc.pos.x, m.z - npc.pos.z);
+    // Slide in onto the chair (the walk stops at the chair's back); the sitEat pose lowers them onto it.
+    const ch = dinerSeatPos(m, npc.dinerSeat || 0, DINER_CHAIR_R), sk = npc.seatK = Math.min(1, (npc.seatK || 0) + dt * 1.5);
+    npc.mesh.position.set(npc.pos.x + (ch.x - npc.pos.x) * sk, npc.pos.y, npc.pos.z + (ch.z - npc.pos.z) * sk);
     npc.eatT -= dt;
     if(npc.eatT <= 0){
+      npc.pos.x = ch.x; npc.pos.z = ch.z; npc.seatK = 0;   // they stand up from the chair, not from where they walked in
       const k = npc.kitchen && machines.includes(npc.kitchen) ? npc.kitchen : nearestKitchen(m.x, m.z);
       const fullPrice = k ? mealPrice(k) : MEAL_BASE;
       // Half off, not fully free - simulated ROI showed the club's ongoing comps (not its purchase
@@ -2208,7 +2213,6 @@ function updateDiningGuest(npc, dt){
       releaseDiner(npc);
       npc.state = 'wander'; npc.waitTimer = 0.3; pickWanderTarget(npc);
     }
-    npc.mesh.position.set(npc.pos.x, npc.pos.y, npc.pos.z);
     return true;
   }
   return false;
@@ -2365,7 +2369,7 @@ function updateBenchGiftGuest(npc, dt){
     if(!m || !machines.includes(m)){ releaseService(npc); npc.state = 'wander'; npc.waitTimer = 0.2; pickWanderTarget(npc); return true; } // sold or picked up from under them
     const c = localToWorld(m, 0, BENCH_C);
     npc.mesh.rotation.y = Math.atan2(c.x - npc.pos.x, c.z - npc.pos.z);
-    npc.mesh.position.set(npc.pos.x, npc.pos.y - 0.2, npc.pos.z);   // lowered onto the cushion
+    npc.mesh.position.set(npc.pos.x, npc.pos.y, npc.pos.z);         // the sit pose lowers the hips onto the cushion
     npc.sitT -= dt;
     if(npc.sitT <= 0){
       npc.visitLeft += 6; npc.betStyle *= 1.02;                      // a rest and a little cheer: the bar's drink bump (+25 s, x1.06) scaled down
@@ -9161,7 +9165,7 @@ function animateFigure(mesh, dt, pose){
   r.phase += r.v * dt * 4.4;
   r.t += dt;
   const t = r.t, sw = Math.sin(r.phase) * walk;
-  let lL = sw * 0.6, lR = -sw * 0.6, aL = -sw * 0.5, aR = sw * 0.5, zR = 0.09, hx = 0;
+  let lL = sw * 0.6, lR = -sw * 0.6, aL = -sw * 0.5, aR = sw * 0.5, zR = 0.09, hx = 0, drop = 0, lean = 0;
   if(pose === 'slot'){ aL = -1.0 + Math.sin(t * 5.3) * 0.05; aR = -1.15 + Math.sin(t * 7.1) * 0.09; }
   else if(pose === 'table'){ aL = -0.75; aR = -0.7 + Math.sin(t * 1.7) * 0.06; }
   else if(pose === 'eat'){ aR = -1.35 + Math.sin(t * 2.6) * 0.45; aL = -0.5 + Math.sin(t * 2.6 + 1) * 0.12; }
@@ -9172,22 +9176,33 @@ function animateFigure(mesh, dt, pose){
     aL = -0.12; aR = -0.7 - 0.3 * lift; zR = -0.45 - 0.2 * lift; hx = -0.12 * lift;
   }
   else if(pose === 'clip'){ aR = -0.9; }
-  else if(pose === 'sit'){ lL = -1.3; lR = -1.3; aL = -0.5; aR = -0.5; hx = 0.04; }   // thighs level with the seat, hands in the lap
+  else if(pose === 'sit' || pose === 'sitEat'){
+    // Seated: the hips drop onto the seat and the legs (one stiff piece, no knee) angle forward so the feet rest on the floor.
+    // Bench cushion top 0.42 m, dining chair 0.51 m; hips sit a little above. Now and then one foot shifts.
+    const chair = pose === 'sitEat', base = chair ? -0.64 : -0.82, shift = Math.max(0, Math.sin(t * 0.37 + r.seed * 3)) * 0.12;
+    drop = chair ? 0.13 : 0.21; lean = chair ? 0.06 : -0.08;          // lean in over the plate, or back into the banquette
+    lL = base - shift; lR = base + shift * 0.5;
+    if(chair){ aR = -1.2 + Math.sin(t * 2.6) * 0.35; aL = -0.75 + Math.sin(t * 2.6 + 1) * 0.08; hx = 0.12; }
+    else { aL = -0.45; aR = -0.5 + Math.sin(t * 0.8 + r.seed) * 0.03; hx = 0.02; }
+  }
   else if(pose === 'clap'){ // hands together in front of the chest, a quick pat; never above the elbows' reach
     const c2 = Math.sin(t * 11); aL = -0.85 + c2 * 0.1; aR = -0.85 - c2 * 0.1; zR = -0.3 + c2 * 0.12;
   }
   else if(pose === 'sing'){ aR = -1.1 + Math.sin(t * 2) * 0.05; zR = -0.5; aL = -0.35 + Math.sin(t * 1.4) * 0.3; }
   const k = Math.min(1, dt * 10), c = r.cur;
   c.lL += (lL - c.lL) * k; c.lR += (lR - c.lR) * k; c.aL += (aL - c.aL) * k; c.aR += (aR - c.aR) * k; c.zR += (zR - c.zR) * k; c.hx += (hx - c.hx) * k;
+  c.d = (c.d || 0) + (drop - (c.d || 0)) * k * 0.6; c.ln = (c.ln || 0) + (lean - (c.ln || 0)) * k * 0.6; // sitting down / standing up eases in
   r.legL.rotation.x = c.lL; r.legR.rotation.x = c.lR; r.armL.rotation.x = c.aL; r.armR.rotation.x = c.aR; r.armR.rotation.z = c.zR; r.head.rotation.x = c.hx;
-  r.body.position.y = Math.abs(Math.cos(r.phase)) * 0.04 * walk + Math.sin(t * 1.7 + r.seed) * 0.004;
+  r.legL.position.y = r.legR.position.y = 0.66 - c.d;
+  r.body.rotation.x = c.ln;
+  r.body.position.y = Math.abs(Math.cos(r.phase)) * 0.04 * walk + Math.sin(t * 1.7 + r.seed) * 0.004 - c.d;
   r.body.rotation.y = sw * 0.07;                                   // shoulders counter-swing
   const look = (pose === 'slot' || pose === 'table') ? 0.1 : 1;    // people at a machine keep their eyes on it
   r.head.rotation.y = -sw * 0.07 + Math.sin(t * 0.55 + r.seed) * 0.3 * (1 - walk) * look;
 }
 function guestPose(npc){
   if(npc.state === 'gambling' && npc.machine) return isSlotLike(npc.machine) ? 'slot' : 'table';
-  if(npc.state === 'eating') return 'eat';
+  if(npc.state === 'eating') return 'sitEat';
   if(npc.state === 'drinking') return 'drink';
   if(npc.state === 'onBench') return 'sit';
   if(npc.state === 'watchShow') return ((npc.showT || 0) + (npc.showStay || 0)) % 6 < 1.3 ? 'clap' : '';
