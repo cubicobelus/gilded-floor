@@ -42,6 +42,15 @@
   #categoryPopup, #clubPanel, #staffPanel, #statsPanel, #moneyPanel, #buildingPanel, #regularsPanel, #riggingPanel, #eventsPanel, #hotelPanel{
     width:min(860px,94vw) !important; top:5vh !important; transform:translateX(-50%) !important; max-height:90vh !important; box-sizing:border-box !important;
   }
+  /* Small windows (a laptop at 1024x600, say): the centred panel would cover the cash and stars line, Help and Settings
+     and the bottom bar, so it fits in the free area instead: below the top row (58 px), above the bottom bar (58 px),
+     right of the side tabs (80 px). The minimap is covered while a panel is open. */
+  @media (max-width:1180px), (max-height:760px){
+    #categoryPopup, #clubPanel, #staffPanel, #statsPanel, #moneyPanel, #buildingPanel, #regularsPanel, #riggingPanel, #eventsPanel, #hotelPanel{
+      width:min(860px, calc(100vw - 92px)) !important; left:calc(80px + (100vw - 92px) / 2) !important;
+      top:58px !important; max-height:calc(100vh - 116px) !important;
+    }
+  }
   /* Scrollbars in the house style: a thin dark track with a gold thumb, instead of the browser's grey bar. */
   *{ scrollbar-width:thin; scrollbar-color:#8a7226 rgba(0,0,0,0.28); }
   ::-webkit-scrollbar{ width:8px; height:8px; }
@@ -6203,6 +6212,12 @@ function positionUnlockPopup(){
   let panelOpen = false;
   try{ panelOpen = MANAGED_POPUP_IDS.some(id => { const el = document.getElementById(id); return el && el.style.display === 'block'; }); }catch(e){} // list is declared further down
   const st = unlockPopupEl.style;
+  if(panelOpen && (window.innerWidth <= 1180 || window.innerHeight <= 760)){
+    // small window: the panel reaches the right edge, so the card goes in the gap of the bottom bar instead
+    st.top = 'auto'; st.bottom = '6px'; st.left = '50%'; st.right = 'auto'; st.transform = 'translateX(-50%)';
+    st.maxWidth = 'min(520px, calc(100vw - 500px))'; st.fontSize = '11px';
+    return;
+  }
   st.top = panelOpen ? 'auto' : '68px';
   st.bottom = panelOpen ? '62px' : 'auto';
   st.left = panelOpen ? 'auto' : '50%';
