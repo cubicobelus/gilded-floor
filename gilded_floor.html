@@ -8324,7 +8324,7 @@ function computeCasinoStars(){
   // same as before, but a floor twice that size now needs twice as much dressing to look just as finished.
   const BASE_FLOOR_AREA = 1512;   // 42 x 36 m, the starting floor before the 5 x 5 start; kept so the stars do not move until Guest Density is looked at again
   const decorStars = Math.min(5, decorationCount / (2 * Math.max(1, floorAreaAll / BASE_FLOOR_AREA)));
-  const idealGuests = floorAreaAll / 60;   // one guest per 60 square units feels "just right"
+  const idealGuests = Math.max(floorArea(), BASE_FLOOR_AREA) * (upperBuilt ? 2 : 1) / 60;   // a floor smaller than the old start (the 5 x 5 start) is judged as the old start, so the stars do not move until Guest Density is looked at again   // one guest per 60 square units feels "just right"
   const nowMs = performance.now();
   if(densityAvg === null || nowMs - densityAt > 120000) densityAvg = npcs.length;
   else densityAvg += (npcs.length - densityAvg) * Math.min(1, (nowMs - densityAt) / 30000);
