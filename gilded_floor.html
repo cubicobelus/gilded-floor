@@ -16334,11 +16334,14 @@ function makeThrivingCasino(){
   const unlockToggle = document.getElementById('devUnlockToggle'); if(unlockToggle) unlockToggle.checked = true;
   cash = 9000000; addCash(0);
 
-  // ---- the building itself: every expansion, a second storey, the best wallpaper, a huge lot ----
+  // ---- the building itself: all the land you can own, a second storey, the best wallpaper, a huge lot ----
+  // (90 plots: 11 x 8 plots, 66 x 48 m from x -33 to 33 and z 17 to -31, plus a 6 x 12 m alcove at the back for the stage)
   resetPlots();
-  floorExpansions = 0; upperBuilt = false;
+  for(let c = -2; c <= 8; c++) for(let r = 0; r < 8; r++) plotsOwned.add(plotKey(c, r));
+  plotsOwned.add(plotKey(3, 8)); plotsOwned.add(plotKey(3, 9));
+  syncRoomBounds();
+  floorExpansions = plotsBought(); upperBuilt = false;
   finishFloor = finishWalls = finishCeiling = 2;
-  Object.keys(EXPAND_LIMITS).forEach(dir => { while(expansionCounts[dir] < EXPAND_LIMITS[dir] && expandFloor(dir)); });   // as far as the plot cap allows
   wallpaperKey = 'gold';
   buildUpperFloor();
   parkingCapacity = 90; parkingUpgradeCost = 12000;
@@ -16349,74 +16352,61 @@ function makeThrivingCasino(){
   const bank = (key, x0, z0, dx, dz, n, rot, level=0)=>{ for(let i = 0; i < n; i++) put(key, x0 + dx*i, z0 + dz*i, rot, level); };
   const E = Math.PI/2, W = -Math.PI/2;
 
-  // ---- staircases first, so everything else keeps clear of them ----
-  [[-26,-46],[26,-46],[-26,-6],[26,-6]].forEach(([x,z]) => put('stairs', x, z, 0));
-  [[-22,-66],[22,-66],[-22,10],[22,10]].forEach(([x,z]) => put('lift', x, z, 0));
+  // ---- staircases and lifts first, so everything else keeps clear of them ----
+  [[-15.5,0],[15.5,0]].forEach(([x,z]) => put('stairs', x, z, 0));
+  [[-15.5,11],[15.5,11]].forEach(([x,z]) => put('lift', x, z, 0));
 
-  // ---- ground floor: slot halls down both wings, back to back facing the aisles ----
-  const slotRows = [-76,-71,-66,-61,-56,-51,-41,-36,-31,-21,-16,-11];
-  [['slot',-56,E],['fruitslot',-52.5,W],['pennyslot',-46,E],['videoslot',-42.5,W]].forEach(([k,x,rot])=> slotRows.forEach(z => put(k, x, z, rot)));
-  [['slot',56,W],['fruitslot',52.5,E],['pennyslot',46,W],['videoslot',42.5,E]].forEach(([k,x,rot])=> slotRows.forEach(z => put(k, x, z, rot)));
-  bank('megaslot', -36, -76, 0, 5, 6, E); bank('megaslot', 36, -76, 0, 5, 6, W);
-  bank('highlimit', -36, -41, 0, 5, 3, E); bank('highlimit', 36, -41, 0, 5, 3, W);
-  put('goldslot', -36, -16, E); put('goldslot', 36, -16, W);
+  // ---- ground floor: slot halls down both sides ----
+  const slotRows = [-29,-24,-19,-14,-9,-4];
+  [['slot',-31,E],['fruitslot',-27.5,W],['pennyslot',31,W],['videoslot',27.5,E]].forEach(([k,x,rot])=> slotRows.forEach(z => put(k, x, z, rot)));
+  bank('megaslot', -22, -29, 0, 5, 3, E); bank('megaslot', 22, -29, 0, 5, 3, W);
+  bank('highlimit', -22, -14, 0, 5, 3, E); bank('highlimit', 22, -14, 0, 5, 3, W);
+  put('goldslot', -22.5, 3, E); put('goldslot', 22.5, 3, W);
 
-  // ---- ground floor: the table pits down the middle ----
-  const pit = [
-    ['blackjack',-18,-74],['blackjack',-6,-74],['blackjack',6,-74],['blackjack',18,-74],
-    ['roulette',-18,-64],['poker',-6,-64],['poker',6,-64],['roulette',18,-64],
-    ['craps',-17,-53],['baccarat',-5,-53],['baccarat',5,-53],['craps',17,-53],
-    ['blackjack',-18,-42],['bigwheel',-6,-42],['bigwheel',6,-42],['blackjack',18,-42],
-    ['roulette',-18,-31],['poker',-6,-31],['baccarat',6,-31],['roulette',18,-31],
-    ['craps',-17,-20],['blackjack',-5,-20],['blackjack',5,-20],['craps',17,-20],
-    ['bigwheel',-18,-9],['poker',-7,-9],['baccarat',7,-9],['bigwheel',18,-9],
-  ];
-  pit.forEach(([k,x,z]) => put(k, x, z));
+  // ---- ground floor: the table pit down the middle, the stage in the alcove behind it ----
+  [['blackjack',-9,-27],['roulette',0,-27],['blackjack',9,-27],
+   ['poker',-9,-18],['craps',0,-18],['baccarat',9,-18],
+   ['baccarat',-9,-9],['bigwheel',0,-9],['poker',9,-9],
+   ['roulette',-9,0],['roulette',9,0]].forEach(([k,x,z]) => put(k, x, z));
+  put('stage', 0, -37);
 
   // ---- amenities around the edges ----
-  put('bar',-30,-58); put('bar',30,-58); put('bar',-30,-18); put('bar',30,-18);
-  put('restroom',-56,-2); put('restroom',56,-2); put('restroom',-56,-46); put('restroom',56,-46);
-  put('lounge',-50,6); put('lounge',50,6);
-  put('restaurant',-44,-4); put('restaurant',44,-4);                       // kitchens
-  for(let i = 0; i < 6; i++){ put('dinertable', -49 + (i%2)*5, 1 + Math.floor(i/2)*4.5); put('dinertable', 44 + (i%2)*5, 1 + Math.floor(i/2)*4.5); }
-  put('spa',-52,-24); put('spa',52,-24);
-  put('stage',-30,8); put('viplounge',30,8);
-  put('atm',-8,12); put('atm',8,12); put('valet',15,14); put('valet',-15,14);
-  put('cashier',-12,10); put('cashier',12,10);
-  put('frontdesk',-20,6);
+  put('bar',-15,-22); put('bar',15,-22); put('bar',-15,-12); put('bar',15,-12);
+  put('restroom',-31.5,0.5); put('restroom',31.5,0.5);
+  put('restaurant',-29,5);                                              // the kitchen
+  [[-31.5,10],[-26.5,10],[-31.5,14.5],[-26.5,14.5]].forEach(([x,z]) => put('dinertable', x, z));
+  put('lounge',27,5); put('viplounge',28,12);
+  put('atm',-8,14); put('atm',8,14); put('valet',13,15.5); put('valet',-13,15.5);
+  put('cashier',-10,8.5); put('cashier',10,8.5);
+  put('frontdesk',-21.5,13.5);
 
   // ---- decor ----
-  for(let x = -50; x <= 50; x += 12.5) for(let z = -72; z <= 8; z += 20) put('chandelier', x, z);
-  [[-57,14],[57,14],[-57,-78],[57,-78],[-24,14],[24,14]].forEach(([x,z])=> put('plant', x, z));
-  put('fountain',0,2); put('statue',-12,2); put('statue',12,2);
-  bank('artwork', -57.3, -60, 0, 14, 5, E); bank('artwork', 57.3, -60, 0, 14, 5, W);
-  [[-4,7],[4,7],[-4,-3],[4,-3]].forEach(([x,z])=> put('ropes', x, z));
-  bank('neon', -38, 12, 12, 0, 7, 0);
+  for(let x = -27; x <= 27; x += 13.5) for(const z of [-26, -11, 7.5]) put('chandelier', x, z);
+  [[32.3,16.3],[-32.3,-30.3],[-2,-42.3],[2,-42.3],[-17.5,16.3]].forEach(([x,z])=> put('plant', x, z));
+  put('fountain',0,1); put('statue',-5,1.5); put('statue',5,1.5);
+  bank('artwork', -32.3, -26.5, 0, 10, 3, E); bank('artwork', 32.3, -26.5, 0, 10, 3, W);
+  [[-23.5,16.3],[23.5,16.3]].forEach(([x,z])=> put('neon', x, z));
 
-  // ---- upstairs: a hotel wing at the back, a high-limit salon in the middle ----
-  // back wall: doors face into the room (+z). Side walls: doors face the middle of the floor.
-  const roomZ = -77;
-  bank('room_dlx', -49.5, roomZ, 9, 0, 5, 0, 1);
-  bank('room_dlx', 4.5, roomZ, 9, 0, 5, 0, 1);
-  bank('room_suite', -54, -64, 0, 9, 4, E, 1);   // west wall, doors east
-  bank('room_suite', 54, -64, 0, 9, 4, W, 1);    // east wall, doors west
-  bank('room_std', -43, -64, 0, 7, 4, E, 1);
-  bank('room_std', 43, -64, 0, 7, 4, W, 1);
-  put('frontdesk', 0, -68, 0, 1);
-  bank('wall', -34, -70, 0, 4, 7, E, 1);         // a corridor wall running the length of the wing
-  bank('wall', 34, -70, 0, 4, 7, E, 1);
+  // ---- upstairs: a hotel wing along the back and down the sides, a high-limit salon in the middle ----
+  bank('room_dlx', -28, -27.5, 9, 0, 3, 0, 1);
+  bank('room_dlx', 10, -27.5, 9, 0, 3, 0, 1);
+  bank('room_suite', -28.5, -16, 0, 9, 2, E, 1);   // west wall, doors east
+  bank('room_suite', 28.5, -16, 0, 9, 2, W, 1);    // east wall, doors west
+  put('room_std', -29.5, 2.5, E, 1); put('room_std', 29.5, 2.5, W, 1);
+  put('frontdesk', 0, -24, 0, 1);
+  put('lounge', 0, -37, 0, 1);
 
-  [['hrblackjack',-18,-30],['hrroulette',-6,-30],['hrpoker',6,-30],['hrbaccarat',18,-30],
-   ['hrcraps',-17,-18],['goldslot',-6,-18],['goldslot',6,-18],['hrcraps',17,-18],
-   ['hrblackjack',-18,-6],['hrroulette',6,-6],['hrbaccarat',18,-6],['bigwheel',-6,-6],
-   ['hrpoker',-18,6],['hrblackjack',18,6]].forEach(([k,x,z]) => put(k, x, z, 0, 1));
-  bank('highlimit', -40, -30, 0, 5, 6, E, 1); bank('highlimit', 40, -30, 0, 5, 6, W, 1);
-  bank('goldslot', -34, -30, 0, 6, 4, E, 1); bank('goldslot', 34, -30, 0, 6, 4, W, 1);
-  put('restaurant',-46,2,0,1);
-  for(let i = 0; i < 4; i++) put('dinertable', -50 + (i%2)*5, 8 + Math.floor(i/2)*5, 0, 1);
-  put('spa',46,4,0,1);
-  put('bar',-30,4,0,1); put('bar',30,4,0,1); put('lounge',0,8,0,1);
-  for(let x = -40; x <= 40; x += 16) put('chandelier', x, -12, 0, 1);
+  [['hrblackjack',-9,-18],['hrroulette',0,-16],['hrpoker',9,-18],
+   ['hrcraps',-9,-9],['goldslot',0,-8],['hrcraps',9,-9],
+   ['hrbaccarat',-9,0],['bigwheel',0,1],['hrblackjack',9,0],
+   ['hrpoker',-6,9],['hrbaccarat',6,9]].forEach(([k,x,z]) => put(k, x, z, 0, 1));
+  bank('highlimit', -21, -20, 0, 4, 5, E, 1); bank('highlimit', 21, -20, 0, 4, 5, W, 1);
+  bank('goldslot', -21.5, 3, 0, 4, 2, E, 1); bank('goldslot', 21.5, 3, 0, 4, 2, W, 1);
+  put('restaurant',-27,12.5,0,1);
+  [[-21.5,15],[-21.5,10.5]].forEach(([x,z]) => put('dinertable', x, z, 0, 1));
+  put('spa',27,12.5,0,1);
+  put('bar',-8,14.5,0,1); put('bar',8,14.5,0,1);
+  [[-4.5,-13],[4.5,-13],[-4.5,5],[4.5,5]].forEach(([x,z]) => put('chandelier', x, z, 0, 1));
 
   // ---- every room furnished to the hilt ----
   hotelRooms().forEach(m=>{
@@ -16441,7 +16431,7 @@ function makeThrivingCasino(){
 
   // ---- a full roster ----
   checklistDone = true; playedAMachine = true;
-  const roster = { dealer: 16, waitress: 14, security: 6, clerk: 5, housekeeper: 5, mechanic: 3, chef: 3 };
+  const roster = { dealer: 12, waitress: 10, security: 4, clerk: 4, housekeeper: 4, mechanic: 2, chef: 2 };
   Object.entries(roster).forEach(([k, n])=>{ for(let i = 0; i < n; i++) hireStaff(k); });
   assignStaffPosts();
   // a showcase floor is run by people who know the job, and paid a bit over the odds
@@ -17082,19 +17072,18 @@ function benchTopUp(scatter, want = BENCH.guests){
 function benchBuildTypical(){
   const put = (key, x, z, rot=0)=>{ if(!thrivingFits(key, x, z, rot, 0)) return false; placeMachine(key, x, z, rot, undefined, 0); return true; };
   const E = Math.PI/2, W = -Math.PI/2;
-  const rows = [-6,-11,-16,-21,-26,-31,-36,-41,-46];
-  [['slot',-33,E],['fruitslot',-29.5,W],['pennyslot',29.5,E],['videoslot',33,W]].forEach(([k,x,rot])=> rows.forEach(z => put(k, x, z, rot)));
-  [['blackjack',-18,-20],['blackjack',-6,-20],['blackjack',6,-20],['blackjack',18,-20],['roulette',-18,-31],['poker',-6,-31],['baccarat',6,-31],['roulette',18,-31],['craps',-17,-42]].forEach(([k,x,z]) => put(k, x, z));
-  put('bar',-30,-58); put('restroom',-56,-2); put('restroom',56,-2);
-  put('lounge',-50,6); put('restaurant',-44,-4);
-  for(let i = 0; i < 6; i++) put('dinertable', -49 + (i%2)*5, 1 + Math.floor(i/2)*4.5);
-  put('atm',-8,12); put('atm',8,12); put('cashier',-12,10);
-  for(let x = -37.5; x <= 37.5; x += 12.5) for(let z = -50; z <= -10; z += 20) put('chandelier', x, z);
-  [[-57,14],[57,14],[-24,14],[24,14],[-57,-40],[57,-40]].forEach(([x,z])=> put('plant', x, z));
+  const rows = [-29,-24,-19,-14,-9,-4];                       // (sized for a 54 x 48 m floor; it also fits the biggest one)
+  [['slot',-25.5,E],['fruitslot',-22,W],['pennyslot',22,E],['videoslot',25.5,W]].forEach(([k,x,rot])=> rows.forEach(z => put(k, x, z, rot)));
+  [['blackjack',-14,-25],['blackjack',-5,-25],['blackjack',5,-25],['blackjack',14,-25],['roulette',-14,-15],['poker',-5,-15],['baccarat',5,-15],['roulette',14,-15],['craps',0,-6]].forEach(([k,x,z]) => put(k, x, z));
+  put('bar',14,-5); put('restroom',-25.5,0); put('restroom',25.5,0);
+  put('lounge',20,11); put('restaurant',-21,4);
+  for(let i = 0; i < 6; i++) put('dinertable', -25 + (i%2)*5, 8 + Math.floor(i/2)*3.8);
+  put('atm',-8,13); put('atm',8,13); put('cashier',-12,9);
+  for(let x = -20; x <= 20; x += 10) for(let z = -26; z <= -6; z += 10) put('chandelier', x, z);
+  [[26,16.3],[-17,16.3],[-19.5,-30.3],[19.5,-30.3]].forEach(([x,z])=> put('plant', x, z));
   put('fountain',0,2); put('statue',-12,2); put('statue',12,2);
-  for(let i = 0; i < 5; i++) put('artwork', -57.3, -60 + 14*i, E);
-  [[-4,7],[4,7]].forEach(([x,z])=> put('ropes', x, z));
-  for(let i = 0; i < 4; i++) put('neon', -38 + 12*i, 12, 0);
+  for(let i = 0; i < 5; i++) put('artwork', -18 + 9*i, -30.3, 0);
+  for(let i = 0; i < 3; i++) put('neon', [-11,11,21][i], 16.3, 0);
   const roster = { dealer: 5, waitress: 3, security: 1, clerk: 1, housekeeper: 1, chef: 1 };
   Object.entries(roster).forEach(([k, n])=>{ for(let i = 0; i < n; i++) hireStaff(k); });
   assignStaffPosts();
@@ -17386,7 +17375,7 @@ function showFinish(guests){
   assignStaffPosts();
   setCasinoClosed(false, true);
 }
-// A: the five-star floor. Every expansion, Grand finishes, a second storey, about 90 guests (the benchmark's "full" casino).
+// A: the five-star floor. All the land you can own, Grand finishes, a second storey, about 90 guests (the benchmark's "full" casino).
 function showBuildGrand(){
   makeThrivingCasino();
   dayTime = 40; showFinish(90);
@@ -17394,8 +17383,8 @@ function showBuildGrand(){
 // B: a three-star room. Part-expanded, Smart finishes, the benchmark's "typical" fit-out, about 30 guests.
 function showBuildMid(){
   cash = 9000000;
-  resetPlots(); for(let i = 0; i < 5; i++) growPlots('back'); for(let i = 0; i < 2; i++){ growPlots('left'); growPlots('right'); }   // 66 x 66 m, about the old part-expanded room
-  floorExpansions = 9;
+  resetPlots(); growPlots('back'); growPlots('back'); growPlots('left'); growPlots('right');   // 9 x 8 plots, 54 x 48 m: part way to the most you can own
+  floorExpansions = plotsBought();
   finishFloor = finishWalls = finishCeiling = 1; wallpaperKey = 'emerald';
   parkingCapacity = 40; rebuildRoom();
   benchBuildTypical();
@@ -17419,13 +17408,13 @@ const SHOW_CAS = [   // the reel grows up: opening day, then a three-star room, 
     { dur: 6, fov: 60, p0:[-13,2.2,-3], p1:[13,2.4,-3], t0:[-6,1.3,-14], t1:[20,1.3,-12] },
   ] },
   { caption: 'Emerald Room  -  three stars', build: showBuildMid, shots: [
-    { dur: 7, fov: 62, p0:[6,2.4,14], p1:[3,3.0,-24], t0:[0,1.8,-30], t1:[0,2.0,-46] },
-    { dur: 7, fov: 56, orbit:{ c:[0,0,-25], r:13, a0:0.5, a1:-0.4, h0:2.9, h1:3.6, ty:1.1 } },
+    { dur: 7, fov: 62, p0:[6,2.4,14], p1:[3,3.0,-10], t0:[0,1.8,-24], t1:[0,2.0,-30] },
+    { dur: 7, fov: 56, orbit:{ c:[0,0,-20], r:9, a0:0.5, a1:-0.4, h0:2.9, h1:3.6, ty:1.1 } },
   ] },
   { caption: 'The Gilded Floor  -  five stars', build: showBuildGrand, shots: [
-    { dur: 7.5, fov: 62, p0:[7,2.5,14],   p1:[7,3.5,-30],  t0:[0,2.2,-40],  t1:[0,2.6,-62] },
-    { dur: 7.5, fov: 56, orbit:{ c:[0,0,-60], r:8, a0:0.9, a1:2.5, h0:3.0, h1:3.6, ty:1.1 } },
-    { dur: 7.5, fov: 64, p0:[-40.5,3.3,-12], p1:[-40.5,3.5,-52], t0:[-49,1.2,-20], t1:[-49,1.4,-60] },
+    { dur: 7.5, fov: 62, p0:[5,2.5,14],   p1:[4,3.5,-12],  t0:[0,2.2,-31],  t1:[0,2.6,-40] },
+    { dur: 7.5, fov: 56, orbit:{ c:[0,0,-18], r:8, a0:0.9, a1:2.5, h0:3.0, h1:3.6, ty:1.1 } },
+    { dur: 7.5, fov: 64, p0:[-24.8,3.3,4], p1:[-24.8,3.5,-24], t0:[-30,1.2,-6], t1:[-30,1.4,-31] },
   ] },
 ];
 SHOW.slots = [];
