@@ -731,6 +731,97 @@ let ROOM_FRONT_Z = 17;
 let ROOM_BACK_Z = -19;
 function roomDepth(){ return ROOM_FRONT_Z - ROOM_BACK_Z; }
 function roomCenterZ(){ return (ROOM_FRONT_Z + ROOM_BACK_Z) / 2; }
+// ---- Plots: the floor is made of 6 x 6 m plots (2026-11-24). You start with 7 x 6 of them (42 x 36 m); the land around takes
+// 4 more columns each side and 6 more rows behind, never forward (the entrance and the car park). Upper and ground floors share
+// the same plots. ROOM_LEFT_X / ROOM_RIGHT_X / ROOM_BACK_Z are kept as the bounding box of the plots you own; ROOM_FRONT_Z never moves.
+const PLOT = 6, PLOT_X0 = -21;                       // column 0 starts at x = -21; row 0 is the front row (z from 17 down to 11)
+const PLOT_START_COLS = 7, PLOT_START_ROWS = 6;
+const PLOT_LAND = { minCol: -4, maxCol: 10, rows: 12 }; // 15 x 12 plots of land
+const plotsOwned = new Set();                         // keys "col,row"
+function plotKey(c, r){ return c + ',' + r; }
+function plotRect(c, r){ const x0 = PLOT_X0 + c * PLOT, z1 = ROOM_FRONT_Z - r * PLOT; return { x0, x1: x0 + PLOT, z0: z1 - PLOT, z1 }; }
+function plotAt(x, z){ return { c: Math.floor((x - PLOT_X0) / PLOT), r: Math.floor((ROOM_FRONT_Z - z) / PLOT) }; }
+function plotOwned(c, r){ return plotsOwned.has(plotKey(c, r)); }
+function onLand(c, r){ return c >= PLOT_LAND.minCol && c <= PLOT_LAND.maxCol && r >= 0 && r < PLOT_LAND.rows; }
+function plotCols(){ let a = Infinity, b = -Infinity; plotsOwned.forEach(k => { const c = +k.split(',')[0]; a = Math.min(a, c); b = Math.max(b, c); }); return [a, b]; }
+function plotRows(){ let b = -Infinity; plotsOwned.forEach(k => { b = Math.max(b, +k.split(',')[1]); }); return b + 1; }
+// The bounding box the rest of the game reads, and the old expansion counters (left, right, back) derived from it.
+function syncRoomBounds(){
+  const [c0, c1] = plotCols(), rows = plotRows();
+  ROOM_LEFT_X = PLOT_X0 + c0 * PLOT; ROOM_RIGHT_X = PLOT_X0 + (c1 + 1) * PLOT; ROOM_BACK_Z = ROOM_FRONT_Z - rows * PLOT;
+  expansionCounts.left = -c0; expansionCounts.right = c1 - (PLOT_START_COLS - 1); expansionCounts.back = rows - PLOT_START_ROWS;
+}
+function resetPlots(){
+  plotsOwned.clear();
+  for(let c = 0; c < PLOT_START_COLS; c++) for(let r = 0; r < PLOT_START_ROWS; r++) plotsOwned.add(plotKey(c, r));
+  syncRoomBounds();
+}
+// An old save's rectangle (and its items) as plots: a column or row of plots is owned when it covers at least half its width of the
+// old floor, or when any saved item stands in it, so nothing ends up outside. Always a rectangle.
+function plotsFromRect(left, right, back, items){
+  const inStrip = (lo, hi, v) => v >= lo && v < hi;
+  const cols = [], rows = [];
+  // scanned wider than the land: an old floor bigger than today's land keeps all of it (it just cannot grow further)
+  for(let c = PLOT_LAND.minCol - 4; c <= PLOT_LAND.maxCol + 4; c++){
+    const x0 = PLOT_X0 + c * PLOT, x1 = x0 + PLOT, ov = Math.min(x1, right) - Math.max(x0, left);
+    if(ov >= PLOT / 2 || (items || []).some(m => inStrip(x0, x1, m.x))) cols.push(c);
+  }
+  for(let r = 0; r < PLOT_LAND.rows + 6; r++){
+    const z1 = ROOM_FRONT_Z - r * PLOT, z0 = z1 - PLOT, ov = Math.min(z1, ROOM_FRONT_Z) - Math.max(z0, back);
+    if(ov >= PLOT / 2 || (items || []).some(m => inStrip(z0, z1, m.z))) rows.push(r);
+  }
+  plotsOwned.clear();
+  if(!cols.length || !rows.length){ resetPlots(); return; }
+  for(let c = Math.min(...cols); c <= Math.max(...cols); c++) for(let r = 0; r <= Math.max(...rows); r++) plotsOwned.add(plotKey(c, r));
+  syncRoomBounds();
+}
+// Add a whole row (back) or column (left, right) of plots across the floor's current span: the Building tab's expansion buttons until
+// the plot map replaces them. Returns false at the edge of the land.
+function growPlots(dir){
+  const [c0, c1] = plotCols(), rows = plotRows();
+  const add = [];
+  if(dir === 'back'){ if(rows >= PLOT_LAND.rows) return false; for(let c = c0; c <= c1; c++) add.push([c, rows]); }
+  else { const c = dir === 'left' ? c0 - 1 : c1 + 1; if(c < PLOT_LAND.minCol || c > PLOT_LAND.maxCol) return false; for(let r = 0; r < rows; r++) add.push([c, r]); }
+  add.forEach(([c, r]) => plotsOwned.add(plotKey(c, r)));
+  syncRoomBounds();
+  return true;
+}
+const EXPAND_LIMITS = { back: PLOT_LAND.rows - PLOT_START_ROWS, left: -PLOT_LAND.minCol, right: PLOT_LAND.maxCol - (PLOT_START_COLS - 1) };
+const EXPAND_SIZE = { back: PLOT, left: PLOT, right: PLOT };
+const expansionCounts = { back:0, left:0, right:0 };
+resetPlots();   // the starting floor; a load or a new game sets it again
+// Is (x, z) on the floor you own, at least m from any outer wall? The plots' version of the old rectangle test: a point is on the
+// floor when its plot is owned, and the margin only matters toward an edge (or corner) whose neighbouring plot is not owned.
+function inFloor(x, z, m = 0){
+  const c = Math.floor((x - PLOT_X0) / PLOT), r = Math.floor((ROOM_FRONT_Z - z) / PLOT);
+  if(!plotOwned(c, r)) return false;
+  if(m <= 0) return true;
+  const fx = x - (PLOT_X0 + c * PLOT), fz = (ROOM_FRONT_Z - r * PLOT) - z;   // distance from the plot's left and front edges
+  const L = fx < m, R = PLOT - fx < m, F = fz < m, B = PLOT - fz < m;
+  if((L && !plotOwned(c - 1, r)) || (R && !plotOwned(c + 1, r)) || (F && !plotOwned(c, r - 1)) || (B && !plotOwned(c, r + 1))) return false;
+  if((L && F && !plotOwned(c - 1, r - 1)) || (R && F && !plotOwned(c + 1, r - 1)) || (L && B && !plotOwned(c - 1, r + 1)) || (R && B && !plotOwned(c + 1, r + 1))) return false;
+  return true;
+}
+// Does the box x0..x1 by z0..z1 lie on owned plots only? (tol: how far it may poke past an edge, as the old rectangle checks allowed)
+function rectOnFloor(x0, x1, z0, z1, tol = 0){
+  const c0 = Math.floor((x0 + tol - PLOT_X0) / PLOT), c1 = Math.floor((x1 - tol - PLOT_X0 - 1e-6) / PLOT);
+  const r0 = Math.floor((ROOM_FRONT_Z - (z1 - tol)) / PLOT), r1 = Math.floor((ROOM_FRONT_Z - (z0 + tol) - 1e-6) / PLOT);
+  if(z1 - tol > ROOM_FRONT_Z) return false;
+  for(let c = c0; c <= c1; c++) for(let r = r0; r <= r1; r++) if(!plotOwned(c, r)) return false;
+  return true;
+}
+function floorArea(){ return plotsOwned.size * PLOT * PLOT; }   // one storey, square metres
+function plotSig(){ let a = plotsOwned.size; plotsOwned.forEach(k => { const [c, r] = k.split(','); a += (+c + 7) * 31 + (+r + 3) * 977; }); return a; }
+// A random point on the floor at least m from the outer walls (a random owned plot, then a point in it).
+function randomFloorPoint(m = 2){
+  const list = Array.from(plotsOwned);
+  for(let i = 0; i < 24; i++){
+    const [c, r] = list[Math.floor(Math.random() * list.length)].split(',').map(Number), R = plotRect(c, r);
+    const x = R.x0 + Math.random() * PLOT, z = R.z0 + Math.random() * PLOT;
+    if(inFloor(x, z, m)) return { x, z };
+  }
+  return { x: roomCenterX(), z: ROOM_FRONT_Z - 2 * PLOT };
+}
 
 const CARPET_TILE_M = 2.8; // metres per texture tile (was 4.5; smaller reads as finer carpet pattern)
 function makeCarpetTexture(depth, base = '#5c1019', tier = finishFloor){
@@ -1101,7 +1192,7 @@ function stairWorld(s, lx, lz){
   const c = Math.cos(s.rotation || 0), sn = Math.sin(s.rotation || 0);
   return { x: s.x + lx*c + lz*sn, z: s.z - lx*sn + lz*c };
 }
-function inRoomRect(x, z, m = 0){ return x > ROOM_LEFT_X + m && x < ROOM_RIGHT_X - m && z > ROOM_BACK_Z + m && z < ROOM_FRONT_Z - m; }
+function inRoomRect(x, z, m = 0){ return inFloor(x, z, m); }   // (named for the rectangle the floor used to be)
 
 // The height of whatever you can stand on at (x, z), given the height you're currently at:
 // stairs ramp up one storey, the upper floor is a slab with holes where the stairs climb through.
@@ -7008,64 +7099,6 @@ let floorExpansions = 0;
 const FLOOR_EXPANSION_DEPTH = 16;
 const FLOOR_EXPANSION_BASE_COST = 3000;
 function floorExpansionCost(){ return Math.round(FLOOR_EXPANSION_BASE_COST * Math.pow(1.4, floorExpansions)); }
-// ---- Plots: the floor is made of 6 x 6 m plots (2026-11-24). You start with 7 x 6 of them (42 x 36 m); the land around takes
-// 4 more columns each side and 6 more rows behind, never forward (the entrance and the car park). Upper and ground floors share
-// the same plots. ROOM_LEFT_X / ROOM_RIGHT_X / ROOM_BACK_Z are kept as the bounding box of the plots you own; ROOM_FRONT_Z never moves.
-const PLOT = 6, PLOT_X0 = -21;                       // column 0 starts at x = -21; row 0 is the front row (z from 17 down to 11)
-const PLOT_START_COLS = 7, PLOT_START_ROWS = 6;
-const PLOT_LAND = { minCol: -4, maxCol: 10, rows: 12 }; // 15 x 12 plots of land
-const plotsOwned = new Set();                         // keys "col,row"
-function plotKey(c, r){ return c + ',' + r; }
-function plotRect(c, r){ const x0 = PLOT_X0 + c * PLOT, z1 = ROOM_FRONT_Z - r * PLOT; return { x0, x1: x0 + PLOT, z0: z1 - PLOT, z1 }; }
-function plotAt(x, z){ return { c: Math.floor((x - PLOT_X0) / PLOT), r: Math.floor((ROOM_FRONT_Z - z) / PLOT) }; }
-function plotOwned(c, r){ return plotsOwned.has(plotKey(c, r)); }
-function onLand(c, r){ return c >= PLOT_LAND.minCol && c <= PLOT_LAND.maxCol && r >= 0 && r < PLOT_LAND.rows; }
-function plotCols(){ let a = Infinity, b = -Infinity; plotsOwned.forEach(k => { const c = +k.split(',')[0]; a = Math.min(a, c); b = Math.max(b, c); }); return [a, b]; }
-function plotRows(){ let b = -Infinity; plotsOwned.forEach(k => { b = Math.max(b, +k.split(',')[1]); }); return b + 1; }
-// The bounding box the rest of the game reads, and the old expansion counters (left, right, back) derived from it.
-function syncRoomBounds(){
-  const [c0, c1] = plotCols(), rows = plotRows();
-  ROOM_LEFT_X = PLOT_X0 + c0 * PLOT; ROOM_RIGHT_X = PLOT_X0 + (c1 + 1) * PLOT; ROOM_BACK_Z = ROOM_FRONT_Z - rows * PLOT;
-  expansionCounts.left = -c0; expansionCounts.right = c1 - (PLOT_START_COLS - 1); expansionCounts.back = rows - PLOT_START_ROWS;
-}
-function resetPlots(){
-  plotsOwned.clear();
-  for(let c = 0; c < PLOT_START_COLS; c++) for(let r = 0; r < PLOT_START_ROWS; r++) plotsOwned.add(plotKey(c, r));
-  syncRoomBounds();
-}
-// An old save's rectangle (and its items) as plots: a column or row of plots is owned when it covers at least half its width of the
-// old floor, or when any saved item stands in it, so nothing ends up outside. Always a rectangle.
-function plotsFromRect(left, right, back, items){
-  const inStrip = (lo, hi, v) => v >= lo && v < hi;
-  const cols = [], rows = [];
-  // scanned wider than the land: an old floor bigger than today's land keeps all of it (it just cannot grow further)
-  for(let c = PLOT_LAND.minCol - 4; c <= PLOT_LAND.maxCol + 4; c++){
-    const x0 = PLOT_X0 + c * PLOT, x1 = x0 + PLOT, ov = Math.min(x1, right) - Math.max(x0, left);
-    if(ov >= PLOT / 2 || (items || []).some(m => inStrip(x0, x1, m.x))) cols.push(c);
-  }
-  for(let r = 0; r < PLOT_LAND.rows + 6; r++){
-    const z1 = ROOM_FRONT_Z - r * PLOT, z0 = z1 - PLOT, ov = Math.min(z1, ROOM_FRONT_Z) - Math.max(z0, back);
-    if(ov >= PLOT / 2 || (items || []).some(m => inStrip(z0, z1, m.z))) rows.push(r);
-  }
-  plotsOwned.clear();
-  if(!cols.length || !rows.length){ resetPlots(); return; }
-  for(let c = Math.min(...cols); c <= Math.max(...cols); c++) for(let r = 0; r <= Math.max(...rows); r++) plotsOwned.add(plotKey(c, r));
-  syncRoomBounds();
-}
-// Add a whole row (back) or column (left, right) of plots across the floor's current span: the Building tab's expansion buttons until
-// the plot map replaces them. Returns false at the edge of the land.
-function growPlots(dir){
-  const [c0, c1] = plotCols(), rows = plotRows();
-  const add = [];
-  if(dir === 'back'){ if(rows >= PLOT_LAND.rows) return false; for(let c = c0; c <= c1; c++) add.push([c, rows]); }
-  else { const c = dir === 'left' ? c0 - 1 : c1 + 1; if(c < PLOT_LAND.minCol || c > PLOT_LAND.maxCol) return false; for(let r = 0; r < rows; r++) add.push([c, r]); }
-  add.forEach(([c, r]) => plotsOwned.add(plotKey(c, r)));
-  syncRoomBounds();
-  return true;
-}
-const EXPAND_LIMITS = { back: PLOT_LAND.rows - PLOT_START_ROWS, left: -PLOT_LAND.minCol, right: PLOT_LAND.maxCol - (PLOT_START_COLS - 1) };
-const EXPAND_SIZE = { back: PLOT, left: PLOT, right: PLOT };
-const expansionCounts = { back:0, left:0, right:0 };
 function expandFloor(dir = 'back'){
   if(expansionCounts[dir] >= EXPAND_LIMITS[dir]) return false;
   const cost = floorExpansionCost();
@@ -7139,7 +7172,7 @@ function showSpots(st){
   [[3.3, 8], [4.6, 9], [5.9, 10]].forEach(([r, n], ri) => {
     for(let i = 0; i < n; i++){
       const a = (i + 0.5 * ri) / n * Math.PI * 2, x = st.x + Math.cos(a) * r, z = st.z + Math.sin(a) * r;
-      if(x < ROOM_LEFT_X + 1.2 || x > ROOM_RIGHT_X - 1.2 || z < ROOM_BACK_Z + 1.2) continue;
+      if(!inFloor(x, z, 1.2)) continue;
       if(pathBlockedAt(G, x, z)) continue;
       if(machines.some(o => o !== st && (o.level || 0) === lvl && Math.hypot(o.x - x, o.z - z) < (o.radius || 1) + 0.5)) continue;
       out.push({ x, z, owner: null });
@@ -8185,12 +8218,12 @@ function computeCasinoStars(){
 
   // Guest density: how full the floor feels compared with what suits its size. Both floors count as floor
   // space, and the guest count is averaged over the last ~30 s so a quiet moment doesn't zero the stat.
-  const floorArea = roomWidth() * roomDepth() * (upperBuilt ? 2 : 1);
+  const floorAreaAll = floorArea() * (upperBuilt ? 2 : 1);
   // Decor needs to keep pace with the floor: 10 pieces is a full 5 stars on the starting floor (44x34),
   // same as before, but a floor twice that size now needs twice as much dressing to look just as finished.
-  const BASE_FLOOR_AREA = 44 * 34;
-  const decorStars = Math.min(5, decorationCount / (2 * Math.max(1, floorArea / BASE_FLOOR_AREA)));
-  const idealGuests = floorArea / 60;   // one guest per 60 square units feels "just right"
+  const BASE_FLOOR_AREA = PLOT_START_COLS * PLOT_START_ROWS * PLOT * PLOT;   // the starting floor (42 x 36 m)
+  const decorStars = Math.min(5, decorationCount / (2 * Math.max(1, floorAreaAll / BASE_FLOOR_AREA)));
+  const idealGuests = floorAreaAll / 60;   // one guest per 60 square units feels "just right"
   const nowMs = performance.now();
   if(densityAvg === null || nowMs - densityAt > 120000) densityAvg = npcs.length;
   else densityAvg += (npcs.length - densityAvg) * Math.min(1, (nowMs - densityAt) / 30000);
@@ -8380,6 +8413,7 @@ function hlRecompute(){
   const lvl = door.level || 0, C = HL.CELL, x0 = ROOM_LEFT_X, z0 = ROOM_BACK_Z;
   const nx = Math.ceil((ROOM_RIGHT_X - ROOM_LEFT_X) / C), nz = Math.ceil((ROOM_FRONT_Z - ROOM_BACK_Z) / C);
   const blocked = new Uint8Array(nx * nz);
+  for(let j = 0; j < nz; j++) for(let i = 0; i < nx; i++) if(!inFloor(x0 + (i + 0.5) * C, z0 + (j + 0.5) * C)) blocked[j * nx + i] = 1;   // off the floor is the outer wall
   machines.forEach(m => {
     if((m.type !== 'wall' && m.type !== 'hldoor') || (m.level || 0) !== lvl) return;
     const c = Math.cos(m.rotation || 0), s = Math.sin(m.rotation || 0), hl = 2.2, ht = 0.38, R = hl + ht;
@@ -9396,7 +9430,7 @@ function hireStaff(key){
     type: key, name: randomGuestName(), xp: 0, morale: 72, notedLevel: 0,
     trait: rollTrait(), traitRevealed: false, onJob: 0,
     mesh,
-    pos: new THREE.Vector3(roomCenterX() + (Math.random()-0.5)*roomWidth()*0.6, 0, roomCenterZ() + (Math.random()-0.5)*roomDepth()*0.6),
+    pos: (p => new THREE.Vector3(p.x, 0, p.z))(randomFloorPoint(3)),
     target: new THREE.Vector3(),
     speed: 0.8,
     waitTimer: 0,
@@ -10710,8 +10744,8 @@ function updateGhost(){
     if(hit){ valid = false; if(!reason) reason = 'overlaps something'; }
   });
   const fits = quarterTurnItem(buildType) && axisAligned(rot)
-    ? (cx - ext.hx >= ROOM_LEFT_X - 0.06 && cx + ext.hx <= ROOM_RIGHT_X + 0.06 && cz - ext.hz >= ROOM_BACK_Z - 0.06 && cz + ext.hz <= ROOM_FRONT_Z + 0.06)
-    : gcols.every(a => a.x - a.r >= ROOM_LEFT_X && a.x + a.r <= ROOM_RIGHT_X && a.z - a.r >= ROOM_BACK_Z && a.z + a.r <= ROOM_FRONT_Z);
+    ? rectOnFloor(cx - ext.hx, cx + ext.hx, cz - ext.hz, cz + ext.hz, 0.06)
+    : gcols.every(a => inFloor(a.x, a.z, a.r) || rectOnFloor(a.x - a.r, a.x + a.r, a.z - a.r, a.z + a.r));
   if(!fits){ valid = false; reason = 'inside a wall'; }
   if(OFFICE_INFO[buildType] && machines.some(m => m.type === buildType)){ valid = false; reason = 'you only need one'; }
   if(isStairs){
@@ -11477,8 +11511,7 @@ function removeNPC(npc){
 function pickWanderTarget(npc){
   let tx, tz, ok, tries = 0;
   do {
-    tx = roomCenterX() + (Math.random()-0.5)*(roomWidth()-4);
-    tz = ROOM_BACK_Z + 2 + Math.random()*(roomDepth()-4);
+    ({ x: tx, z: tz } = randomFloorPoint(2));
     ok = true;
     for(const m of machines){
       const dx = tx-m.x, dz = tz-m.z;
@@ -11602,7 +11635,7 @@ const PATH_CELL = 0.5, PATH_CLEAR = 0.28;
 const pathGrids = {};
 let pathBudget = 6;   // route searches allowed per update, so a rebuilt floor can't stall a frame
 function pathSig(){
-  let a = machines.length * 7 + (casinoClosed ? 1 : 0) + (upperBuilt ? 3 : 0) + ROOM_LEFT_X * 13 + ROOM_RIGHT_X * 17 + ROOM_BACK_Z * 19;
+  let a = machines.length * 7 + (casinoClosed ? 1 : 0) + (upperBuilt ? 3 : 0) + ROOM_LEFT_X * 13 + ROOM_RIGHT_X * 17 + ROOM_BACK_Z * 19 + plotSig() * 23;
   for(let i = 0; i < machines.length; i++){ const m = machines[i]; a += m.x * 3.1 + m.z * 1.7 + (m.level || 0) * 11 + (m.rotation || 0) * 5 + (m.cols ? m.cols.length : 0); }
   return a.toFixed(3);
 }
@@ -11619,6 +11652,7 @@ function buildPathGrid(level, sig){
   const x0 = ROOM_LEFT_X + 0.4, z0 = ROOM_BACK_Z + 0.4;
   const nx = Math.max(1, Math.floor((roomWidth() - 0.8) / PATH_CELL)), nz = Math.max(1, Math.floor((roomDepth() - 0.8) / PATH_CELL));
   const blocked = new Uint8Array(nx * nz);
+  for(let j = 0; j < nz; j++) for(let i = 0; i < nx; i++) if(!inFloor(x0 + (i + 0.5) * PATH_CELL, z0 + (j + 0.5) * PATH_CELL, 0.4)) blocked[j * nx + i] = 1;   // land you do not own
   machines.forEach(m=>{
     // (a chandelier's own m.cols is empty now - see makeColliders - so it naturally contributes
     // nothing here without needing its own check)
@@ -15212,7 +15246,7 @@ function loadGame(){
       scene.add(mesh);
       const staffMember = {
         type: key, mesh, name: randomGuestName(), xp: 0, morale: 72, notedLevel: 0,
-        pos: new THREE.Vector3(roomCenterX() + (Math.random()-0.5)*roomWidth()*0.6, 0, roomCenterZ() + (Math.random()-0.5)*roomDepth()*0.6),
+        pos: (p => new THREE.Vector3(p.x, 0, p.z))(randomFloorPoint(3)),
         target: new THREE.Vector3(), speed: 0.8, waitTimer: 0,
       };
       const saved = roster ? roster.filter(r => r.type === key)[i] : null;
@@ -16165,7 +16199,7 @@ document.getElementById('devDebt').addEventListener('click', (e)=>{ e.stopPropag
 function thrivingFits(key, x, z, rot, level){
   const it = BUILD_ITEMS[key]; if(!it) return false;
   const ext = itemHalfExtents(key, rot);
-  if(!(x - ext.hx >= ROOM_LEFT_X && x + ext.hx <= ROOM_RIGHT_X && z - ext.hz >= ROOM_BACK_Z && z + ext.hz <= ROOM_FRONT_Z)) return false;
+  if(!rectOnFloor(x - ext.hx, x + ext.hx, z - ext.hz, z + ext.hz)) return false;
   if(Math.abs(x) < 5.5 && z > 2 && level === 0) return false; // leave the red carpet from the door clear
   const gcols = makePlacementCols(key, x, z, rot, it.radius);
   for(const m of machines){
@@ -16373,6 +16407,11 @@ function resolveCollisions(newPos){
   } else {
     newPos.x = Math.max(ROOM_LEFT_X+margin, Math.min(ROOM_RIGHT_X-margin, newPos.x));
     newPos.z = Math.max(ROOM_BACK_Z+margin, Math.min(ROOM_FRONT_Z-margin, newPos.z));
+    if(!inFloor(newPos.x, newPos.z, margin) && inFloor(player.pos.x, player.pos.z, margin)){   // an outer wall where the floor turns a corner
+      if(inFloor(newPos.x, player.pos.z, margin)) newPos.z = player.pos.z;
+      else if(inFloor(player.pos.x, newPos.z, margin)) newPos.x = player.pos.x;
+      else { newPos.x = player.pos.x; newPos.z = player.pos.z; }
+    }
   }
 
   const lvl = playerLevel();
