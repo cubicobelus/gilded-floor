@@ -722,13 +722,13 @@ function addWarmLight(x,y,z, intensity=1.2, color=0xffcc88){
 // The room is asymmetric on purpose: ROOM_FRONT_Z (the entrance wall) never moves,
 // only ROOM_BACK_Z pushes further out when the floor is expanded, so the entrance,
 // player spawn, and everything built off the front wall stay valid after expanding.
-let ROOM_LEFT_X = -22, ROOM_RIGHT_X = 22;
+let ROOM_LEFT_X = -21, ROOM_RIGHT_X = 21;   // the bounding box of the plots you own (see PLOT below); 42 x 36 m at the start
 function roomWidth(){ return ROOM_RIGHT_X - ROOM_LEFT_X; }
 function roomCenterX(){ return (ROOM_LEFT_X + ROOM_RIGHT_X) / 2; }
 const DOOR_HALF = 2; // half the width of the entrance doorway
 const WALL_H = 7;
 let ROOM_FRONT_Z = 17;
-let ROOM_BACK_Z = -17;
+let ROOM_BACK_Z = -19;
 function roomDepth(){ return ROOM_FRONT_Z - ROOM_BACK_Z; }
 function roomCenterZ(){ return (ROOM_FRONT_Z + ROOM_BACK_Z) / 2; }
 
@@ -7008,18 +7008,71 @@ let floorExpansions = 0;
 const FLOOR_EXPANSION_DEPTH = 16;
 const FLOOR_EXPANSION_BASE_COST = 3000;
 function floorExpansionCost(){ return Math.round(FLOOR_EXPANSION_BASE_COST * Math.pow(1.4, floorExpansions)); }
-const EXPAND_LIMITS = { back:4, left:3, right:3 };
-const EXPAND_SIZE = { back:16, left:12, right:12 };
+// ---- Plots: the floor is made of 6 x 6 m plots (2026-11-24). You start with 7 x 6 of them (42 x 36 m); the land around takes
+// 4 more columns each side and 6 more rows behind, never forward (the entrance and the car park). Upper and ground floors share
+// the same plots. ROOM_LEFT_X / ROOM_RIGHT_X / ROOM_BACK_Z are kept as the bounding box of the plots you own; ROOM_FRONT_Z never moves.
+const PLOT = 6, PLOT_X0 = -21;                       // column 0 starts at x = -21; row 0 is the front row (z from 17 down to 11)
+const PLOT_START_COLS = 7, PLOT_START_ROWS = 6;
+const PLOT_LAND = { minCol: -4, maxCol: 10, rows: 12 }; // 15 x 12 plots of land
+const plotsOwned = new Set();                         // keys "col,row"
+function plotKey(c, r){ return c + ',' + r; }
+function plotRect(c, r){ const x0 = PLOT_X0 + c * PLOT, z1 = ROOM_FRONT_Z - r * PLOT; return { x0, x1: x0 + PLOT, z0: z1 - PLOT, z1 }; }
+function plotAt(x, z){ return { c: Math.floor((x - PLOT_X0) / PLOT), r: Math.floor((ROOM_FRONT_Z - z) / PLOT) }; }
+function plotOwned(c, r){ return plotsOwned.has(plotKey(c, r)); }
+function onLand(c, r){ return c >= PLOT_LAND.minCol && c <= PLOT_LAND.maxCol && r >= 0 && r < PLOT_LAND.rows; }
+function plotCols(){ let a = Infinity, b = -Infinity; plotsOwned.forEach(k => { const c = +k.split(',')[0]; a = Math.min(a, c); b = Math.max(b, c); }); return [a, b]; }
+function plotRows(){ let b = -Infinity; plotsOwned.forEach(k => { b = Math.max(b, +k.split(',')[1]); }); return b + 1; }
+// The bounding box the rest of the game reads, and the old expansion counters (left, right, back) derived from it.
+function syncRoomBounds(){
+  const [c0, c1] = plotCols(), rows = plotRows();
+  ROOM_LEFT_X = PLOT_X0 + c0 * PLOT; ROOM_RIGHT_X = PLOT_X0 + (c1 + 1) * PLOT; ROOM_BACK_Z = ROOM_FRONT_Z - rows * PLOT;
+  expansionCounts.left = -c0; expansionCounts.right = c1 - (PLOT_START_COLS - 1); expansionCounts.back = rows - PLOT_START_ROWS;
+}
+function resetPlots(){
+  plotsOwned.clear();
+  for(let c = 0; c < PLOT_START_COLS; c++) for(let r = 0; r < PLOT_START_ROWS; r++) plotsOwned.add(plotKey(c, r));
+  syncRoomBounds();
+}
+// An old save's rectangle (and its items) as plots: a column or row of plots is owned when it covers at least half its width of the
+// old floor, or when any saved item stands in it, so nothing ends up outside. Always a rectangle.
+function plotsFromRect(left, right, back, items){
+  const inStrip = (lo, hi, v) => v >= lo && v < hi;
+  const cols = [], rows = [];
+  // scanned wider than the land: an old floor bigger than today's land keeps all of it (it just cannot grow further)
+  for(let c = PLOT_LAND.minCol - 4; c <= PLOT_LAND.maxCol + 4; c++){
+    const x0 = PLOT_X0 + c * PLOT, x1 = x0 + PLOT, ov = Math.min(x1, right) - Math.max(x0, left);
+    if(ov >= PLOT / 2 || (items || []).some(m => inStrip(x0, x1, m.x))) cols.push(c);
+  }
+  for(let r = 0; r < PLOT_LAND.rows + 6; r++){
+    const z1 = ROOM_FRONT_Z - r * PLOT, z0 = z1 - PLOT, ov = Math.min(z1, ROOM_FRONT_Z) - Math.max(z0, back);
+    if(ov >= PLOT / 2 || (items || []).some(m => inStrip(z0, z1, m.z))) rows.push(r);
+  }
+  plotsOwned.clear();
+  if(!cols.length || !rows.length){ resetPlots(); return; }
+  for(let c = Math.min(...cols); c <= Math.max(...cols); c++) for(let r = 0; r <= Math.max(...rows); r++) plotsOwned.add(plotKey(c, r));
+  syncRoomBounds();
+}
+// Add a whole row (back) or column (left, right) of plots across the floor's current span: the Building tab's expansion buttons until
+// the plot map replaces them. Returns false at the edge of the land.
+function growPlots(dir){
+  const [c0, c1] = plotCols(), rows = plotRows();
+  const add = [];
+  if(dir === 'back'){ if(rows >= PLOT_LAND.rows) return false; for(let c = c0; c <= c1; c++) add.push([c, rows]); }
+  else { const c = dir === 'left' ? c0 - 1 : c1 + 1; if(c < PLOT_LAND.minCol || c > PLOT_LAND.maxCol) return false; for(let r = 0; r < rows; r++) add.push([c, r]); }
+  add.forEach(([c, r]) => plotsOwned.add(plotKey(c, r)));
+  syncRoomBounds();
+  return true;
+}
+const EXPAND_LIMITS = { back: PLOT_LAND.rows - PLOT_START_ROWS, left: -PLOT_LAND.minCol, right: PLOT_LAND.maxCol - (PLOT_START_COLS - 1) };
+const EXPAND_SIZE = { back: PLOT, left: PLOT, right: PLOT };
 const expansionCounts = { back:0, left:0, right:0 };
 function expandFloor(dir = 'back'){
   if(expansionCounts[dir] >= EXPAND_LIMITS[dir]) return false;
   const cost = floorExpansionCost();
   if(cash < cost) return false;
+  if(!growPlots(dir)) return false;
   spendOn(cost);
-  if(dir === 'back') ROOM_BACK_Z -= EXPAND_SIZE.back;
-  else if(dir === 'left') ROOM_LEFT_X -= EXPAND_SIZE.left;
-  else ROOM_RIGHT_X += EXPAND_SIZE.right;
-  expansionCounts[dir]++; floorExpansions++;
+  floorExpansions++;
   rebuildRoom();
   logEvent(`Expanded the floor ${dir === 'back' ? 'backwards' : 'to the ' + dir} - ${EXPAND_SIZE[dir]}m more room to build`, '#8fd6a8');
   return true;
@@ -14996,7 +15049,7 @@ function saveGame(){
       cash: cash + holdemSeatedCash(), reputation, parkingCapacity, parkingUpgradeCost, clubLevel, loanPrincipal, loanOwed, loanRate, loanMissed,
       totalGamblingRevenue, revenueHigh, statHistory: statHistory.slice(-2400).map(s=>[Math.round(s.t*10)/10, Math.round(s.cash), Math.round(s.rev), +s.rep.toFixed(1), s.guests, Math.round(s.happy), Math.round(s.loyalty)]), totalGuestsServed,
       currentDay, dayStartCash, dayStartGuestsServed, dayTime,
-      floorExpansions, roomBackZ: ROOM_BACK_Z, roomLeftX: ROOM_LEFT_X, roomRightX: ROOM_RIGHT_X, wallpaperKey, finishFloor, finishWalls, finishCeiling, upperBuilt, unlockedTabs: Array.from(unlockedTabs), keybinds: {...keybinds}, kbVer: 2, checklistDone, playedAMachine, hotel: { rateMult: hotel.rateMult, dynamic: hotel.dynamic, fromH: hotel.fromH, toH: hotel.toH },
+      floorExpansions, plots: Array.from(plotsOwned), roomBackZ: ROOM_BACK_Z, roomLeftX: ROOM_LEFT_X, roomRightX: ROOM_RIGHT_X, wallpaperKey, finishFloor, finishWalls, finishCeiling, upperBuilt, unlockedTabs: Array.from(unlockedTabs), keybinds: {...keybinds}, kbVer: 2, checklistDone, playedAMachine, hotel: { rateMult: hotel.rateMult, dynamic: hotel.dynamic, fromH: hotel.fromH, toH: hotel.toH },
       soundVolume, soundMuted, ambienceOn, ambienceVolume, nametagsAlwaysOn, unlockPopupsEnabled, casinoClosed, ledger, sandbox, sandboxRealCash, officeUnlocked: Array.from(officeUnlocked), officesGranted, tipsOn: tipsEnabled, tips: tipList.slice(-40), bigSpenderPct, dayOpenTime, wageUnit: 'day2',
       daysInRed, investorDebt, bailoutsUsed, loyaltyScore, regularPool: regularPool.slice(0, MAX_REGULARS).map(e => Object.assign({}, e, { onFloor:false })),
       unlockedAchievements: Array.from(unlockedAchievements),
@@ -15049,13 +15102,10 @@ function loadGame(){
   clearAllStaff();
   clearTransientState();
 
-  ROOM_BACK_Z = data.roomBackZ !== undefined ? data.roomBackZ : -17;
-  ROOM_LEFT_X = data.roomLeftX !== undefined ? data.roomLeftX : -22;
-  ROOM_RIGHT_X = data.roomRightX !== undefined ? data.roomRightX : 22;
+  if(Array.isArray(data.plots) && data.plots.length){ plotsOwned.clear(); data.plots.forEach(k => plotsOwned.add(String(k))); syncRoomBounds(); }
+  else plotsFromRect(data.roomLeftX !== undefined ? data.roomLeftX : -22, data.roomRightX !== undefined ? data.roomRightX : 22,
+                     data.roomBackZ !== undefined ? data.roomBackZ : -17, data.machines);   // a save from before plots
   floorExpansions = data.floorExpansions || 0;
-  expansionCounts.back = Math.round((-17 - ROOM_BACK_Z) / EXPAND_SIZE.back);
-  expansionCounts.left = Math.round((-22 - ROOM_LEFT_X) / EXPAND_SIZE.left);
-  expansionCounts.right = Math.round((ROOM_RIGHT_X - 22) / EXPAND_SIZE.right);
   wallpaperKey = WALLPAPERS[data.wallpaperKey] ? data.wallpaperKey : 'emerald';
   { const fin = v => (v === 0 || v === 1 || v === 2) ? v : 2; finishFloor = fin(data.finishFloor); finishWalls = fin(data.finishWalls); finishCeiling = fin(data.finishCeiling); } // an older save predates finishes: it keeps the grand look it had
   upperBuilt = !!data.upperBuilt;
@@ -15234,8 +15284,7 @@ function resetGameState(){
   clearAllStaff();
   clearTransientState();
 
-  ROOM_BACK_Z = -17; ROOM_LEFT_X = -22; ROOM_RIGHT_X = 22; wallpaperKey = 'emerald'; finishFloor = finishWalls = finishCeiling = 0; upperBuilt = false; unlockedTabs = new Set(['tabBuild']);
-  expansionCounts.back = expansionCounts.left = expansionCounts.right = 0;
+  resetPlots(); wallpaperKey = 'emerald'; finishFloor = finishWalls = finishCeiling = 0; upperBuilt = false; unlockedTabs = new Set(['tabBuild']);
   floorExpansions = 0;
   parkingCapacity = 10;
   rebuildRoom();
@@ -16142,8 +16191,7 @@ function makeThrivingCasino(){
   cash = 9000000; addCash(0);
 
   // ---- the building itself: every expansion, a second storey, the best wallpaper, a huge lot ----
-  ROOM_LEFT_X = -22; ROOM_RIGHT_X = 22; ROOM_BACK_Z = -17;
-  expansionCounts.back = expansionCounts.left = expansionCounts.right = 0;
+  resetPlots();
   floorExpansions = 0; upperBuilt = false;
   finishFloor = finishWalls = finishCeiling = 2;
   Object.keys(EXPAND_LIMITS).forEach(dir => { while(expansionCounts[dir] < EXPAND_LIMITS[dir]) expandFloor(dir); });
@@ -17196,8 +17244,8 @@ function showBuildGrand(){
 // B: a three-star room. Part-expanded, Smart finishes, the benchmark's "typical" fit-out, about 30 guests.
 function showBuildMid(){
   cash = 9000000;
-  ROOM_BACK_Z = -17 - 2 * EXPAND_SIZE.back; ROOM_LEFT_X = -22 - EXPAND_SIZE.left; ROOM_RIGHT_X = 22 + EXPAND_SIZE.right;
-  expansionCounts.back = 2; expansionCounts.left = 1; expansionCounts.right = 1; floorExpansions = 4;
+  resetPlots(); for(let i = 0; i < 5; i++) growPlots('back'); for(let i = 0; i < 2; i++){ growPlots('left'); growPlots('right'); }   // 66 x 66 m, about the old part-expanded room
+  floorExpansions = 9;
   finishFloor = finishWalls = finishCeiling = 1; wallpaperKey = 'emerald';
   parkingCapacity = 40; rebuildRoom();
   benchBuildTypical();
