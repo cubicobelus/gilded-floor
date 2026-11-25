@@ -8320,7 +8320,7 @@ function computeCasinoStars(){
   // Guest density: how full the floor feels compared with what suits its size. Both floors count as floor
   // space, and the guest count is averaged over the last ~30 s so a quiet moment doesn't zero the stat.
   const floorAreaAll = floorArea() * (upperBuilt ? 2 : 1);
-  // Decor needs to keep pace with the floor: 10 pieces is a full 5 stars on the starting floor (44x34),
+  // Decor needs to keep pace with the floor: 10 pieces is a full 5 stars on the starting floor (42 x 36 m, 42 plots),
   // same as before, but a floor twice that size now needs twice as much dressing to look just as finished.
   const BASE_FLOOR_AREA = PLOT_START_COLS * PLOT_START_ROWS * PLOT * PLOT;   // the starting floor (42 x 36 m)
   const decorStars = Math.min(5, decorationCount / (2 * Math.max(1, floorAreaAll / BASE_FLOOR_AREA)));
@@ -17092,7 +17092,7 @@ function benchBuild(name){
   const real = Math.random;
   Math.random = benchRng(BENCH.seed);   // the same casino on every device
   try{
-    makeThrivingCasino();               // the floor itself: every expansion, a second storey, the same wallpaper
+    makeThrivingCasino();               // the floor itself: all 90 plots, a second storey, the same wallpaper
     if(name === 'guests' || name === 'typical'){
       clearActiveGames(); npcs.slice().forEach(removeNPC); clearAllMachines(); clearAllStaff(); regularPool = [];
     }
