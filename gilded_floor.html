@@ -648,6 +648,8 @@ function buildChandeliers(ceilY, out){
   const spots = [];
   for(let i = 0; i < nx; i++) for(let j = 0; j < nz; j++)
     spots.push([snap(ROOM_LEFT_X + (i + 0.5) * w / nx, ROOM_LEFT_X, ROOM_RIGHT_X), snap(ROOM_BACK_Z + (j + 0.5) * d / nz, ROOM_BACK_Z, ROOM_FRONT_Z)]);
+  for(let k = spots.length - 1; k >= 0; k--) if(!inFloor(spots[k][0], spots[k][1], 1.5)) spots.splice(k, 1);   // only over the floor you own
+  if(!spots.length) return;
   if(finishCeiling < 2){ buildSimpleLamps(spots, ceilY, out); return; }
   const gems = [];
   for(let k = 0; k < 8; k++){ const a = k / 8 * Math.PI * 2; gems.push([Math.cos(a) * 0.55, -0.9, Math.sin(a) * 0.55]); }
@@ -697,7 +699,8 @@ function layoutLightPool(pool, cols, rows, y, intensity, on){
   let i = 0;
   for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++){
     const slot = pool[i++]; if(!slot) return;
-    const x = ROOM_LEFT_X + (c + 0.5) * w / cols, z = ROOM_BACK_Z + (r + 0.5) * d / rows;
+    let x = ROOM_LEFT_X + (c + 0.5) * w / cols, z = ROOM_BACK_Z + (r + 0.5) * d / rows;
+    if(!inFloor(x, z)) ({ x, z } = nearestPlotCentre(x, z));   // over land you do not own: the nearest owned plot instead
     slot.l.position.set(x, y, z); slot.bulb.position.set(x, y, z);
     slot.l.intensity = on ? intensity : 0;
     slot.l.distance = Math.max(20, Math.max(w / cols, d / rows) * 1.5);
@@ -821,6 +824,72 @@ function randomFloorPoint(m = 2){
     if(inFloor(x, z, m)) return { x, z };
   }
   return { x: roomCenterX(), z: ROOM_FRONT_Z - 2 * PLOT };
+}
+// ---- The outline of the owned plots (2026-11-24) ----
+// Wall runs: every straight stretch of edge between an owned plot and land you do not own, with the direction that faces into the
+// casino. along 'x' runs sit on a line of constant z (from x0 to x1); along 'z' runs on a line of constant x (from z0 to z1).
+function plotWallRuns(){
+  const [c0, c1] = plotCols(), rows = plotRows(), runs = [];
+  for(let k = 0; k <= rows; k++){                     // the line between row k-1 (in front) and row k (behind), z = FRONT - 6k
+    let cur = null;
+    for(let c = c0; c <= c1 + 1; c++){
+      const a = plotOwned(c, k - 1), b = plotOwned(c, k), edge = a !== b && c <= c1, nz = b ? -1 : 1;
+      if(edge && cur && cur.nz === nz){ cur.x1 += PLOT; continue; }
+      if(cur){ runs.push(cur); cur = null; }
+      if(edge) cur = { along: 'x', z: ROOM_FRONT_Z - k * PLOT, x0: PLOT_X0 + c * PLOT, x1: PLOT_X0 + (c + 1) * PLOT, nx: 0, nz };
+    }
+  }
+  for(let c = c0; c <= c1 + 1; c++){                  // the line between column c-1 (left) and column c (right), x = X0 + 6c
+    let cur = null;
+    for(let r = 0; r <= rows; r++){
+      const a = plotOwned(c - 1, r), b = plotOwned(c, r), edge = a !== b && r < rows, nx = b ? 1 : -1;
+      if(edge && cur && cur.nx === nx){ cur.z0 -= PLOT; continue; }
+      if(cur){ runs.push(cur); cur = null; }
+      if(edge) cur = { along: 'z', x: PLOT_X0 + c * PLOT, z1: ROOM_FRONT_Z - r * PLOT, z0: ROOM_FRONT_Z - (r + 1) * PLOT, nx, nz: 0 };
+    }
+  }
+  return runs;
+}
+// The floor as closed loops in shape coordinates (x, -z), outer loops counter-clockwise and holes clockwise: each owned plot adds its
+// four edges going round it, edges shared by two owned plots cancel, and what is left is chained into loops.
+function plotLoops(){
+  const E = new Map(), key = (a, b) => a + '|' + b, pt = (x, y) => x + ',' + y;
+  plotsOwned.forEach(k => {
+    const [c, r] = k.split(',').map(Number), R = plotRect(c, r), x0 = R.x0, x1 = R.x1, y0 = -R.z1, y1 = -R.z0;
+    const P = [pt(x0, y0), pt(x1, y0), pt(x1, y1), pt(x0, y1)];
+    for(let i = 0; i < 4; i++){ const a = P[i], b = P[(i + 1) % 4]; if(E.has(key(b, a))) E.delete(key(b, a)); else E.set(key(a, b), [a, b]); }
+  });
+  const from = new Map();
+  E.forEach(([a, b]) => { if(!from.has(a)) from.set(a, []); from.get(a).push(b); });
+  const loops = [];
+  for(const start of Array.from(from.keys())){
+    while(from.get(start) && from.get(start).length){
+      const loop = []; let a = start, guard = 0;
+      do { const nxt = from.get(a).pop(); loop.push(a.split(',').map(Number)); a = nxt; } while(a !== start && from.get(a) && from.get(a).length && guard++ < 10000);
+      // drop the points in the middle of straight runs
+      const L = loop.filter((p, i) => { const q = loop[(i + loop.length - 1) % loop.length], n = loop[(i + 1) % loop.length]; return (p[0] - q[0]) * (n[1] - p[1]) - (p[1] - q[1]) * (n[0] - p[0]) !== 0; });
+      if(L.length >= 3) loops.push(L);
+    }
+  }
+  const area = L => { let a = 0; for(let i = 0; i < L.length; i++){ const p = L[i], q = L[(i + 1) % L.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+  const inside = (pnt, L) => { let o = false; for(let i = 0, j = L.length - 1; i < L.length; j = i++){ const a = L[i], b = L[j]; if((a[1] > pnt[1]) !== (b[1] > pnt[1]) && pnt[0] < (b[0] - a[0]) * (pnt[1] - a[1]) / (b[1] - a[1]) + a[0]) o = !o; } return o; };
+  const outers = loops.filter(L => area(L) > 0).map(L => ({ L, holes: [] }));
+  loops.filter(L => area(L) < 0).forEach(H => { const mid = [(H[0][0] + H[1][0]) / 2 + 0.01, (H[0][1] + H[1][1]) / 2 + 0.01]; const o = outers.find(O => inside(mid, O.L)) || outers[0]; if(o) o.holes.push(H); });
+  return { outers, inside };
+}
+// THREE shapes for the floor (and, with stairwells, the ceiling and the upper floor's carpet), in shape coordinates (x, -z).
+function plotShapes(stairHoles){
+  const { outers, inside } = plotLoops();
+  const path = (P, sh) => { sh.moveTo(P[0][0], P[0][1]); for(let i = 1; i < P.length; i++) sh.lineTo(P[i][0], P[i][1]); sh.lineTo(P[0][0], P[0][1]); return sh; };
+  const shapes = outers.map(O => { const sh = path(O.L, new THREE.Shape()); O.holes.forEach(H => sh.holes.push(path(H, new THREE.Path()))); return { sh, L: O.L }; });
+  if(stairHoles) stairHoles.forEach(c => { const o = shapes.find(S => inside([c[0].x * 0.25 + c[2].x * 0.75 - 0.0, -(c[0].z * 0.5 + c[2].z * 0.5)], S.L)) || shapes[0]; if(o){ const hp = new THREE.Path(); hp.moveTo(c[0].x, -c[0].z); for(let i = 1; i < 4; i++) hp.lineTo(c[i].x, -c[i].z); hp.lineTo(c[0].x, -c[0].z); o.sh.holes.push(hp); } });
+  return shapes.map(S => S.sh);
+}
+// The owned plot centre nearest to (x, z): where a ceiling light goes when its grid spot is over land you do not own.
+function nearestPlotCentre(x, z){
+  let best = null, bd = Infinity;
+  plotsOwned.forEach(k => { const [c, r] = k.split(',').map(Number), R = plotRect(c, r), cx = (R.x0 + R.x1) / 2, cz = (R.z0 + R.z1) / 2, d = (cx - x) ** 2 + (cz - z) ** 2; if(d < bd){ bd = d; best = { x: cx, z: cz }; } });
+  return best || { x, z };
 }
 
 const CARPET_TILE_M = 2.8; // metres per texture tile (was 4.5; smaller reads as finer carpet pattern)
@@ -1055,10 +1124,10 @@ const sconceShadeMat = new THREE.MeshBasicMaterial({ color:0xffe2b0 });
 const sconceHaloMat = new THREE.MeshBasicMaterial({ map: haloTexture(), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending });
 // w: wall length, baseY: floor height of that storey, (x, z, ry): the wall's centre line, out: where the pieces go.
 // skipX: [from, to] along x on this wall where no sconce goes (the entrance).
-function decorateWall(w, baseY, x, z, ry, out, skipX){
+function decorateWall(w, baseY, x, z, ry, out, skipX, inward){
   const grand = finishWalls >= 2;
   const c = Math.cos(ry), s = Math.sin(ry);
-  const nx = ry ? Math.sign(roomCenterX() - x) : 0, nz = ry ? 0 : Math.sign(roomCenterZ() - z);
+  const nx = inward ? inward[0] : ry ? Math.sign(roomCenterX() - x) : 0, nz = inward ? inward[1] : ry ? 0 : Math.sign(roomCenterZ() - z);   // which way is into the casino
   const add = (geo, mat, y, extra) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, baseY + y, z); m.rotation.y = ry; m.userData.ownGeo = true; if(extra) m.userData.ownMat = true; scene.add(m); out.push(m); return m; };
   if(finishWalls >= 1){ // Plain: bare painted walls with only the sconces; Smart adds the wood panelling; Grand the rest
     const wt = wainscotTexture().clone(); wt.needsUpdate = true; wt.repeat.set(Math.max(1, Math.round(w / 2)), 1);
@@ -1122,49 +1191,55 @@ function clearDecor(list){
 }
 
 // Everything below is rebuilt whenever the floor is expanded or the wallpaper changes.
-let floor, ceiling, wallBack, wallBackTrim, wallEast, wallEastTrim, wallWest, wallWestTrim;
-let frontPieces = [];
+let floor, ceiling;
+let frontPieces = [], shellWalls = [];   // the outer walls (and their baseboards) along the plots' outline
 let ceilingLightObjs = [];
 let wallDecor = [];
 const DOOR_H = 4.6;
 
 function buildRoomShell(){
-  [floor, wallBack, wallBackTrim, wallEast, wallEastTrim, wallWest, wallWestTrim, ...frontPieces].forEach(o=>{
+  [floor, ...shellWalls, ...frontPieces].forEach(o=>{
     if(!o) return;
     scene.remove(o); o.geometry.dispose();
     if(o.material !== trimMat){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); }
   });
-  frontPieces = [];
+  frontPieces = []; shellWalls = [];
   ceilingLightObjs.forEach(o=>{ scene.remove(o); if(o.userData.disposeOnRemove && o.dispose) o.dispose(); });
   ceilingLightObjs = [];
   clearDecor(wallDecor); wallDecor = [];
 
   const depth = roomDepth(), centerZ = roomCenterZ(), width = roomWidth(), cx = roomCenterX();
-  const floorMat = new THREE.MeshStandardMaterial({ map: makeCarpetTexture(depth), roughness:0.9 });
-  floor = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), floorMat);
+  const carpet = makeCarpetTexture(depth); carpet.repeat.set(1/CARPET_TILE_M, 1/CARPET_TILE_M);   // shape UVs are metres
+  const floorMat = new THREE.MeshStandardMaterial({ map: carpet, roughness:0.9 });
+  floor = new THREE.Mesh(new THREE.ShapeGeometry(plotShapes()), floorMat);   // only the plots you own
   floor.rotation.x = -Math.PI/2;
-  floor.position.set(cx, 0, centerZ);
+  floor.position.set(0, 0, 0);
   floor.receiveShadow = true;
   scene.add(floor);
 
   buildSlabs();
 
-  // the entrance wall has a real doorway, so the parking lot outside is visible (and walkable)
-  const segL = -DOOR_HALF - ROOM_LEFT_X, segR = ROOM_RIGHT_X - DOOR_HALF;
-  const left = makeWall(segL, WALL_H, ROOM_LEFT_X + segL/2, WALL_H/2, ROOM_FRONT_Z, 0);
-  const right = makeWall(segR, WALL_H, DOOR_HALF + segR/2, WALL_H/2, ROOM_FRONT_Z, 0);
-  const lintel = makeWall(DOOR_HALF*2, WALL_H - DOOR_H, 0, DOOR_H + (WALL_H - DOOR_H)/2, ROOM_FRONT_Z, 0);
-  scene.remove(lintel.trim); lintel.trim.geometry.dispose(); // no baseboard floating over the doorway
-  frontPieces.push(left.wall, left.trim, right.wall, right.trim, lintel.wall);
-  ({ wall: wallBack, trim: wallBackTrim } = makeWall(width, WALL_H, cx, WALL_H/2, ROOM_BACK_Z, 0));
-  ({ wall: wallEast, trim: wallEastTrim } = makeWall(depth, WALL_H, ROOM_RIGHT_X, WALL_H/2, centerZ, Math.PI/2));
-  ({ wall: wallWest, trim: wallWestTrim } = makeWall(depth, WALL_H, ROOM_LEFT_X, WALL_H/2, centerZ, Math.PI/2));
+  // the outer walls follow the plots you own; the entrance wall (the front run through x = 0) has a real doorway, so the parking
+  // lot outside is visible (and walkable)
   const doorSkip = [-DOOR_HALF - 3, DOOR_HALF + 3];
-  decorateWall(segL, 0, ROOM_LEFT_X + segL/2, ROOM_FRONT_Z, 0, wallDecor, doorSkip);
-  decorateWall(segR, 0, DOOR_HALF + segR/2, ROOM_FRONT_Z, 0, wallDecor, doorSkip);
-  decorateWall(width, 0, cx, ROOM_BACK_Z, 0, wallDecor);
-  decorateWall(depth, 0, ROOM_RIGHT_X, centerZ, Math.PI/2, wallDecor);
-  decorateWall(depth, 0, ROOM_LEFT_X, centerZ, Math.PI/2, wallDecor);
+  plotWallRuns().forEach(R => {
+    const N = [R.nx, R.nz];
+    if(R.along === 'x' && R.z === ROOM_FRONT_Z && R.x0 < -DOOR_HALF && R.x1 > DOOR_HALF){
+      const segL = -DOOR_HALF - R.x0, segR = R.x1 - DOOR_HALF;
+      const left = makeWall(segL, WALL_H, R.x0 + segL/2, WALL_H/2, ROOM_FRONT_Z, 0);
+      const right = makeWall(segR, WALL_H, DOOR_HALF + segR/2, WALL_H/2, ROOM_FRONT_Z, 0);
+      const lintel = makeWall(DOOR_HALF*2, WALL_H - DOOR_H, 0, DOOR_H + (WALL_H - DOOR_H)/2, ROOM_FRONT_Z, 0);
+      scene.remove(lintel.trim); lintel.trim.geometry.dispose(); // no baseboard floating over the doorway
+      frontPieces.push(left.wall, left.trim, right.wall, right.trim, lintel.wall);
+      decorateWall(segL, 0, R.x0 + segL/2, ROOM_FRONT_Z, 0, wallDecor, doorSkip, N);
+      decorateWall(segR, 0, DOOR_HALF + segR/2, ROOM_FRONT_Z, 0, wallDecor, doorSkip, N);
+      return;
+    }
+    const len = R.along === 'x' ? R.x1 - R.x0 : R.z1 - R.z0, mx = R.along === 'x' ? (R.x0 + R.x1) / 2 : R.x, mz = R.along === 'x' ? R.z : (R.z0 + R.z1) / 2;
+    const ry = R.along === 'x' ? 0 : Math.PI/2, w = makeWall(len, WALL_H, mx, WALL_H/2, mz, ry);
+    shellWalls.push(w.wall, w.trim);
+    decorateWall(len, 0, mx, mz, ry, wallDecor, null, N);
+  });
 
   layoutLightPool(ceilPool, CEIL_COLS, CEIL_ROWS, WALL_H - 0.6, 0.72, true);
   buildChandeliers(WALL_H - 0.06, ceilingLightObjs);
@@ -1225,16 +1300,8 @@ function stairsRoute(npc, toLevel){
 }
 
 function slabShape(){
-  const x0 = ROOM_LEFT_X, x1 = ROOM_RIGHT_X, z0 = ROOM_BACK_Z, z1 = ROOM_FRONT_Z;
-  const sh = new THREE.Shape();
-  sh.moveTo(x0, -z0); sh.lineTo(x1, -z0); sh.lineTo(x1, -z1); sh.lineTo(x0, -z1); sh.lineTo(x0, -z0);
-  if(upperBuilt) stairMachines.forEach(s=>{
-    const c = [[-STAIR_W/2,-STAIR_L/2],[STAIR_W/2,-STAIR_L/2],[STAIR_W/2,STAIR_L/2],[-STAIR_W/2,STAIR_L/2]].map(([lx,lz]) => stairWorld(s, lx, lz));
-    const hp = new THREE.Path();
-    hp.moveTo(c[0].x, -c[0].z); for(let i = 1; i < 4; i++) hp.lineTo(c[i].x, -c[i].z); hp.lineTo(c[0].x, -c[0].z);
-    sh.holes.push(hp);
-  });
-  return sh;
+  const holes = upperBuilt ? stairMachines.map(s => [[-STAIR_W/2,-STAIR_L/2],[STAIR_W/2,-STAIR_L/2],[STAIR_W/2,STAIR_L/2],[-STAIR_W/2,STAIR_L/2]].map(([lx,lz]) => stairWorld(s, lx, lz))) : [];
+  return plotShapes(holes);   // the plots you own, each stairwell cut out of the piece it stands in
 }
 // The ground floor's ceiling and (once built) the upper floor's carpet, both cut around the stairwells.
 function buildSlabs(){
@@ -1261,19 +1328,21 @@ function rebuildUpper(){
   clearDecor(upperObjs); upperObjs = [];
   if(!upperBuilt) return;
   const width = roomWidth(), depth = roomDepth(), cx = roomCenterX(), cz = roomCenterZ(), H = LEVEL_H;
-  const wall = (w, x, z, ry)=>{
+  const wall = (w, x, z, ry, inward)=>{
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, 0.3), makeWallMaterial(w, H));
     m.position.set(x, H + H/2, z); m.rotation.y = ry; m.userData.ownGeo = true; m.userData.ownMat = true; scene.add(m); upperObjs.push(m);
     if(finishWalls >= 2){
       const t = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, 0.35), trimMat);
       t.position.set(x, H + 0.2, z); t.rotation.y = ry; t.userData.ownGeo = true; scene.add(t); upperObjs.push(t);
     }
-    decorateWall(w, H, x, z, ry, upperObjs);
+    decorateWall(w, H, x, z, ry, upperObjs, null, inward);
   };
-  wall(width, cx, ROOM_FRONT_Z, 0); wall(width, cx, ROOM_BACK_Z, 0);
-  wall(depth, ROOM_RIGHT_X, cz, Math.PI/2); wall(depth, ROOM_LEFT_X, cz, Math.PI/2);
-  const ceil2 = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), ceilingMaterial(width/6, depth/6));
-  ceil2.rotation.x = Math.PI/2; ceil2.position.set(cx, H*2, cz); ceil2.userData.ownGeo = true; ceil2.userData.ownMat = true; scene.add(ceil2); upperObjs.push(ceil2);
+  plotWallRuns().forEach(R => {
+    const len = R.along === 'x' ? R.x1 - R.x0 : R.z1 - R.z0;
+    if(R.along === 'x') wall(len, (R.x0 + R.x1) / 2, R.z, 0, [R.nx, R.nz]); else wall(len, R.x, (R.z0 + R.z1) / 2, Math.PI/2, [R.nx, R.nz]);
+  });
+  const ceil2 = new THREE.Mesh(new THREE.ShapeGeometry(plotShapes()), ceilingMaterial(1/6, 1/6));
+  ceil2.rotation.x = -Math.PI/2; ceil2.position.set(0, H*2, 0); ceil2.userData.ownGeo = true; ceil2.userData.ownMat = true; scene.add(ceil2); upperObjs.push(ceil2);
   buildChandeliers(H*2, upperObjs);
   layoutLightPool(upperPool, UPPER_COLS, UPPER_ROWS, H * 2 - 0.6, 0.72, true);
 }
