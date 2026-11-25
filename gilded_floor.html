@@ -16601,9 +16601,10 @@ function updateMinimap(dt){
   const floor = minimapFloor(), c = minimapCtx;
   c.clearRect(0, 0, W, H);
   c.fillStyle = floor === 1 ? '#16283f' : '#3a1218';
-  c.fillRect(mx(ROOM_LEFT_X), mz(ROOM_BACK_Z), (ROOM_RIGHT_X - ROOM_LEFT_X) * sc, (ROOM_FRONT_Z - ROOM_BACK_Z) * sc);
-  c.strokeStyle = '#c9a227'; c.lineWidth = 2;
-  c.strokeRect(mx(ROOM_LEFT_X), mz(ROOM_BACK_Z), (ROOM_RIGHT_X - ROOM_LEFT_X) * sc, (ROOM_FRONT_Z - ROOM_BACK_Z) * sc);
+  plotsOwned.forEach(k => { const [pc, pr] = k.split(',').map(Number), R = plotRect(pc, pr); c.fillRect(mx(R.x0), mz(R.z0), PLOT * sc + 0.5, PLOT * sc + 0.5); });   // the plots you own
+  c.strokeStyle = '#c9a227'; c.lineWidth = 2; c.beginPath();
+  plotWallRuns().forEach(R => { if(R.along === 'x'){ c.moveTo(mx(R.x0), mz(R.z)); c.lineTo(mx(R.x1), mz(R.z)); } else { c.moveTo(mx(R.x), mz(R.z0)); c.lineTo(mx(R.x), mz(R.z1)); } });
+  c.stroke();
   if(floor === 0){ c.fillStyle = '#2a2a30'; c.fillRect(mx(-DOOR_HALF), mz(ROOM_FRONT_Z) - 1, DOOR_HALF*2*sc, 4); } // the front door
   // stairs on both floors (they connect them)
   liftMachines.forEach(s=>{
