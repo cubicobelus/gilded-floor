@@ -780,13 +780,41 @@ function plotsFromRect(left, right, back, items){
 }
 // Add a whole row (back) or column (left, right) of plots across the floor's current span: the Building tab's expansion buttons until
 // the plot map replaces them. Returns false at the edge of the land.
-function growPlots(dir){
+// The plots a whole new row (back) or column (left, right) across the floor's current span would add; null at the edge of the land.
+function stripPlots(dir){
   const [c0, c1] = plotCols(), rows = plotRows();
   const add = [];
-  if(dir === 'back'){ if(rows >= PLOT_LAND.rows) return false; for(let c = c0; c <= c1; c++) add.push([c, rows]); }
-  else { const c = dir === 'left' ? c0 - 1 : c1 + 1; if(c < PLOT_LAND.minCol || c > PLOT_LAND.maxCol) return false; for(let r = 0; r < rows; r++) add.push([c, r]); }
+  if(dir === 'back'){ if(rows >= PLOT_LAND.rows) return null; for(let c = c0; c <= c1; c++) add.push([c, rows]); }
+  else { const c = dir === 'left' ? c0 - 1 : c1 + 1; if(c < PLOT_LAND.minCol || c > PLOT_LAND.maxCol) return null; for(let r = 0; r < rows; r++) add.push([c, r]); }
+  return add.filter(([c, r]) => !plotOwned(c, r));
+}
+// Add a strip for free (setting up a casino, not buying). Returns false at the edge of the land.
+function growPlots(dir){
+  const add = stripPlots(dir);
+  if(!add) return false;
   add.forEach(([c, r]) => plotsOwned.add(plotKey(c, r)));
   syncRoomBounds();
+  return true;
+}
+// Buying plots (2026-11-25): one at a time from the Building tab's plot map, any plot on the land that shares an edge with your
+// floor. At most PLOT_CAP plots in all (the 42 you start with and 48 more). The nth plot you buy costs PLOT_BASE_COST x 1.05^(n-1):
+// $500 first, about $4,950 for the 48th, about $94,000 for all of them. A plot is never sold back.
+const PLOT_CAP = 90, PLOT_BASE_COST = 500, PLOT_GROWTH = 1.05;
+function plotsBought(){ return Math.max(0, plotsOwned.size - PLOT_START_COLS * PLOT_START_ROWS); }
+function plotCost(owned = plotsOwned.size){ return Math.round(PLOT_BASE_COST * Math.pow(PLOT_GROWTH, Math.max(0, owned - PLOT_START_COLS * PLOT_START_ROWS))); }
+function plotBuyable(c, r){
+  return onLand(c, r) && !plotOwned(c, r) && plotsOwned.size < PLOT_CAP &&
+    (plotOwned(c - 1, r) || plotOwned(c + 1, r) || plotOwned(c, r - 1) || plotOwned(c, r + 1));
+}
+function buyPlot(c, r){
+  if(!plotBuyable(c, r)) return false;
+  const cost = plotCost();
+  if(cash < cost) return false;
+  spendOn(cost);
+  plotsOwned.add(plotKey(c, r)); syncRoomBounds();
+  floorExpansions++;
+  rebuildRoom();
+  logEvent(`Bought a plot of land - ${PLOT} x ${PLOT} m more floor (${plotsOwned.size}/${PLOT_CAP})`, '#8fd6a8');
   return true;
 }
 const EXPAND_LIMITS = { back: PLOT_LAND.rows - PLOT_START_ROWS, left: -PLOT_LAND.minCol, right: PLOT_LAND.maxCol - (PLOT_START_COLS - 1) };
@@ -6742,7 +6770,7 @@ const ACHIEVEMENTS = [
   { id:'full_house_machines', name:'Full House',               desc:'Place 20 gambling machines',                 check:()=> machines.filter(m=>m.category==='gambling').length >= 20, progress:()=> ({ cur: machines.filter(m=>m.category==='gambling').length, max: 20 }) },
   { id:'variety_pack',        name:"Somethin' for Everyone",   desc:'Place every kind of gambling machine',       check:()=> new Set(machines.filter(m=>m.category==='gambling').map(m=>m.type)).size >= Object.keys(BUILD_ITEMS).filter(k=>BUILD_ITEMS[k].category==='gambling').length,
     progress:()=> ({ cur: new Set(machines.filter(m=>m.category==='gambling').map(m=>m.type)).size, max: Object.keys(BUILD_ITEMS).filter(k=>BUILD_ITEMS[k].category==='gambling').length }) },
-  { id:'floor_expanded',      name:'Room to Grow',             desc:'Expand the floor 3 times',                   check:()=> floorExpansions >= 3, progress:()=> ({ cur: floorExpansions, max: 3 }) },
+  { id:'floor_expanded',      name:'Room to Grow',             desc:'Buy 6 plots of land',                        check:()=> plotsBought() >= 6, progress:()=> ({ cur: Math.min(6, plotsBought()), max: 6 }) },
   { id:'clean_record',        name:'Clean Record',             desc:'Come up clean on 5 inspections',             check:()=> inspectionsSurvived >= 5, progress:()=> ({ cur: inspectionsSurvived, max: 5 }) },
   { id:'caught_once',         name:'Caught Red-Handed',        desc:'Get caught rigging a game',                  check:()=> inspectionsCaught >= 1, progress:()=> ({ cur: Math.min(1,inspectionsCaught), max: 1 }) },
   { id:'vip_status',          name:'Velvet Rope',              desc:'Open a VIP Lounge',                          check:()=> machines.some(m=>m.type==='viplounge'), progress:()=> ({ cur: machines.some(m=>m.type==='viplounge') ? 1 : 0, max: 1 }) },
@@ -7165,18 +7193,22 @@ let reputation = 50;             // 0-100, drives how many guests want to come i
 let parkingCapacity = 10;        // hard cap on simultaneous guests
 let parkingUpgradeCost = 500;
 let floorExpansions = 0;
-const FLOOR_EXPANSION_DEPTH = 16;
-const FLOOR_EXPANSION_BASE_COST = 3000;
-function floorExpansionCost(){ return Math.round(FLOOR_EXPANSION_BASE_COST * Math.pow(1.4, floorExpansions)); }
+// A whole row or column of plots at once, at the plots' own prices (the balance bots and test casinos use this; players buy plots
+// one at a time from the plot map). Infinity when the strip is off the land or would go over the cap.
+function floorExpansionCost(dir = 'back'){
+  const add = stripPlots(dir);
+  if(!add || !add.length || plotsOwned.size + add.length > PLOT_CAP) return Infinity;
+  let t = 0; for(let i = 0; i < add.length; i++) t += plotCost(plotsOwned.size + i);
+  return t;
+}
 function expandFloor(dir = 'back'){
-  if(expansionCounts[dir] >= EXPAND_LIMITS[dir]) return false;
-  const cost = floorExpansionCost();
-  if(cash < cost) return false;
-  if(!growPlots(dir)) return false;
+  const cost = floorExpansionCost(dir);
+  if(!isFinite(cost) || cash < cost) return false;
   spendOn(cost);
+  growPlots(dir);
   floorExpansions++;
   rebuildRoom();
-  logEvent(`Expanded the floor ${dir === 'back' ? 'backwards' : 'to the ' + dir} - ${EXPAND_SIZE[dir]}m more room to build`, '#8fd6a8');
+  logEvent(`Expanded the floor ${dir === 'back' ? 'backwards' : 'to the ' + dir} - ${PLOT}m more room to build`, '#8fd6a8');
   return true;
 }
 function rebuildRoom(){
@@ -8307,7 +8339,7 @@ function computeCasinoStars(){
     { name:'Machine Variety', stars: varietyStars },
     { name:'Guest Density', stars: densityStars },
     { name:'Guest Satisfaction', stars: satisfactionStars },
-    { name:'Architecture', stars: Math.min(5, finishStars() + (wallpaperKey !== 'emerald' ? 0.5 : 0) + Math.min(0.75, wallCount * 0.075) + Math.min(0.75, floorExpansions * 0.15) + Math.min(0.5, parkingCapacity / 160) + (upperBuilt ? 0.5 : 0)) }, // finishes are 2.0 of the 5, everything else 3.0
+    { name:'Architecture', stars: Math.min(5, finishStars() + (wallpaperKey !== 'emerald' ? 0.5 : 0) + Math.min(0.75, wallCount * 0.075) + Math.min(0.75, plotsBought() * 0.04) + Math.min(0.5, parkingCapacity / 160) + (upperBuilt ? 0.5 : 0)) }, // finishes are 2.0 of the 5, everything else 3.0
   ];
   { const hs = hotelStars(); if(hs !== null) categories.push({ name:'Hotel', stars: hs }); }
   const plain = categories.reduce((s,c)=>s+c.stars,0) / categories.length;
@@ -15837,12 +15869,21 @@ function finishCards(){
 }
 function updateBuildingPanel(){
   const scroll = buildingPanelEl.scrollTop;
-  const cost = floorExpansionCost();
-  const dirBtn = (dir, label)=>{
-    const done = expansionCounts[dir] >= EXPAND_LIMITS[dir];
-    const off = done || cash < cost;
-    return `<button class="hotbarSlot bpExpand" data-dir="${dir}" ${off?'disabled style="opacity:.45;"':''}>${label}<br><span style="font-size:10px;color:#cfd9d0;">${done ? 'Fully expanded' : '+' + EXPAND_SIZE[dir] + 'm · $' + cost.toLocaleString()} (${expansionCounts[dir]}/${EXPAND_LIMITS[dir]})</span></button>`;
-  };
+  // the plot map: the land seen from above, back at the top, the entrance at the bottom
+  const price = plotCost(), full = plotsOwned.size >= PLOT_CAP, nCols = PLOT_LAND.maxCol - PLOT_LAND.minCol + 1;
+  let plotCells = '';
+  for(let r = PLOT_LAND.rows - 1; r >= 0; r--) for(let c = PLOT_LAND.minCol; c <= PLOT_LAND.maxCol; c++){
+    const own = plotOwned(c, r), buy = !own && plotBuyable(c, r), afford = cash >= price;
+    const st = own ? 'background:#7a2430;border-color:#c9a227;'
+      : buy ? `background:rgba(230,195,74,${afford ? 0.28 : 0.08});border-color:${afford ? '#e6c34a' : '#6b5a2a'};cursor:${afford ? 'pointer' : 'not-allowed'};`
+      : 'background:rgba(255,255,255,0.03);border-color:#24332c;';
+    const tip = own ? 'Your floor' : buy ? (afford ? `Buy this plot: $${price.toLocaleString()}` : `$${price.toLocaleString()} - not enough cash`) : full ? 'You own all the land you can' : 'Buy a plot next to it first';
+    plotCells += `<div class="${buy && afford ? 'bpPlot' : ''}" data-c="${c}" data-r="${r}" title="${tip}" style="aspect-ratio:1;border:1px solid;border-radius:2px;${st}"></div>`;
+  }
+  for(let c = PLOT_LAND.minCol; c <= PLOT_LAND.maxCol; c++) plotCells += c === Math.floor(-PLOT_X0 / PLOT) ? '<div title="Entrance" style="height:4px;margin:0 2px;background:#e6c34a;border-radius:1px;"></div>' : '<div></div>';
+  const plotMap = `<div style="display:grid;grid-template-columns:repeat(${nCols},1fr);gap:2px;max-width:300px;margin:0 auto;">${plotCells}</div>
+    <div style="font-size:11px;color:#cfd9d0;margin-top:6px;text-align:center;">${plotsOwned.size}/${PLOT_CAP} plots · ${full ? 'All the land you can own' : `Next plot: <b style="color:#e6c34a;">$${price.toLocaleString()}</b>`}</div>
+    <p style="color:#9fb3a8;font-size:11px;margin:4px 0 0;">Each plot is ${PLOT} x ${PLOT} m. Click a gold plot next to your floor to buy it; each one costs a little more than the last. The upper floor grows with it.</p>`;
   const wp = Object.entries(WALLPAPERS).map(([key, w])=>{
     const cur = key === wallpaperKey;
     const tex = w.pattern ? `background:${w.color};` : `background:${w.color};`;
@@ -15856,11 +15897,11 @@ function updateBuildingPanel(){
   buildingPanelEl.innerHTML = `
     <h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:13px;">Building</h3>
     <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Shape your casino. Bigger floors, better walls and a bigger lot all raise your Architecture stars (see Stats). Walk out the front door to see your parking lot.</p>
-    <div style="margin-bottom:6px;">Floor: <b>${roomWidth()} x ${roomDepth()} m</b> · Interior walls: <b>${walls}</b> · Architecture: <b style="color:#e6c34a;">${starString(stars.stars)}</b></div>
+    <div style="margin-bottom:6px;">Floor: <b>${floorArea().toLocaleString()} m&sup2;</b> · Interior walls: <b>${walls}</b> · Architecture: <b style="color:#e6c34a;">${starString(stars.stars)}</b></div>
     <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 4px;" title="Your casino opens plain. Each upgrade also lifts your Architecture stars.">Finishes</div>
     ${finishCards()}
-    <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Expand the floor</div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">${dirBtn('left','&larr; Left')}${dirBtn('back','&uarr; Back')}${dirBtn('right','Right &rarr;')}</div>
+    <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Land</div>
+    ${plotMap}
     <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Wallpaper</div>
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">${wp}</div>
     <p style="color:#9fb3a8;font-size:11px;margin:6px 0 0;">Interior walls (Build tab, Decor) use the same wallpaper.</p>
@@ -15871,7 +15912,7 @@ function updateBuildingPanel(){
     <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Parking lot</div>
     <button class="hotbarSlot" id="bpParking" style="width:100%;" ${cash < parkingUpgradeCost ? 'disabled style="width:100%;opacity:.45;"' : ''}>Expand parking: ${parkingCapacity} &rarr; ${parkingCapacity + 5} spots ($${parkingUpgradeCost})</button>
     <button id="buildingClose" class="hotbarSlot" style="width:100%;margin-top:10px;">Close</button>`;
-  buildingPanelEl.querySelectorAll('.bpExpand').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(expandFloor(b.dataset.dir)) updateBuildingPanel(); }));
+  buildingPanelEl.querySelectorAll('.bpPlot').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(buyPlot(+b.dataset.c, +b.dataset.r)) updateBuildingPanel(); }));
   buildingPanelEl.querySelectorAll('.bpFinish').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(buyFinish(b.dataset.row)) updateBuildingPanel(); }));
   buildingPanelEl.querySelectorAll('.bpWall').forEach(b=> b.addEventListener('click', (e)=>{
     e.stopPropagation();
@@ -16297,7 +16338,7 @@ function makeThrivingCasino(){
   resetPlots();
   floorExpansions = 0; upperBuilt = false;
   finishFloor = finishWalls = finishCeiling = 2;
-  Object.keys(EXPAND_LIMITS).forEach(dir => { while(expansionCounts[dir] < EXPAND_LIMITS[dir]) expandFloor(dir); });
+  Object.keys(EXPAND_LIMITS).forEach(dir => { while(expansionCounts[dir] < EXPAND_LIMITS[dir] && expandFloor(dir)); });   // as far as the plot cap allows
   wallpaperKey = 'gold';
   buildUpperFloor();
   parkingCapacity = 90; parkingUpgradeCost = 12000;
@@ -16452,7 +16493,7 @@ function updateDevDebugInfo(){
     Cash: $${Math.round(cash).toLocaleString()} · Reputation: ${reputation.toFixed(1)}<br>
     Guests: ${npcs.length} (cars ${carsOnLot()} / ${effectiveParkingCapacity()} parking) · Staff: ${staffNPCs.length}<br>
     Active games: ${activeGames.length} · Machines: ${machines.length}<br>
-    Floor expansions: ${floorExpansions} · Room depth: ${roomDepth().toFixed(0)}
+    Plots: ${plotsOwned.size}/${PLOT_CAP} · Floor: ${floorArea().toLocaleString()} m&sup2;
   `;
 }
 document.getElementById('mainSensSlider').addEventListener('input', (e)=>{ mouseSens = parseFloat(e.target.value) * 0.0005; });
