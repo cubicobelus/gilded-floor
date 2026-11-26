@@ -287,7 +287,7 @@
             <div class="statsCard">
               <div class="statsH">Right now</div>
               <p class="statsLine">Reputation <b id="repVal">50</b> / 100</p>
-              <p class="statsLine">Guests on the floor <b id="guestCountVal">0</b>, cars <b id="carsVal">0</b> of <b id="parkingVal">10</b> parking spots<span id="statsGuestNow" style="display:none;"></span></p>
+              <p class="statsLine">Guests on the floor <b id="guestCountVal">0</b> (room for <b id="floorCapVal">25</b>), cars <b id="carsVal">0</b> of <b id="parkingVal">10</b> parking spots<span id="statsGuestNow" style="display:none;"></span></p>
               <p class="statsLine">Served today <b id="statsGuestServed">0</b></p>
               <p class="statsLine">Regulars <b id="regCountVal">0</b> / <b id="regCapVal">0</b></p>
             </div>
@@ -3124,7 +3124,7 @@ const STAR_ADVICE = {
   'Amenities':          'Bars, restrooms, lounges and a stage all count here',
   'Decor':              'Plants, art, statues and chandeliers lift this quickly and cost little',
   'Machine Variety':    'Buy games you do not own yet, not more of the same ones',
-  'Guest Density':      'Either draw more people in or spread out - the room can feel empty as easily as packed',
+  'Guest Density':      'Each plot holds one guest at a time (two with an upper floor). Best at about 85% full; an empty room or a packed one costs a little',
   'Guest Satisfaction': 'This one follows reputation: fair odds, short queues, clean rooms',
   'Architecture':       'Finishes (Building tab), wallpaper, interior walls, more floor space and an upper story',
   'Hotel':              'More rooms, better furnishings, and keep them clean',
@@ -8295,12 +8295,18 @@ function amenityCrowdMultiplier(){
   return 1 + Math.min(0.3, Math.min(0.10, n('restroom') * 0.02) + Math.min(0.09, n('lounge') * 0.03) + Math.min(0.09, n('stage') * 0.03) + Math.min(0.30, n('spa') * 0.15));
 }
 function parkingLimitsCrowd(){ return crowdDemand() > effectiveParkingCapacity() + hotelGuestsIn(); }
-function computeTargetGuestCount(){ return Math.min(crowdDemand(), effectiveParkingCapacity() + hotelGuestsIn()); }
-// How many more guests a campaign could really bring right now: the target it would set (still capped by parking)
+// Floor space (2026-11-25): each plot holds one guest at a time, and an upper floor holds as many again. Past that a busy
+// night still squeezes people in, but only half of the extra crowd gets through, and never more than 125% of the floor.
+const FLOOR_GUESTS_PER_PLOT = 1, FLOOR_SQUEEZE = 0.5, FLOOR_OVERFILL = 1.25;
+function floorCrowdCap(){ return plotsOwned.size * FLOOR_GUESTS_PER_PLOT * (upperBuilt ? 2 : 1); }
+function floorSqueeze(n){ const cap = floorCrowdCap(); return n <= cap ? n : Math.min(cap + FLOOR_SQUEEZE * (n - cap), cap * FLOOR_OVERFILL); }
+function floorLimitsCrowd(){ return Math.min(crowdDemand(), effectiveParkingCapacity() + hotelGuestsIn()) > floorCrowdCap(); }
+function computeTargetGuestCount(){ return floorSqueeze(Math.min(crowdDemand(), effectiveParkingCapacity() + hotelGuestsIn())); }
+// How many more guests a campaign could really bring right now: the target it would set (still capped by parking and the floor)
 // minus whoever is already coming anyway. A full lot, or a floor still filling up to today's target, gains nothing.
 function campaignGuestsGained(key){
   const cap = effectiveParkingCapacity() + hotelGuestsIn();
-  return Math.max(0, Math.min(cap, crowdDemand(CAMPAIGNS[key].strength)) - Math.max(npcs.length, Math.min(cap, crowdDemand(0))));
+  return Math.max(0, floorSqueeze(Math.min(cap, crowdDemand(CAMPAIGNS[key].strength))) - Math.max(npcs.length, floorSqueeze(Math.min(cap, crowdDemand(0)))));
 }
 
 let densityAvg = null, densityAt = 0;
@@ -8317,19 +8323,26 @@ function computeCasinoStars(){
   const amenitiesStars = Math.min(5, amenityCount/1.2);
   const varietyStars = Math.min(5, (distinctTypes/6)*2.5 + Math.min(1, totalGamblingCount/15)*2.5);
 
-  // Guest density: how full the floor feels compared with what suits its size. Both floors count as floor
-  // space, and the guest count is averaged over the last ~30 s so a quiet moment doesn't zero the stat.
+  // Guest density: how full the floor is against the crowd it holds (one guest a plot, twice that with an upper floor).
+  // The guest count is averaged over the last ~30 s so a quiet moment doesn't zero the stat.
   const floorAreaAll = floorArea() * (upperBuilt ? 2 : 1);
   // Decor needs to keep pace with the floor: 10 pieces is a full 5 stars on a 1,512 m2 floor (42 x 36 m),
   // same as before, but a floor twice that size now needs twice as much dressing to look just as finished.
-  const BASE_FLOOR_AREA = 1512;   // 42 x 36 m, the starting floor before the 5 x 5 start; kept so the stars do not move until Guest Density is looked at again
+  const BASE_FLOOR_AREA = 1512;   // 42 x 36 m, the starting floor before the 5 x 5 start (Decor's yardstick)
   const decorStars = Math.min(5, decorationCount / (2 * Math.max(1, floorAreaAll / BASE_FLOOR_AREA)));
-  const idealGuests = Math.max(floorArea(), BASE_FLOOR_AREA) * (upperBuilt ? 2 : 1) / 60;   // a floor smaller than the old start (the 5 x 5 start) is judged as the old start, so the stars do not move until Guest Density is looked at again   // one guest per 60 square units feels "just right"
+   // one guest per 60 square units feels "just right"
   const nowMs = performance.now();
   if(densityAvg === null || nowMs - densityAt > 120000) densityAvg = npcs.length;
   else densityAvg += (npcs.length - densityAvg) * Math.min(1, (nowMs - densityAt) / 30000);
   densityAt = nowMs;
-  const densityStars = Math.max(0, 5 * (1 - Math.min(1, 0.8 * Math.abs(densityAvg - idealGuests) / idealGuests)));
+  // (2026-11-25) Best at 85% full (5 stars); 4.6 at 60% and 4.8 when exactly full, so every change still shows a little.
+  // An emptier floor eases down to 2 stars, a packed one (the squeeze lets in up to 125%) down to 4. Too big a casino for its
+  // crowd, or too small, costs a little, never a lot.
+  const fullness = densityAvg / Math.max(1, floorCrowdCap());
+  const densityStars = fullness < 0.6 ? 2 + 2.6 * fullness / 0.6
+    : fullness < 0.85 ? 4.6 + 0.4 * (fullness - 0.6) / 0.25
+    : fullness <= 1 ? 5 - 0.2 * (fullness - 0.85) / 0.15
+    : 4.8 - 0.8 * (Math.min(fullness, FLOOR_OVERFILL) - 1) / (FLOOR_OVERFILL - 1);
 
   const satisfactionStars = (reputation/100) * 5;
 
@@ -14692,6 +14705,7 @@ const UI_PALETTE = ['#e6c34a', '#8fd6a8', '#9fd3ff', '#e08a8a', '#c7a6f0', '#f0a
 function updateBusinessPanel(){
   document.getElementById('repVal').textContent = Math.round(reputation);
   document.getElementById('guestCountVal').textContent = npcs.length;
+  document.getElementById('floorCapVal').textContent = floorCrowdCap() + (floorLimitsCrowd() ? ', packed: buy land to fit more' : '');
   document.getElementById('carsVal').textContent = carsOnLot();
   document.getElementById('parkingVal').textContent = effectiveParkingCapacity() + (parkingLimitsCrowd() ? ' (full, turning guests away)' : '');
   document.getElementById('regCountVal').textContent = regularPool.length;
