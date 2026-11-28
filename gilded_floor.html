@@ -3231,7 +3231,9 @@ function makeLabel(text){
   ctx.fill();
   ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = '#f0e6d2';
-  ctx.font = 'bold 26px Arial';
+  let size = 26; // shrink long names ("Marketing Analytics Suite") to fit instead of cutting them off
+  ctx.font = `bold ${size}px Arial`;
+  while(ctx.measureText(text).width > 236 && size > 12){ size -= 1; ctx.font = `bold ${size}px Arial`; }
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, 128, 32);
   const tex = new THREE.CanvasTexture(c);
