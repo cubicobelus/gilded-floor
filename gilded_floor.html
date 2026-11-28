@@ -6886,7 +6886,10 @@ function drawStatsGraph(){
   const scaleOf = (metric)=>{
     const vals = pts.map(s => s[metric.key]);
     let lo = Math.min(...vals), hi = Math.max(...vals);
-    if(hi - lo < 1e-9) hi = lo + 1;
+    // a nearly flat line (cash sitting at $400,000) would give five ticks a dollar apart that all print the
+    // same: widen it to at least 2% of its size, and the labels below skip any that repeat the one above
+    const minSpan = Math.max(1e-6, Math.abs(hi + lo) / 2 * 0.02);
+    if(hi - lo < minSpan){ const mid = (hi + lo) / 2; lo = mid - minSpan / 2; hi = mid + minSpan / 2; }
     const pad = (hi - lo) * 0.08;
     return { lo: lo - pad, hi: hi + pad };
   };
@@ -6896,11 +6899,14 @@ function drawStatsGraph(){
 
   // horizontal grid + y-axis labels
   ctx.font = '10px Arial'; ctx.lineWidth = 1;
+  let prev1 = null, prev2 = null;
   for(let i=0;i<=4;i++){
     const f = i/4, y = T + f*ph;
     ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(L+pw,y); ctx.stroke();
-    ctx.fillStyle = '#e6c34a'; ctx.textAlign = 'right'; ctx.fillText(m1.fmt(s1.hi - (s1.hi - s1.lo) * f), L-6, y);
-    if(m2){ ctx.fillStyle = '#7fd3e8'; ctx.textAlign = 'left'; ctx.fillText(m2.fmt(s2.hi - (s2.hi - s2.lo) * f), L+pw+6, y); }
+    const t1s = m1.fmt(s1.hi - (s1.hi - s1.lo) * f);
+    if(t1s !== prev1){ ctx.fillStyle = '#e6c34a'; ctx.textAlign = 'right'; ctx.fillText(t1s, L-6, y); prev1 = t1s; }
+    if(m2){ const t2s = m2.fmt(s2.hi - (s2.hi - s2.lo) * f);
+      if(t2s !== prev2){ ctx.fillStyle = '#7fd3e8'; ctx.textAlign = 'left'; ctx.fillText(t2s, L+pw+6, y); prev2 = t2s; } }
   }
   if(s1.lo < 0 && s1.hi > 0){ // the zero line, so it's obvious when you dip into the red
     ctx.strokeStyle = 'rgba(224,138,138,0.6)'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(L,Y(0,s1)); ctx.lineTo(L+pw,Y(0,s1)); ctx.stroke(); ctx.setLineDash([]);
@@ -15706,7 +15712,7 @@ function openMachineConfig(m){
     if(isSlotLike(m)){
       html += `<label style="display:flex;justify-content:space-between;gap:10px;">Payout (RTP) <span id="cfgPayoutVal">${Math.round(m.payout*100)}%</span></label>
         <input type="range" id="cfgPayout" min="${SLOT_RTP_MIN}" max="${SLOT_RTP_MAX}" value="${Math.round(m.payout*100)}" style="width:100%;margin:6px 0;">
-        <p style="color:#9fb3a8;font-size:11px;">Higher payout draws bigger crowds but earns less. Squeeze it below 80% and it counts as rigged: guests grumble, and an inspector who visits at random may catch it. (More controls in the Rigging tab, key 7.)</p>`;
+        <p style="color:#9fb3a8;font-size:11px;">Higher payout draws bigger crowds but earns less. Squeeze it below 80% and it counts as rigged: guests grumble, and an inspector who visits at random may catch it. (More controls in the Rigging tab, key 8.)</p>`;
     } else {
       html += `<label style="display:flex;justify-content:space-between;gap:10px;">Rig level <span id="cfgEdgeVal">${Math.round((m.edge||0)*100)}%</span></label>
         <input type="range" id="cfgEdge" min="0" max="${TABLE_RIG_MAX}" value="${Math.round((m.edge||0)*100)}" style="width:100%;margin:6px 0;">
