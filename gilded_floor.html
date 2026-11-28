@@ -10880,13 +10880,40 @@ function updateGhost(){
   });
 }
 
+// What the crosshair is on. The hint, F, click, grab and sell all ask this. First a real ray against the
+// machines on your floor, so a chandelier hung in front or the machine next door can't take the one you
+// aim at. Only when the ray hits nothing does it fall back to the nearest thing roughly ahead, and that
+// takes anything hung overhead only when you look up at it, so the bare floor under a chandelier doesn't
+// name it but a chandelier (mostly thin rings the ray slips through) can still be picked, moved and sold.
+const pickRay = new THREE.Raycaster();
+function hungOverhead(m){ // false, or the height of its middle above the machine's base
+  if(m._overhead === undefined){ const bx = new THREE.Box3().setFromObject(m.mesh), base = m.mesh.position.y;
+    m._overhead = bx.min.y - base > 2 ? (bx.min.y + bx.max.y) / 2 - base : false; }
+  return m._overhead;
+}
 function raycastClosestMachine(maxDist=5){
   const camDir = camera.getWorldDirection(new THREE.Vector3());
   let closest = null, closestDist = maxDist;
 
   const lvl = playerLevel();
-  machines.forEach(m=>{
-    if((m.level || 0) !== lvl) return;
+  const near = machines.filter(m => m.mesh && (m.level || 0) === lvl && (m.x-camera.position.x)**2 + (m.z-camera.position.z)**2 < (maxDist + 3)**2);
+  if(near.length){
+    const meshes = near.map(m => m.mesh);
+    pickRay.setFromCamera(new THREE.Vector2(0, 0), camera);
+    pickRay.far = maxDist + 1.5;
+    for(const hit of pickRay.intersectObjects(meshes, true)){
+      let o = hit.object, shown = true;
+      while(o && !meshes.includes(o)){ if(!o.visible) shown = false; o = o.parent; }
+      if(o && shown && o.visible) return near[meshes.indexOf(o)];
+    }
+  }
+  near.forEach(m=>{
+    const up = hungOverhead(m);
+    if(up !== false){
+      const to = new THREE.Vector3(m.x, m.mesh.position.y + up, m.z).sub(camera.position), d = to.length();
+      if(d < closestDist + 2 && to.normalize().dot(camDir) > 0.95){ closest = m; closestDist = Math.min(closestDist, d); }
+      return;
+    }
     const dx = m.x-camera.position.x, dz = m.z-camera.position.z;
     const dist = Math.sqrt(dx*dx+dz*dz);
     if(dist < closestDist){
@@ -16573,21 +16600,7 @@ function updateHint(){
     hintEl.style.opacity = 1;
     return;
   }
-  raycaster.set(camera.position, camera.getWorldDirection(new THREE.Vector3()));
-  let closest = null, closestDist = 5;
-
-  const lvl = playerLevel();
-  machines.forEach(m=>{
-    if((m.level || 0) !== lvl) return;
-    const dx = m.x-camera.position.x, dz = m.z-camera.position.z;
-    const dist = Math.sqrt(dx*dx+dz*dz);
-    if(dist < closestDist){
-      const dir = new THREE.Vector3(dx,0,dz).normalize();
-      const camDir = camera.getWorldDirection(new THREE.Vector3());
-      const dot = dir.dot(new THREE.Vector3(camDir.x,0,camDir.z).normalize());
-      if(dot > 0.85){ closest = m; closestDist = dist; }
-    }
-  });
+  const closest = raycastClosestMachine(); // the same pick as F and click, so the hint names what F acts on
   if(closest){
     let text = closest.nick ? `${closest.nick} (${closest.name})` : closest.name;
     if(closest.broken){ hintEl.textContent = `${text} - BROKEN DOWN. Press F to repair ($${repairCost(closest)})`; hintEl.style.opacity = 1; return; }
@@ -16737,7 +16750,8 @@ window.addEventListener('keydown', (e)=>{
 // Any guest can be identified by looking at them; regulars open their full profile on click.
 function aimedGuest(){
   if(!npcs.length) return null;
-  const meshes = npcs.filter(n => n.mesh.visible).map(n => n.mesh);
+  const lvl = playerLevel(); // only your own floor: from upstairs the ray would pass through the floor to guests below
+  const meshes = npcs.filter(n => n.mesh.visible && (n.level || 0) === lvl).map(n => n.mesh);
   if(!meshes.length) return null;
   guestRay.setFromCamera(new THREE.Vector2(0, 0), camera);
   guestRay.far = 9;
