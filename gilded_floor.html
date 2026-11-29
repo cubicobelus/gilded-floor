@@ -12431,7 +12431,9 @@ const REGULAR_EXTRA_VISITS = 1.0; // extra visits a day for a regular at full lo
 function recordGuestResult(npc, houseNet, rig, m, bet){
   if(npc.hiroll) hirollRound(npc, houseNet, m, bet);
   npc.net = (npc.net || 0) - houseNet;
-  if(m){ npc.favTally = npc.favTally || {}; npc.favTally[m.name] = (npc.favTally[m.name] || 0) + 1; }
+  // favTally is money bet per game, not rounds: a slot spins every few seconds and a table deals far slower, so
+  // counting rounds made nearly every regular "like Slot Machine". Money bet shows where they really play.
+  if(m){ npc.favTally = npc.favTally || {}; npc.favTally[m.name] = (npc.favTally[m.name] || 0) + (bet > 0 ? bet : 1); }
   if(houseNet < 0){ // the guest won
     npc.winStreak = (npc.winStreak || 0) + 1; npc.lossStreak = 0;
     npc.visitLeft += 5;
@@ -13416,7 +13418,7 @@ function hdSettle(m, hd){
     if(!g || !p || hd.snap[i] === undefined || !p.inHand) continue;
     if(chips) continue;   // (tournament chips are not money: a bust is handled at the hand break)
     const delta = p.stack - hd.snap[i];
-    recordGuestResult(g, -delta, 0, m);
+    recordGuestResult(g, -delta, 0, m, Math.max(Math.abs(delta), t.bb || 1)); // what changed hands stands in for their bet
     g.hdHands--;
     if(p.stack < t.bb || g.hdHands <= 0) g.hdLeave = true;   // busted (no top-up) or played their share of hands
   }
@@ -16091,7 +16093,7 @@ function updateRegularsPanel(){
         <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:8px;">Wallet<br><b style="font-size:16px;">~$${Math.round(e.wallet).toLocaleString()}</b></div>
       </div>
       <div style="margin:10px 0 4px;color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Favourite games</div>
-      <div style="font-size:12px;">${favs.length ? favs.map(([k,v])=>`${k} <span style="color:#9fb3a8;">(${v} rounds)</span>`).join(' · ') : '<span style="color:#9fb3a8;">still finding their feet</span>'}</div>
+      <div style="font-size:12px;">${favs.length ? favs.map(([k,v])=>`${k} <span style="color:#9fb3a8;">(${fmtMoney(v)} bet)</span>`).join(' · ') : '<span style="color:#9fb3a8;">still finding their feet</span>'}</div>
       <div style="margin:12px 0 4px;color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;">In their own words</div>
       <div style="font-size:12px;font-style:italic;color:#cfd9d0;">
         ${[e.memory ? `"${e.memory.text}" <span style="color:#6b8078;font-style:normal;font-size:10px;">(day ${e.memory.day})</span>` : null,
@@ -16421,7 +16423,7 @@ function thrivingFits(key, x, z, rot, level){
 // instead of a dash on every row (in a real game the tally fills from the rounds they actually play).
 function testFavs(){
   const names = [...new Set(machines.filter(m => m.category === 'gambling').map(m => m.name))], f = {};
-  for(let i = 0; i < 3 && names.length; i++){ const n = names[Math.floor(Math.random() * names.length)]; f[n] = (f[n] || 0) + 10 + Math.floor(Math.random() * 120); }
+  for(let i = 0; i < 3 && names.length; i++){ const n = names[Math.floor(Math.random() * names.length)]; f[n] = (f[n] || 0) + 200 + Math.floor(Math.random() * 6000); }
   return f;
 }
 function makeThrivingCasino(){
