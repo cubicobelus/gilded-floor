@@ -353,7 +353,7 @@
   <div id="choiceEventCountdown" style="font-size:10px;color:#9fb3a8;margin-top:6px;"></div>
 </div>
 <div id="keybindPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.97);border:1px solid #c9a227;border-radius:8px;padding:14px 16px;color:#f0e6d2;font-size:12px;display:none;z-index:9;width:min(460px,94vw);max-height:88vh;overflow-y:auto;box-sizing:border-box;"></div>
-<div id="settingsPanel" style="position:fixed;top:56px;right:14px;background:rgba(18,36,29,0.95);border:1px solid #c9a227;border-radius:6px;padding:12px 16px 14px;color:#f0e6d2;font-size:12px;display:none;z-index:6;min-width:250px;max-height:88vh;overflow-y:auto;box-sizing:border-box;">
+<div id="settingsPanel" style="position:fixed;top:56px;right:14px;background:rgba(18,36,29,0.95);border:1px solid #c9a227;border-radius:6px;padding:12px 16px 14px;color:#f0e6d2;font-size:12px;display:none;z-index:6;min-width:250px;max-height:calc(100vh - 112px);overflow-y:auto;box-sizing:border-box;">
   <h3 style="margin:0 0 10px 0;color:#e6c34a;font-size:13px;font-weight:normal;">Settings</h3>
 
   <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Controls</div>
@@ -1768,7 +1768,7 @@ function updateHotelGuest(npc, dt){
         if(m && m.room && m.room.occupant === npc && !clubComps(npc).room){
           const rate = roomRate(m);
           addCash(-rate); ledger.rooms -= rate; m.room.revenue -= rate;
-          logEvent(`${npc.name} couldn't find a way to their room - refunded $${rate}`, '#e08a8a');
+          logEvent(`${npc.name} couldn't find a way to their room - refunded $${commas(rate)}`, '#e08a8a');
         }
         releaseRoom(npc);
         npc.state = 'wander'; npc.mesh.visible = true; if(npc.walletLabel) npc.walletLabel.visible = true;
@@ -2106,7 +2106,7 @@ function updateHotelPanel(){
     const avg = rs.length ? Math.round(rs.reduce((s,m)=> s + roomRate(m), 0) / rs.length) : Math.round(T.rate * hotel.rateMult[t]);
     return `<div style="display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;margin-top:4px;"><span>${T.name}s <span style="color:#9fb3a8;">(${rs.length})</span></span>
       <input type="range" class="hRate" data-t="${t}" min="60" max="180" value="${Math.round(hotel.rateMult[t]*100)}" ${hotel.dynamic && officeOn('revmgr') ? 'disabled' : ''}>
-      <span style="text-align:right;">~$${avg}/night</span></div>`;
+      <span style="text-align:right;">~$${commas(avg)}/night</span></div>`;
   }).join('');
   // One line per room type (how many, how many taken, vacant or dirty, average stars and rate); the rooms
   // themselves open on demand, since a full hotel floor is dozens of near-identical rows.
@@ -2116,7 +2116,7 @@ function updateHotelPanel(){
       <div><b>${T.name} #${i+1}</b> <span style="color:#9fb3a8;font-size:10px;">${m.level ? 'Upper' : 'Ground'} floor</span>
         <div style="color:#9fb3a8;font-size:10px;">${m.room.nights} night${m.room.nights===1?'':'s'} &middot; lifetime <span style="color:${m.room.revenue>=0?'#8fd6a8':'#e08a8a'};">$${Math.round(m.room.revenue).toLocaleString()}</span></div></div>
       <div style="color:#e6c34a;">${starString(roomStars(m))}</div><div>${statusPill(m)}</div>
-      <div>$${roomRate(m)} / night</div>
+      <div>$${commas(roomRate(m))} / night</div>
       <button class="hotbarSlot hEdit" data-i="${i}" style="font-size:11px;${casinoClosed?'':'opacity:.5;'}" title="${casinoClosed?'':'Close the casino first'}">Customize</button></div>`;
   };
   const roomRows = Object.entries(ROOM_TIERS).map(([t, T])=>{
@@ -2132,7 +2132,7 @@ function updateHotelPanel(){
       <div style="color:#e6c34a;">${starString(stars)}</div>
       <div><div style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:#0d1a14;">${seg(occ, '#e6c34a')}${seg(vac, '#8fd6a8')}${seg(dty, '#e08a8a')}</div>
         <div style="font-size:10px;color:#9fb3a8;margin-top:3px;"><span style="color:#e6c34a;">${occ} taken</span> &middot; <span style="color:#8fd6a8;">${vac} vacant</span>${dty ? ` &middot; <span style="color:#e08a8a;">${dty} dirty</span>` : ''}</div></div>
-      <div style="text-align:right;">~$${Math.round(rs.reduce((a, x) => a + roomRate(x.m), 0) / n)} / night</div></div>
+      <div style="text-align:right;">~$${commas(Math.round(rs.reduce((a, x) => a + roomRate(x.m), 0) / n))} / night</div></div>
       ${open ? rs.map(x => roomRow(x.m, x.i)).join('') : ''}`;
   }).join('');
   hotelPanelEl.innerHTML = `
@@ -2142,8 +2142,8 @@ function updateHotelPanel(){
     <div style="margin:10px 0 4px;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;">
       <span>Rooms: <b>${rooms.length}</b> (${occupied} occupied${dirty ? ', ' + dirty + ' dirty' : ''})</span>
       <span>Desk: <b>${desk ? (isStaffed(desk) ? 'staffed' : 'no clerk') : 'not built'}</b></span>
-      <span>Clerks <b>${staffCounts.clerk}</b> <button class="hotbarSlot hHire" data-k="clerk" style="font-size:10px;padding:2px 6px;">Hire $${STAFF_TYPES.clerk.hireCost}</button></span>
-      <span>Housekeepers <b>${staffCounts.housekeeper}</b> <button class="hotbarSlot hHire" data-k="housekeeper" style="font-size:10px;padding:2px 6px;">Hire $${STAFF_TYPES.housekeeper.hireCost}</button></span>
+      <span>Clerks <b>${staffCounts.clerk}</b> <button class="hotbarSlot hHire" data-k="clerk" style="font-size:10px;padding:2px 6px;">Hire $${commas(STAFF_TYPES.clerk.hireCost)}</button></span>
+      <span>Housekeepers <b>${staffCounts.housekeeper}</b> <button class="hotbarSlot hHire" data-k="housekeeper" style="font-size:10px;padding:2px 6px;">Hire $${commas(STAFF_TYPES.housekeeper.hireCost)}</button></span>
       <span>Hotel stars: <b style="color:#e6c34a;">${hs === null ? '-' : starString(hs)}</b></span>
       <span>Revenue today: <b style="color:#8fd6a8;">$${Math.round(ledger.rooms).toLocaleString()}</b></span>
     </div>
@@ -2201,7 +2201,7 @@ function updateRoomPanel(){
   roomPanelEl.innerHTML = `
     <button id="rBack" class="hotbarSlot" style="margin-bottom:8px;">&larr; Hotel</button>
     <h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:14px;">${T.name} - furnish</h3>
-    <div style="font-size:12px;margin-bottom:4px;">Quality <b style="color:#e6c34a;">${starString(roomStars(m))}</b> (${roomQuality(m).toFixed(1)}) · suggested rate <b>$${Math.round(roomSuggestedRate(m))}</b> / night</div>
+    <div style="font-size:12px;margin-bottom:4px;">Quality <b style="color:#e6c34a;">${starString(roomStars(m))}</b> (${roomQuality(m).toFixed(1)}) · suggested rate <b>$${commas(Math.round(roomSuggestedRate(m)))}</b> / night</div>
     <p style="color:#9fb3a8;font-size:11px;margin:0;">You pay for each upgrade as you pick it; switching to something cheaper is free (no refund). Better rooms earn more, lift your hotel stars and help your reputation.</p>
     ${slots}
     <button id="rClose" class="hotbarSlot" style="width:100%;margin-top:12px;">Done</button>`;
@@ -6016,8 +6016,12 @@ function recomputeWallChains(){
   });
 }
 let labelsHidden = false; // manual dev override (` panel) - forces every nametag off regardless of the per-machine timer
+// Things with their own sign built in (CASHIER, RECEPTION, GIFTS, KITCHEN, SPA, LIFT, each office's
+// board) skip the floating tag: it only doubled the sign, slightly off from it, and read as a ghost label.
+const OWN_SIGN_TYPES = new Set(['cashier', 'frontdesk', 'giftshop', 'restaurant', 'spa', 'lift']);
 function labelShouldShow(m){
   if(!m || labelsHidden || m.category === 'decoration') return false;
+  if(OWN_SIGN_TYPES.has(m.type) || OFFICE_INFO[m.type]) return false;
   return nametagsAlwaysOn || (m.labelUntil !== undefined && absoluteTime() < m.labelUntil);
 }
 // `key` is the shop item; high-roller tables are variants of a base table (item.base),
@@ -6406,8 +6410,9 @@ function positionUnlockPopup(){
   let panelOpen = false;
   try{ panelOpen = MANAGED_POPUP_IDS.some(id => { const el = document.getElementById(id); return el && el.style.display === 'block'; }); }catch(e){} // list is declared further down
   const st = unlockPopupEl.style;
-  if(panelOpen && (window.innerWidth <= 1180 || window.innerHeight <= 760)){
-    // small window: the panel reaches the right edge, so the card goes in the gap of the bottom bar instead
+  const sp = document.getElementById('settingsPanel'), rightPanel = !!(sp && sp.style.display === 'block'); // Settings hangs off the right edge
+  if(panelOpen && (rightPanel || window.innerWidth <= 1180 || window.innerHeight <= 760)){
+    // small window (or Settings, which sits down the right side where the card would go): the card goes in the gap of the bottom bar instead
     st.top = 'auto'; st.bottom = '6px'; st.left = '50%'; st.right = 'auto'; st.transform = 'translateX(-50%)';
     st.maxWidth = 'min(520px, calc(100vw - 500px))'; st.fontSize = '11px';
     return;
@@ -6836,6 +6841,7 @@ function updateStatsTracking(dt){
 }
 
 const fmtMoney = v => (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString();
+function commas(v){ return Math.round(v).toLocaleString(); } // 15000 -> 15,000 (hoisted, so it works anywhere)
 const GRAPH_METRICS = {
   cash:    { label:'Cash',                        key:'cash',    fmt: fmtMoney },
   rev:     { label:'Lifetime gambling revenue',   key:'rev',     fmt: fmtMoney },
@@ -7046,7 +7052,7 @@ function updateDayNight(dt){
     jackpotNewDay();
     resetGripes();
     showDaySummary(currentDay, dayNet, guestsToday, dayLedger, dayS);
-    logEvent(`${weekday(currentDay).name} complete, net $${dayNet}, ${guestsToday} guests`, dayNet>=0?'#8fd6a8':'#e08a8a');
+    logEvent(`${weekday(currentDay).name} complete, net ${fmtMoney(dayNet)}, ${guestsToday} guests`, dayNet>=0?'#8fd6a8':'#e08a8a');
     currentDay++;
     dayValEl.textContent = currentDay;
     dayStartCash = cash; sandboxDayStart = sandboxTally;
@@ -7427,7 +7433,7 @@ function tourneyOpen(){
     hd.tour = { hands:0, void:false, noDealerT:0 };
     hd.t.rakePct = 0; hd.t.rakeCap = 0;
   });
-  logEvent(`Registration is open for the Poker tournament: $${TOURNEY.entry} at a staffed Hold'em table`, '#e6c34a');
+  logEvent(`Registration is open for the Poker tournament: $${commas(TOURNEY.entry)} at a staffed Hold'em table`, '#e6c34a');
 }
 function tourneyEnsure(){ if(!tourney) tourneyOpen(); return tourney; }
 // Releases a table from the tournament (flags off, cash rules back).
@@ -7904,7 +7910,7 @@ function bookEvent(key, day){
   addCash(-def.cost); ledger.eventCost += def.cost;
   eventBooked = { key, day, fee: def.cost };
   eventCooldownUntil[key] = day + def.cooldownDays;
-  logEvent(`${def.name} booked for Day ${day} ($${def.cost})`, '#e6c34a'); playSound('till');
+  logEvent(`${def.name} booked for Day ${day} ($${commas(def.cost)})`, '#e6c34a'); playSound('till');
   return true;
 }
 function cancelEventBooking(){
@@ -7913,7 +7919,7 @@ function cancelEventBooking(){
   addCash(back); ledger.eventCost -= back;
   delete eventCooldownUntil[b.key];
   pushEventHistory({ day:b.day, key:b.key, name:def.name, review:'cancelled', tickets:0, ticketMoney:0, drinks:0, fee:b.fee - back, net:-(b.fee - back) });
-  logEvent(`${def.name} cancelled, $${back} refunded`, '#cfd9d0');
+  logEvent(`${def.name} cancelled, $${commas(back)} refunded`, '#cfd9d0');
   eventBooked = null;
   if(def.onDrop) def.onDrop();
 }
@@ -7937,7 +7943,7 @@ function refundEvent(b, def, why){
   const back = Math.round(b.fee / 2);
   addCash(back); ledger.eventCost -= back;
   pushEventHistory({ day:b.day, key:b.key, name:def.name, review:'cancelled (' + why + ')', tickets:0, ticketMoney:0, drinks:0, fee:b.fee - back, net:-(b.fee - back) });
-  logEvent(`The ${def.name} was cancelled (${why}), $${back} refunded`, '#e08a8a');
+  logEvent(`The ${def.name} was cancelled (${why}), $${commas(back)} refunded`, '#e08a8a');
 }
 function finishEvent(aborted){
   const ev = eventActive, def = EVENTS[ev.key];
@@ -7947,7 +7953,7 @@ function finishEvent(aborted){
   if(aborted){
     const back = Math.round(ev.fee / 2); addCash(back); ledger.eventCost -= back; fee = ev.fee - back;
     if(def.cleanup) def.cleanup(ev, aborted); res = { review:'cut short (' + aborted + ')' };
-    logEvent(`The ${def.name} was cut short (${aborted}), $${back} refunded`, '#e08a8a');
+    logEvent(`The ${def.name} was cut short (${aborted}), $${commas(back)} refunded`, '#e08a8a');
   } else res = def.end(ev) || res;
   pushEventHistory({ day:ev.day, key:ev.key, name:def.name, review:res.review, tickets:ev.tickets, ticketMoney:ev.ticketMoney, drinks, fee, net:ev.ticketMoney + drinks - fee, readiness:ev.readiness });
 }
@@ -9118,11 +9124,11 @@ function renderStaffPanel(){
     html += `<div style="border:1px solid #2a4a3c;border-radius:6px;background:rgba(10,22,17,0.45);padding:8px 10px;min-width:0;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
         <b>${st.name}</b> <span style="color:#9fb3a8;font-size:10px;flex:1;min-width:90px;">${crew.length} on · ${load > 1.15 ? '<span style="color:#e08a8a;">stretched</span>' : load > 0 && load < 0.6 ? '<span style="color:#ffb020;">overstaffed</span>' : load > 0 ? 'covered' : 'nothing to cover'}</span>
-        <button class="hotbarSlot sfHire" data-k="${key}" style="min-width:52px;font-size:11px;${cash < st.hireCost ? 'opacity:.45;' : ''}">Hire $${st.hireCost}</button>
+        <button class="hotbarSlot sfHire" data-k="${key}" style="min-width:52px;font-size:11px;${cash < st.hireCost ? 'opacity:.45;' : ''}">Hire $${commas(st.hireCost)}</button>
       </div>
       <div style="color:#9fb3a8;font-size:10px;margin:1px 0 3px;">${st.desc}</div>
       <div style="display:flex;align-items:center;gap:6px;font-size:11px;">
-        <span id="wageRate${key}" style="white-space:nowrap;">Rate $${Math.round(payRate(key))} a day</span>
+        <span id="wageRate${key}" style="white-space:nowrap;">Rate $${commas(Math.round(payRate(key)))} a day</span>
         <input type="range" class="sfWage" ${hr ? '' : 'disabled'} data-k="${key}" min="50" max="160" value="${Math.round(ratio*100)}" style="flex:1;">
         <span id="wageStatus${key}" style="color:${ratio < 0.95 ? '#e08a8a' : ratio > 1.05 ? '#8fd6a8' : '#9fb3a8'};white-space:nowrap;">${ratio < 0.95 ? 'under' : ratio > 1.05 ? 'over' : 'going rate'}</span>
       </div>`;
@@ -9144,8 +9150,8 @@ function renderStaffPanel(){
       html += `<div style="display:grid;grid-template-columns:minmax(0,1fr) 50px 44px 52px;gap:5px;align-items:center;font-size:11px;padding:2px 0 2px 6px;">
         <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.name} <span style="color:${lv.col};font-size:10px;">${lv.name}</span>${traitShown(s) ? ` <span title="${TRAIT_INFO[s.trait].tip}" style="color:${TRAIT_INFO[s.trait].col};font-size:9px;cursor:help;">${TRAIT_INFO[s.trait].word}</span>` : ''}</span>
         <span title="how they feel about the job"><span style="display:inline-block;width:42px;height:5px;background:#0d1a14;border-radius:3px;vertical-align:middle;"><span style="display:block;height:5px;width:${Math.round(mood*0.42)}px;background:${moodCol};border-radius:3px;"></span></span></span>
-        <span style="color:#9fb3a8;">$${Math.round(staffWage(s))}</span>
-        ${next && !hr ? '<span style="color:#9fb3a8;font-size:10px;text-align:center;">' + icn('lock') + '</span>' : next ? `<button class="hotbarSlot sfTrain" data-i="${staffNPCs.indexOf(s)}" style="font-size:10px;padding:2px 4px;min-width:0;width:100%;box-sizing:border-box;${cash < trainCost(s) ? 'opacity:.45;' : ''}">$${trainCost(s)}</button>`
+        <span style="color:#9fb3a8;">$${commas(Math.round(staffWage(s)))}</span>
+        ${next && !hr ? '<span style="color:#9fb3a8;font-size:10px;text-align:center;">' + icn('lock') + '</span>' : next ? `<button class="hotbarSlot sfTrain" data-i="${staffNPCs.indexOf(s)}" style="font-size:10px;padding:2px 4px;min-width:0;width:100%;box-sizing:border-box;${cash < trainCost(s) ? 'opacity:.45;' : ''}">$${commas(trainCost(s))}</button>`
                : '<span style="color:#e6c34a;font-size:10px;text-align:center;">maxed</span>'}
       </div>`;
     });
@@ -9170,7 +9176,7 @@ function renderStaffPanel(){
     roleWage[k] = goingRate(k) * (parseInt(sl.value) / 100);
     const ratio = payRatio(k);
     const rateEl = document.getElementById('wageRate' + k), statusEl = document.getElementById('wageStatus' + k);
-    if(rateEl) rateEl.textContent = `Rate $${Math.round(payRate(k))} a day`;
+    if(rateEl) rateEl.textContent = `Rate $${commas(Math.round(payRate(k)))} a day`;
     if(statusEl){
       statusEl.textContent = ratio < 0.95 ? 'under' : ratio > 1.05 ? 'over' : 'going rate';
       statusEl.style.color = ratio < 0.95 ? '#e08a8a' : ratio > 1.05 ? '#8fd6a8' : '#9fb3a8';
@@ -9750,9 +9756,9 @@ function repairCost(m){ return Math.round(m.cost * 0.06 + 40); }
 function repairMachine(m, free){
   if(!free){
     const c = repairCost(m);
-    if(cash < c){ logEvent(`A repair on ${m.nick || m.name} costs $${c} - you can't cover it`, '#e08a8a'); return false; }
+    if(cash < c){ logEvent(`A repair on ${m.nick || m.name} costs $${commas(c)} - you can't cover it`, '#e08a8a'); return false; }
     addCash(-c); ledger.upkeep += c;
-    logEvent(`Repaired ${m.nick || m.name} for $${c}`, '#8fd6a8');
+    logEvent(`Repaired ${m.nick || m.name} for $${commas(c)}`, '#8fd6a8');
   } else logEvent(`A mechanic serviced ${m.nick || m.name}`, '#8fd6a8');
   m.wear = 0; m.broken = false; m.services = (m.services || 0) + 1; setBrokenSign(m, false);
   spawnFloatingText('Serviced', new THREE.Vector3(m.x, mLevelY(m) + 2.4, m.z), '#8fd6a8');
@@ -9792,21 +9798,28 @@ function setBrokenSign(m, on){
   }
 }
 // ---------------- Upgrade looks ----------------
-// Stars over a machine count every upgrade level, and Showpiece adds a gold ring round the base. Beyond that,
+// Gold pips over a machine count every upgrade level, and Showpiece adds a gold ring round the base. Beyond that,
 // upgrading dresses the machine and unlocks finishes:
 //   tables:  chips on the felt (1 level), stools at the seats (3), a brass lamp (5), velvet stools + gold chips (7)
 //   slots:   a stool (2), a rug (4), a side table with a drink (6), a plush stool + gold-edged rug (8)
 //   finish:  the standard finish is a little plain; Showpiece levels unlock richer colours (see COLORWAYS)
 // Rebuilt only when a machine's upgrade levels change (checked twice a second), so it costs nothing per frame.
+// The upgrade count shows as a row of small gold pips, not stars: stars a third of a metre tall read as a
+// second casino star rating floating over every machine. Pips fill in threes so 7 reads as 3+3+1 at a glance.
 const upStarTex = {};
 function upStarsTexture(n){
   if(upStarTex[n]) return upStarTex[n];
-  const c = document.createElement('canvas'); c.width = 64 * n + 16; c.height = 64;
+  const groups = Math.ceil(n / 3), pip = 22, gap = 6, groupGap = 14;
+  const c = document.createElement('canvas'); c.width = 12 + n * (pip + gap) + (groups - 1) * groupGap; c.height = 32;
   const x = c.getContext('2d');
-  x.font = 'bold 52px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.shadowColor = 'rgba(0,0,0,0.9)'; x.shadowBlur = 6;
-  x.fillStyle = n >= 9 ? '#fff2a0' : n >= 6 ? '#ffd23d' : '#e6c34a';
-  x.fillText('★'.repeat(n), c.width / 2, 34);
+  x.fillStyle = 'rgba(10,20,16,0.7)'; x.beginPath(); x.roundRect(0, 0, c.width, c.height, 16); x.fill();
+  let px = 6 + pip / 2;
+  for(let i = 0; i < n; i++){
+    if(i && i % 3 === 0) px += groupGap;
+    x.fillStyle = n >= 9 ? '#fff2a0' : n >= 6 ? '#ffd23d' : '#e6c34a';
+    x.beginPath(); x.arc(px, 16, pip / 2 - 2, 0, Math.PI * 2); x.fill();
+    px += pip + gap;
+  }
   return (upStarTex[n] = { tex: new THREE.CanvasTexture(c), aspect: c.width / c.height });
 }
 const UPFX_GEO = {
@@ -9939,7 +9952,7 @@ function buildUpgradeFx(m, sig){
   if(total > 0){
     const st = upStarsTexture(total);
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: st.tex, transparent: true, depthWrite: false }));
-    sprite.scale.set(0.3 * st.aspect, 0.3, 1); sprite.position.set(0, top + 0.35, 0);
+    sprite.scale.set(0.13 * st.aspect, 0.13, 1); sprite.position.set(0, top + 0.25, 0);
     g.add(sprite); fx.stars = sprite;
   }
   if(ap >= 1){
@@ -10601,7 +10614,7 @@ function openCategoryPopup(category){
     html += `<div class="itemCard${(unlocked && !alreadyBuilt) ? '' : ' locked'}${buildType===key ? ' selected' : ''}">
       ${(()=>{ const u = itemThumb(key); return u ? `<div class="thumb"><img src="${u}" alt=""></div>` : ''; })()}
       <div class="name">${item.name}</div>
-      <div class="price">$${item.cost}</div>
+      <div class="price">$${commas(item.cost)}</div>
       <div class="itemDesc">${item.desc || ''}</div>
       ${alreadyBuilt
         ? `<div class="lockNote">${buildLimit(key) > 1 ? 'All ' + buildLimit(key) + ' built' : 'Already built'}</div>`
@@ -10960,7 +10973,7 @@ function updateSellHold(dt){
   }
   if(sellHoldTime >= SELL_HOLD_DURATION){
     addCash(target.cost * 0.5);
-    logEvent(`Sold ${target.name} for $${Math.round(target.cost*0.5)}`, '#9fb3a8');
+    logEvent(`Sold ${target.name} for $${commas(Math.round(target.cost*0.5))}`, '#9fb3a8');
     playSound('sell');
     removeMachine(target);
     sellHoldTarget = null; sellHoldTime = 0;
@@ -11493,6 +11506,16 @@ function avatarURL(look, size = 64){
   return (avatarCache[key] = c.toDataURL());
 }
 
+// Tags are sprites sized in metres, so one right next to you filled the screen ("$2,236" as big as a
+// door). Inside a few metres this shrinks the tag with distance, so it never gets bigger on screen than
+// it is at that distance; further away it's left at its normal size.
+const TAG_FULL_SIZE_AT = 6;
+function capTagSize(sprite){
+  const base = sprite.userData.baseScale || (sprite.userData.baseScale = sprite.scale.clone());
+  const d = camera.position.distanceTo(sprite.position);
+  const k = Math.max(0.3, Math.min(1, d / TAG_FULL_SIZE_AT));
+  sprite.scale.set(base.x * k, base.y * k, 1);
+}
 function makeWalletLabel(amount, prefix='', name=''){
   const c = document.createElement('canvas');
   c.width = name ? 192 : 128; c.height = name ? 64 : 40;
@@ -12351,7 +12374,7 @@ function applyComp(e, key){
     npc.visitLeft += c.stay; npc.gambleTimeLeft += c.stay / 2; npc.wallet += c.chips;
     spawnFloatingText('Comped: ' + c.name, new THREE.Vector3(npc.pos.x, 2.6, npc.pos.z), '#e6c34a');
   } else e.freePlay = (e.freePlay || 0) + c.chips;
-  logEvent(`Comped ${e.name}: ${c.name} (-$${c.cost})`, '#e6c34a');
+  logEvent(`Comped ${e.name}: ${c.name} (-$${commas(c.cost)})`, '#e6c34a');
   playSound('click');
   return true;
 }
@@ -13431,7 +13454,7 @@ function startHoldemSit(m){
   if(hd.tour){   // reserved for the Poker tournament: you can enter while registration is open
     if(hd.tour.void || !tourney || tourney.phase !== 'reg'){ logEvent(`${m.name} is playing the Poker tournament - it is closed to new players`, '#9fb3a8'); return; }
     if(tourneyYou()){ logEvent('You are already entered in the tournament', '#9fb3a8'); return; }
-    if(cash < TOURNEY.entry){ logEvent(`The entry is $${TOURNEY.entry} - you have ${hdMoney(Math.max(0, cash))}`, '#e08a8a'); return; }
+    if(cash < TOURNEY.entry){ logEvent(`The entry is $${commas(TOURNEY.entry)} - you have ${hdMoney(Math.max(0, cash))}`, '#e08a8a'); return; }
     const tg = { kind:'holdemBuyIn', m, tour:true, buyBB:0, maxBB:0, sprites:[] };
     activeGames.push(tg); managerGame = tg; lockCameraForGame(tg, m);
     return;
@@ -13446,7 +13469,7 @@ function startHoldemSit(m){
 function holdemConfirmTourney(g){
   const m = g.m, hd = holdemRuntime(m), t = hd.t, seat = managerCameraLock && managerCameraLock.seat;
   if(!hd.tour || !tourney || tourney.phase !== 'reg'){ logEvent('Registration has closed', '#e08a8a'); cancelManagerGame(); return; }
-  if(cash < TOURNEY.entry){ logEvent(`The entry is $${TOURNEY.entry} - you have ${hdMoney(Math.max(0, cash))}`, '#e08a8a'); return; }
+  if(cash < TOURNEY.entry){ logEvent(`The entry is $${commas(TOURNEY.entry)} - you have ${hdMoney(Math.max(0, cash))}`, '#e08a8a'); return; }
   if(tourneyYou() || tourneyCount(m) >= TOURNEY.perTable || seat === undefined || seat === null || t.seats[seat] || !holdemSit(t, seat, { id:'You', stack:TOURNEY.chips, isHuman:true, style:'regular' })){
     logEvent('That seat was taken - try again', '#e08a8a'); cancelManagerGame(); return;
   }
@@ -13566,7 +13589,7 @@ function holdemPlayerPromptText(g){
   return l1.join(' · ') + '\n' + l2 + '   ' + out;
 }
 function holdemBuyInPromptText(g){
-  if(g.tour) return `Enter the tournament: $${TOURNEY.entry} (Enter to confirm, [${bindKey('interact')}] to back out)`;
+  if(g.tour) return `Enter the tournament: $${commas(TOURNEY.entry)} (Enter to confirm, [${bindKey('interact')}] to back out)`;
   const bb = g.m.hd ? g.m.hd.t.bb : holdemBB(g.m);
   return `Buy in for ${hdMoney(g.buyBB * bb)} (${g.buyBB} big blinds of ${hdMoney(bb)}) · [Up/Down] 10 big blinds  [Enter] sit down  [${bindKey('interact')}] cancel`;
 }
@@ -13923,6 +13946,7 @@ function updateNPCs(dt){
     if(npc.state !== 'inRoom' && npc.state !== 'inLoo' && !npc.mesh.visible){ npc.mesh.visible = true; if(npc.walletLabel) npc.walletLabel.visible = true; } // back out of their room
     if(npc.walletLabel){
       npc.walletLabel.position.set(npc.pos.x, npc.pos.y + 2.3, npc.pos.z);
+      capTagSize(npc.walletLabel);
       const rounded = Math.round(npc.wallet);
       if(rounded !== npc.lastShownWallet){
         drawWalletLabel(npc.walletLabel, npc.wallet);
@@ -14458,7 +14482,7 @@ const RANDOM_EVENTS = [
     const caughtChance = (load > 0 && load <= 1.15) ? 1 : Math.min(0.9, securityStrength() * 0.3);
     if(Math.random() < caughtChance){ logEvent('Security caught a pickpocket working the floor', '#8fd6a8'); return true; }
     addCash(-amount); ledger.theft += amount;
-    logEvent(`A pickpocket got away with $${amount} from the floor (security guards catch these)`, '#e08a8a');
+    logEvent(`A pickpocket got away with $${commas(amount)} from the floor (security guards catch these)`, '#e08a8a');
     return true;
   }},
 ];
@@ -14889,14 +14913,14 @@ function updateMarketingPanel(){
             <input type="range" id="autoMktBudget" min="0" max="${AUTO_BUDGET_MAX}" step="50" value="${autoMarketingBudget}" style="flex:1;" ${autoMarketingSmart?'disabled':''}>
             <span id="autoMktBudgetVal" style="min-width:52px;text-align:right;">${autoMarketingSmart ? 'auto' : '$'+autoMarketingBudget}</span>
           </label>
-          <span id="autoMktSpentLabel" style="font-size:10px;color:#9fb3a8;">spent today: $${Math.round(autoMarketingSpentToday)} / $${autoMarketingSmart ? smartMarketingCap() : autoMarketingBudget}</span>
+          <span id="autoMktSpentLabel" style="font-size:10px;color:#9fb3a8;">spent today: $${commas(Math.round(autoMarketingSpentToday))} / $${commas(autoMarketingSmart ? smartMarketingCap() : autoMarketingBudget)}</span>
         </div>`;
       document.getElementById('autoMktToggle').addEventListener('change', e=>{ e.stopPropagation(); autoMarketingEnabled = e.target.checked; });
       document.getElementById('autoMktSmart').addEventListener('change', e=>{ e.stopPropagation(); autoMarketingSmart = e.target.checked; updateMarketingPanel(); });
       document.getElementById('autoMktBudget').addEventListener('input', e=>{
         e.stopPropagation(); autoMarketingBudget = parseInt(e.target.value)||0;
         document.getElementById('autoMktBudgetVal').textContent = '$' + autoMarketingBudget;
-        document.getElementById('autoMktSpentLabel').textContent = `spent today: $${Math.round(autoMarketingSpentToday)} / $${autoMarketingSmart ? smartMarketingCap() : autoMarketingBudget}`;
+        document.getElementById('autoMktSpentLabel').textContent = `spent today: $${commas(Math.round(autoMarketingSpentToday))} / $${commas(autoMarketingSmart ? smartMarketingCap() : autoMarketingBudget)}`;
       });
       chart.style.display = 'block';
       drawMarketingChart();
@@ -14923,11 +14947,11 @@ function updateMarketingPanel(){
     const running = campaignKey === key && campaignTimeLeft > 0;
     const disabled = cash < c.cost;
     // campaignStrength is the actual number computeTargetGuestCount() adds to its target while this is live.
-    html += card(c.name, `${c.duration / DAY_LENGTH} day${c.duration === DAY_LENGTH ? '' : 's'} &middot; +${c.strength} guests`, c.desc, null, 'campaignBtn', disabled, running ? `Running (${Math.ceil(campaignTimeLeft)}s)` : `$${c.cost}`,
+    html += card(c.name, `${c.duration / DAY_LENGTH} day${c.duration === DAY_LENGTH ? '' : 's'} &middot; +${c.strength} guests`, c.desc, null, 'campaignBtn', disabled, running ? `Running (${Math.ceil(campaignTimeLeft)}s)` : `$${commas(c.cost)}`,
       running ? campaignTimeLeft / c.duration : null, running ? `About +${c.strength} to tonight's crowd` : '');
   });
   { const running = hrOutreachTimeLeft > 0, disabled = cash < HR_OUTREACH.cost;
-    html += card(HR_OUTREACH.name, `${HR_OUTREACH.duration}s &middot; richer guests`, HR_OUTREACH.desc, 'hrOutreachBtn', '', disabled, running ? `Running (${Math.ceil(hrOutreachTimeLeft)}s)` : `$${HR_OUTREACH.cost}`,
+    html += card(HR_OUTREACH.name, `${HR_OUTREACH.duration}s &middot; richer guests`, HR_OUTREACH.desc, 'hrOutreachBtn', '', disabled, running ? `Running (${Math.ceil(hrOutreachTimeLeft)}s)` : `$${commas(HR_OUTREACH.cost)}`,
       running ? hrOutreachTimeLeft / HR_OUTREACH.duration : null, running ? 'New arrivals are skewing richer' : ''); }
   { const cost = prPushCost(), onCooldown = prPushCooldown > 0, disabled = onCooldown || cash < cost;
     html += card(PR_PUSH.name, onCooldown ? `ready in ${Math.ceil(prPushCooldown)}s` : `+${PR_PUSH.repair} reputation now`, PR_PUSH.desc, 'prPushBtn', '', disabled, onCooldown ? `Wait ${Math.ceil(prPushCooldown)}s` : `$${cost.toLocaleString()}`,
@@ -15690,7 +15714,7 @@ function openMachineConfig(m){
     html += `<div style="margin:2px 0 8px;">
       <div style="display:flex;justify-content:space-between;"><span>Condition</span><span style="color:${col};">${m.broken ? 'BROKEN DOWN' : Math.round(cond) + '%'}</span></div>
       <div style="height:6px;background:#0d1a14;border-radius:3px;margin-top:3px;"><div style="height:6px;width:${Math.round(cond)}%;background:${col};border-radius:3px;"></div></div>
-      ${(m.broken || needsService(m)) ? `<button id="cfgFix" class="hotbarSlot" style="width:100%;margin-top:6px;">Repair now ($${repairCost(m)})</button>` : ''}
+      ${(m.broken || needsService(m)) ? `<button id="cfgFix" class="hotbarSlot" style="width:100%;margin-top:6px;">Repair now ($${commas(repairCost(m))})</button>` : ''}
     </div>
     <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 2px;">Upgrades</div>`;
     Object.entries(UPGRADES).forEach(([k, u])=>{
@@ -15959,7 +15983,7 @@ function updateBuildingPanel(){
       ? '<p style="margin:0;color:#cfd9d0;">Built. Place <b>Staircases</b> from the Build tab (Decor section - both ends need room) to connect the floors; every machine works upstairs too. Dealers and waiters stay on the ground floor.</p>'
       : `<button class="hotbarSlot" id="bpUpper" style="width:100%;" ${cash < UPPER_FLOOR_COST ? 'disabled' : ''}>Build an upper floor ($${UPPER_FLOOR_COST.toLocaleString()})</button>`}
     <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Parking lot</div>
-    <button class="hotbarSlot" id="bpParking" style="width:100%;" ${cash < parkingUpgradeCost ? 'disabled style="width:100%;opacity:.45;"' : ''}>Expand parking: ${parkingCapacity} &rarr; ${parkingCapacity + 5} spots ($${parkingUpgradeCost})</button>
+    <button class="hotbarSlot" id="bpParking" style="width:100%;" ${cash < parkingUpgradeCost ? 'disabled style="width:100%;opacity:.45;"' : ''}>Expand parking: ${parkingCapacity} &rarr; ${parkingCapacity + 5} spots ($${commas(parkingUpgradeCost)})</button>
     <button id="buildingClose" class="hotbarSlot" style="width:100%;margin-top:10px;">Close</button>`;
   buildingPanelEl.querySelectorAll('.bpPlot').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(buyPlot(+b.dataset.c, +b.dataset.r)) updateBuildingPanel(); }));
   buildingPanelEl.querySelectorAll('.bpFinish').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(buyFinish(b.dataset.row)) updateBuildingPanel(); }));
@@ -15968,7 +15992,7 @@ function updateBuildingPanel(){
     const w = WALLPAPERS[b.dataset.key];
     if(cash < w.cost) return;
     spendOn(w.cost); setWallpaper(b.dataset.key);
-    logEvent(`Redecorated with ${w.name} wallpaper` + (w.cost ? ` (-$${w.cost})` : ''), '#e6c34a');
+    logEvent(`Redecorated with ${w.name} wallpaper` + (w.cost ? ` (-$${commas(w.cost)})` : ''), '#e6c34a');
     updateBuildingPanel();
   }));
   const up = document.getElementById('bpUpper');
@@ -16019,7 +16043,7 @@ function compButtons(e){
   if(e.compDay === currentDay) return '<span style="color:#9fb3a8;font-size:10px;align-self:center;">Comped today</span>';
   return COMPS.map(c=>{
     const off = cash < c.cost;
-    return `<button class="hotbarSlot compBtn" data-id="${e.id}" data-key="${c.key}" title="${c.note}" style="font-size:10px;padding:4px 6px;min-width:0;${off?'opacity:.4;':''}" ${off?'disabled':''}>${c.name} $${c.cost}</button>`;
+    return `<button class="hotbarSlot compBtn" data-id="${e.id}" data-key="${c.key}" title="${c.note}" style="font-size:10px;padding:4px 6px;min-width:0;${off?'opacity:.4;':''}" ${off?'disabled':''}>${c.name} $${commas(c.cost)}</button>`;
   }).join('');
 }
 function updateRegularsPanel(){
@@ -16037,7 +16061,7 @@ function updateRegularsPanel(){
           <div style="font-size:18px;color:#e6c34a;">${e.name} <span style="color:${col};font-size:12px;">${tier}</span></div>
           <div style="font-size:11px;color:#9fb3a8;" title="${(ARCHETYPES[e.archetype]||{}).desc||''}">${(ARCHETYPES[e.archetype]||{}).name || ''}</div>
           <div style="margin:6px 0;">${netBadge(net, true)}</div>
-          <div style="font-size:11px;color:#9fb3a8;">${npc ? '<span style="color:#8fd6a8;">Here now</span>' + (npc.machine ? ' at ' + (npc.machine.nick || npc.machine.name) : '') + ` (${npc.net >= 0 ? 'up' : 'down'} $${Math.abs(Math.round(npc.net))} this visit)` : (e.lastDay >= currentDay ? 'Left today' : 'Last seen day ' + e.lastDay)}</div>
+          <div style="font-size:11px;color:#9fb3a8;">${npc ? '<span style="color:#8fd6a8;">Here now</span>' + (npc.machine ? ' at ' + (npc.machine.nick || npc.machine.name) : '') + ` (${npc.net >= 0 ? 'up' : 'down'} $${commas(Math.abs(Math.round(npc.net)))} this visit)` : (e.lastDay >= currentDay ? 'Left today' : 'Last seen day ' + e.lastDay)}</div>
         </div>
       </div>
       <div style="height:6px;background:#0d1a14;border-radius:3px;margin:10px 0 2px;"><div style="height:6px;width:${Math.round(e.affinity)}%;background:${col};border-radius:3px;"></div></div>
@@ -16078,7 +16102,7 @@ function updateRegularsPanel(){
         <div><b style="font-size:13px;">${e.name}</b> <span style="color:${col};font-size:10px;">${tier}</span><div style="font-size:10px;">${status}</div>
           <div style="font-size:10px;color:#9fb3a8;">${e.visits} visit${e.visits===1?'':'s'} · likes ${fav ? fav[0] : '-'}</div></div>
         <div title="Loyalty ${Math.round(e.affinity)}/100"><div style="height:6px;background:#0d1a14;border-radius:3px;overflow:hidden;"><div style="height:6px;width:${Math.round(e.affinity)}%;background:${loyaltyBarColor(e.affinity)};border-radius:3px;"></div></div></div>
-        <div style="text-align:center;">${netBadge(net)}<div style="font-size:9px;color:#9fb3a8;margin-top:2px;">house ${moneyStr(e.net)} · comps -$${Math.round(e.compSpend||0)}</div></div>
+        <div style="text-align:center;">${netBadge(net)}<div style="font-size:9px;color:#9fb3a8;margin-top:2px;">house ${moneyStr(e.net)} · comps -$${commas(Math.round(e.compSpend||0))}</div></div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">${compButtons(e)}</div>
       </div>`;
     }).join('');
@@ -16103,7 +16127,7 @@ function updateRegularsPanel(){
           <input type="range" id="autoCompBudget" min="0" max="${AUTO_BUDGET_MAX}" step="25" value="${autoCompBudget}" style="flex:1;" ${autoCompSmart?'disabled':''}>
           <span id="autoCompBudgetVal" style="min-width:48px;text-align:right;">${autoCompSmart ? 'auto' : '$'+autoCompBudget}</span>
         </label>
-        <span id="autoCompSpentLabel" style="color:#9fb3a8;">spent today: $${Math.round(autoCompSpentToday)}${autoCompSmart ? '' : ' / $'+autoCompBudget}</span>
+        <span id="autoCompSpentLabel" style="color:#9fb3a8;">spent today: $${commas(Math.round(autoCompSpentToday))}${autoCompSmart ? '' : ' / $'+autoCompBudget}</span>
       </div>` : `<div style="color:#9fb3a8;font-size:10px;margin-bottom:6px;">${officeHint('relationsoffice')}</div>`}
       ${rows || '<p style="color:#9fb3a8;">No regulars yet. Give guests a fair game and a good night - the ones who leave happy will start showing up here.</p>'}
       <button id="regularsClose" class="hotbarSlot" style="width:100%;margin-top:10px;">Close</button>`;
@@ -16128,7 +16152,7 @@ function updateRegularsPanel(){
   { const b = document.getElementById('autoCompBudget'); if(b) b.addEventListener('input', e=>{
     e.stopPropagation(); autoCompBudget = parseInt(e.target.value)||0;
     document.getElementById('autoCompBudgetVal').textContent = '$' + autoCompBudget;
-    document.getElementById('autoCompSpentLabel').textContent = `spent today: $${Math.round(autoCompSpentToday)} / $${autoCompBudget}`;
+    document.getElementById('autoCompSpentLabel').textContent = `spent today: $${commas(Math.round(autoCompSpentToday))} / $${commas(autoCompBudget)}`;
   }); }
   document.getElementById('regularsClose').addEventListener('click', (ev)=>{ ev.stopPropagation(); regularsPanelEl.style.display = 'none'; regularsView = null; });
   regularsPanelEl.scrollTop = scroll;
@@ -16611,8 +16635,8 @@ function updateHint(){
   const closest = raycastClosestMachine(); // the same pick as F and click, so the hint names what F acts on
   if(closest){
     let text = closest.nick ? `${closest.nick} (${closest.name})` : closest.name;
-    if(closest.broken){ hintEl.textContent = `${text} - BROKEN DOWN. Press F to repair ($${repairCost(closest)})`; hintEl.style.opacity = 1; return; }
-    if(needsService(closest)){ hintEl.textContent = `${text} - needs a service (${Math.round(machineCondition(closest))}% condition). Press F to repair ($${repairCost(closest)})`; hintEl.style.opacity = 1; return; }
+    if(closest.broken){ hintEl.textContent = `${text} - BROKEN DOWN. Press F to repair ($${commas(repairCost(closest))})`; hintEl.style.opacity = 1; return; }
+    if(needsService(closest)){ hintEl.textContent = `${text} - needs a service (${Math.round(machineCondition(closest))}% condition). Press F to repair ($${commas(repairCost(closest))})`; hintEl.style.opacity = 1; return; }
     if(closest.closed){ hintEl.textContent = `${text} - CLOSED by inspectors. Press F to unrig it and reopen`; hintEl.style.opacity = 1; return; }
     if(closest.type === 'hldoor'){
       const R = hlRoomNow();
@@ -16657,7 +16681,7 @@ function updateMinimap(dt){
   minimapTimer = 0.12;
   { // name tags draw over everything, so only show the ones on the floor you are standing on
     const pl = playerLevel();
-    machines.forEach(m => { if(m.label) m.label.visible = labelShouldShow(m) && (m.level || 0) === pl && !managerAtMachine(m) && (m.x-player.pos.x)**2 + (m.z-player.pos.z)**2 < 1225; }); // (beyond 35 m a tag is unreadable)
+    machines.forEach(m => { if(m.label){ m.label.visible = labelShouldShow(m) && (m.level || 0) === pl && !managerAtMachine(m) && (m.x-player.pos.x)**2 + (m.z-player.pos.z)**2 < 1225; if(m.label.visible) capTagSize(m.label); } }); // (beyond 35 m a tag is unreadable)
   }
   const W = minimapCanvas.width, H = minimapCanvas.height, pad = 6;
   const x0 = ROOM_LEFT_X, x1 = ROOM_RIGHT_X, z0 = ROOM_BACK_Z, z1 = ROOM_FRONT_Z + 2;
