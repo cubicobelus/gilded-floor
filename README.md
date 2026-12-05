@@ -2,6 +2,8 @@
 
 ### [▶ Play it now](https://cubicobelus.github.io/gilded-floor/gilded_floor.html)
 
+![Gilded Floor title screen in gold over a dim casino entrance.](preview.jpg)
+
 A first-person casino tycoon in your browser. You walk the floor yourself: place machines as ghosted previews in front of you, sit down and play your own games, watch guests arrive from the car park, and run the business from a set of side panels. Plain HTML, CSS and JavaScript in a single file, no build step.
 
 ## Play
