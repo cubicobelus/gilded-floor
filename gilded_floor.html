@@ -541,6 +541,8 @@ const SHOW = { on:false };
 const scene = new THREE.Scene();
 scene.matrixAutoUpdate = false; // the scene root never moves; without this every object's world matrix is rebuilt every frame
 scene.background = new THREE.Color(0x0c0c0c);
+// The ` key opens the dev panel (cheats and tuning) only when the page is opened with ?dev, so players never reach it.
+let DEV_KEYS = false; try{ DEV_KEYS = new URLSearchParams(location.search).has('dev'); }catch(e){}
 scene.fog = new THREE.Fog(0x0c0c0c, 20, 60);
 function updateFogRange(){
   // keep the far fade well past the room's farthest corner so expansions never fog into solid black
@@ -15267,7 +15269,7 @@ function updateHelpPanel(){
     ${pane('misc',
       row('Front door', 'walk out of it to see your parking lot; guests really do park and walk in') +
       row('Rooms', 'close the casino and walk into a hotel room, then press ' + bindKey('interact') + ' to furnish it') +
-      row(lit('`'), 'dev tools (cash, skip a day, force an inspection, and so on)') +
+      (DEV_KEYS ? row(lit('`'), 'dev tools (cash, skip a day, force an inspection, and so on)') : '') +
       row('Saving', 'the game saves itself; Save, Load and Reset live in Settings'))}`;
   helpTabKey = 'overview';
   document.getElementById('helpClose').addEventListener('click', (e)=>{ e.stopPropagation(); helpPanel.style.display = 'none'; });
@@ -16357,7 +16359,7 @@ window.addEventListener('keydown', (e)=>{
       if(!bankrupt) requestPlay();
     }
   }
-  if(e.code === 'Backquote'){
+  if(e.code === 'Backquote' && DEV_KEYS){ // the dev panel is for testing only: open the page with ?dev to get it
     if(pointerLocked) document.exitPointerLock();
     toggleManagedPopup('devPanel', updateDevDebugInfo);
   }
