@@ -14730,7 +14730,7 @@ const modeBtn = document.getElementById('modeBtn');
 const settingsBtn = document.getElementById('settingsBtn');
 const settingsPanel = document.getElementById('settingsPanel');
 
-function requestPlay(){ domEl.requestPointerLock(); if(SHOW.on) showEnd(); } // (Play while the showreel runs: wipe the showcase and load the real game first)
+function requestPlay(){ domEl.requestPointerLock(); if(SHOW.on) showEnd(); else if(SHOW.bootPending) showBootLoad(); } // (Play while the showreel runs: wipe the showcase and load the real game first)
 // While sitting at a machine you can't drop into UI mode - every "free the cursor"
 // path in the game goes through exitPointerLock, so guard it once here. (Escape is
 // handled by the browser itself; clicking the screen re-locks in that case.)
@@ -17581,10 +17581,16 @@ SHOW.goto = function(i, st){
   if(SHOW.slots[i].c !== SHOW.cas) showLoadCasino(SHOW.slots[i].c);
   SHOW.si = i; SHOW.st = st || 0; SHOW.first = false; showApply();
 };
+// The normal page-load start: the save if there is one, otherwise a fresh game.
+function showBootLoad(){
+  if(SHOW.bootPending){ SHOW.bootPending = false; clearTimeout(SHOW.timer); SHOW.fadeEl.style.display = 'none'; }
+  if(loadGame()) logEvent('Welcome back, loaded your saved casino', '#e6c34a');
+  else logEvent('Welcome! Press 1 to buy your first machines, then click Open Casino.', '#e6c34a');
+}
 function showStart(){
-  if(SHOW.done || SHOW.on || gameStarted || pointerLocked || startOverlay.style.display === 'none') return;
+  if(SHOW.done || SHOW.on || gameStarted || pointerLocked || startOverlay.style.display === 'none'){ if(SHOW.bootPending) showBootLoad(); return; }
   if(document.hidden){ document.addEventListener('visibilitychange', function f(){ if(!document.hidden){ document.removeEventListener('visibilitychange', f); showStart(); } }); return; }
-  SHOW.on = true; SHOW.track = true;
+  SHOW.on = true; SHOW.track = true; SHOW.bootPending = false;
   document.body.classList.add('showreelOn');
   SHOW.fadeEl.style.display = 'block'; SHOW.fadeEl.style.opacity = '1';
   SHOW.capEl.style.display = 'block'; SHOW.capEl.style.opacity = '0';
@@ -17625,10 +17631,15 @@ buildExterior();
 checkTabUnlocks(true);
 if(BENCH.on) benchSetup();
 else{
-  if(loadGame()) logEvent('Welcome back, loaded your saved casino', '#e6c34a');
-  else logEvent('Welcome! Press 1 to buy your first machines, then click Open Casino.', '#e6c34a');
+  // With the showreel the view stays black behind the title until the footage fades in: the save is not loaded first (showEnd()
+  // loads it), so nothing else is drawn behind the title for a moment. The build waits for the first frame, so the menu is clickable
+  // as soon as this script has run. If the showreel never starts (Play clicked first, title gone), showBootLoad() loads the save then.
+  if(showWanted()){
+    SHOW.bootPending = true;
+    SHOW.fadeEl.style.display = 'block'; SHOW.fadeEl.style.opacity = '1';
+    requestAnimationFrame(()=>{ if(SHOW.bootPending) SHOW.timer = setTimeout(showStart, 150); }); // (0 ms broke shader compiles in software WebGL)
+  } else showBootLoad();
   warmThumbs();
-  if(showWanted()) requestAnimationFrame(()=>{ SHOW.timer = setTimeout(showStart, 150); }); // the title is already up and clickable; the showreel builds after its first paint
 }
 animate();
 </script>
