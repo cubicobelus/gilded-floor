@@ -193,13 +193,17 @@
   @keyframes soPulse{ 0%,100%{ opacity:0.45; } 50%{ opacity:1; } }
   #startOverlay .soKeys{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px 22px; color:#9fb3a8; font-size:12px; }
   #startOverlay .soKeys b{ color:#e6c34a; font-weight:600; border:1px solid rgba(201,162,39,0.45); border-radius:4px; padding:1px 6px; margin-right:4px; }
+  #startOverlay .soCredit{ position:absolute; bottom:22px; left:0; right:0; text-align:center; color:#9fb3a8; font-size:11px; letter-spacing:0.32em; text-transform:uppercase; opacity:0.8; }
+  /* Phones and tablets (no mouse): the game needs pointer lock and a keyboard, so say so on the title */
+  #startOverlay .soTouch{ display:none; margin-top:26px; color:#e6c34a; font-size:14px; }
+  @media (hover:none) and (pointer:coarse){ #startOverlay .soTouch{ display:block; } #startOverlay .soKeys{ display:none; } }
   /* Title showreel: fly-through footage of showcase casinos plays behind the title card (see SHOW in the script). */
   #showreelFade{ position:fixed; inset:0; background:#000; opacity:1; z-index:9; pointer-events:none; display:none; }
   #showreelCap{ position:fixed; left:30px; bottom:26px; z-index:11; pointer-events:none; display:none; opacity:0; color:#e6c34a;
     font-family:Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size:13px; letter-spacing:0.22em; text-transform:uppercase; text-shadow:0 1px 8px #000, 0 0 2px #000; }
   body.showreelOn #startOverlay{ background:radial-gradient(ellipse 55% 50% at 50% 50%, rgba(5,9,7,0.82) 0%, rgba(5,9,7,0.55) 55%, rgba(5,9,7,0.0) 100%),
     linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.55) 100%); }
-  body.showreelOn #startOverlay .soTag, body.showreelOn #startOverlay .soGo, body.showreelOn #startOverlay .soKeys{ text-shadow:0 1px 8px #000, 0 0 3px #000; }
+  body.showreelOn #startOverlay .soTag, body.showreelOn #startOverlay .soGo, body.showreelOn #startOverlay .soKeys, body.showreelOn #startOverlay .soCredit, body.showreelOn #startOverlay .soTouch{ text-shadow:0 1px 8px #000, 0 0 3px #000; }
   body.showreelOn > *:not(canvas):not(#startOverlay):not(#showreelFade):not(#showreelCap):not(#iconSprite):not(script){ visibility:hidden !important; }
   #devPanel{
     position:fixed; top:14px; right:14px; background:rgba(18,36,29,0.9);
@@ -221,7 +225,9 @@
     <div class="soTag">A casino of your own, one machine at a time</div>
     <div class="soGo">Click anywhere to begin</div>
     <div class="soKeys"><span><b>WASD</b> walk</span><span><b>Mouse</b> look</span><span><b>Tab</b> free the cursor</span><span><b>Help</b> top right, for everything else</span></div>
+    <div class="soTouch">Best played on a computer with a mouse and keyboard</div>
   </div>
+  <div class="soCredit">A game by cubicobelus</div>
 </div>
 
 <div id="showreelFade"></div>
@@ -535,14 +541,14 @@
 </script>
 <script>
 // ---------------- Setup ----------------
+// The ` key opens the dev panel (cheats and tuning) only when the page is opened with ?dev, so players never reach it.
+let DEV_KEYS = false; try{ DEV_KEYS = new URLSearchParams(location.search).has('dev'); }catch(e){}
 // Title showreel state (the code is further down, near the benchmark). While SHOW.on the casino in memory is a
 // showcase, not the player's: nothing is saved, paid, logged, popped up or played, and it is wiped on Play.
 const SHOW = { on:false };
 const scene = new THREE.Scene();
 scene.matrixAutoUpdate = false; // the scene root never moves; without this every object's world matrix is rebuilt every frame
 scene.background = new THREE.Color(0x0c0c0c);
-// The ` key opens the dev panel (cheats and tuning) only when the page is opened with ?dev, so players never reach it.
-let DEV_KEYS = false; try{ DEV_KEYS = new URLSearchParams(location.search).has('dev'); }catch(e){}
 scene.fog = new THREE.Fog(0x0c0c0c, 20, 60);
 function updateFogRange(){
   // keep the far fade well past the room's farthest corner so expansions never fog into solid black
