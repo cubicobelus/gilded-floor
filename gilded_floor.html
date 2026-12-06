@@ -14750,11 +14750,14 @@ const modeBtn = document.getElementById('modeBtn');
 const settingsBtn = document.getElementById('settingsBtn');
 const settingsPanel = document.getElementById('settingsPanel');
 
-function requestPlay(){ domEl.requestPointerLock(); if(SHOW.on) showEnd(); else if(SHOW.bootPending) showBootLoad(); } // (Play while the showreel runs: wipe the showcase and load the real game first)
+// Phones and tablets (iPhone Safari above all) have no pointer lock, and the game cannot be played without it, so there
+// a tap on the title does nothing: it stays up with its "best played on a computer" notice. Phones are not supported.
+const CAN_LOCK = typeof domEl.requestPointerLock === 'function' && typeof document.exitPointerLock === 'function';
+function requestPlay(){ if(!CAN_LOCK) return; domEl.requestPointerLock(); if(SHOW.on) showEnd(); else if(SHOW.bootPending) showBootLoad(); } // (Play while the showreel runs: wipe the showcase and load the real game first)
 // While sitting at a machine you can't drop into UI mode - every "free the cursor"
 // path in the game goes through exitPointerLock, so guard it once here. (Escape is
 // handled by the browser itself; clicking the screen re-locks in that case.)
-const realExitPointerLock = document.exitPointerLock.bind(document);
+const realExitPointerLock = CAN_LOCK ? document.exitPointerLock.bind(document) : ()=>{};
 document.exitPointerLock = function(){ if(managerCameraLock) return; realExitPointerLock(); };
 document.addEventListener('click', ()=>{ if(managerCameraLock && !pointerLocked) requestPlay(); });
 // Clicking a panel's Close button drops you straight back into look mode - except the day summary,
