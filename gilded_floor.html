@@ -50,18 +50,13 @@
     box-shadow:0 2px 8px rgba(0,0,0,0.45);
   }
   #checklist, #unlockHint{ border-color:rgba(201,162,39,0.35) !important; }
-  /* Every side-tab panel has the same width and the same top edge, so flipping through 1 to 9 only changes the content. */
+  /* Every side-tab panel has the same width and the same top edge, so flipping through 1 to 9 only changes the content.
+     At every window size it stays in the free area: below the top row (cash, stars, Help, Settings: 58 px), above the
+     bottom bar (speed and mode buttons: 58 px) and clear of the side tabs (80 px). It is centred on the screen when that
+     fits, otherwise pushed right of the tabs. The minimap and event log sit under it while a panel is open. */
   #categoryPopup, #clubPanel, #staffPanel, #statsPanel, #moneyPanel, #buildingPanel, #regularsPanel, #riggingPanel, #eventsPanel, #hotelPanel{
-    width:min(860px,94vw) !important; top:5vh !important; transform:translateX(-50%) !important; max-height:90vh !important; box-sizing:border-box !important;
-  }
-  /* Small windows (a laptop at 1024x600, say): the centred panel would cover the cash and stars line, Help and Settings
-     and the bottom bar, so it fits in the free area instead: below the top row (58 px), above the bottom bar (58 px),
-     right of the side tabs (80 px). The minimap is covered while a panel is open. */
-  @media (max-width:1180px), (max-height:760px){
-    #categoryPopup, #clubPanel, #staffPanel, #statsPanel, #moneyPanel, #buildingPanel, #regularsPanel, #riggingPanel, #eventsPanel, #hotelPanel{
-      width:min(860px, calc(100vw - 92px)) !important; left:calc(80px + (100vw - 92px) / 2) !important;
-      top:58px !important; max-height:calc(100vh - 116px) !important;
-    }
+    width:min(860px, calc(100vw - 92px)) !important; left:max(50vw, calc(80px + min(860px, calc(100vw - 92px)) / 2)) !important;
+    top:58px !important; transform:translateX(-50%) !important; max-height:calc(100vh - 116px) !important; box-sizing:border-box !important;
   }
   /* Scrollbars in the house style: a thin dark track with a gold thumb, instead of the browser's grey bar. */
   *{ scrollbar-width:thin; scrollbar-color:#8a7226 rgba(0,0,0,0.28); }
