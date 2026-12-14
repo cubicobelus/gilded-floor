@@ -197,6 +197,9 @@
   #startOverlay .soTouch{ display:none; margin-top:26px; color:#e6c34a; font-size:14px; }
   @media (hover:none) and (pointer:coarse){ #startOverlay .soTouch{ display:block; } #startOverlay .soKeys{ display:none; } }
   /* Title showreel: fly-through footage of showcase casinos plays behind the title card (see SHOW in the script). */
+  /* Phone screen: no game UI at all, only the showreel and the card (see PHONE in the script) */
+  body.phone #startOverlay, body.phone #showreelCap{ display:none !important; }
+  body.phone > *:not(canvas):not(#phoneScreen):not(#showreelFade):not(#iconSprite):not(script){ display:none !important; }
   #showreelFade{ position:fixed; inset:0; background:#000; opacity:1; z-index:9; pointer-events:none; display:none; }
   #showreelCap{ position:fixed; left:30px; bottom:26px; z-index:11; pointer-events:none; display:none; opacity:0; color:#e6c34a;
     font-family:Georgia, "Palatino Linotype", "Book Antiqua", serif; font-size:13px; letter-spacing:0.22em; text-transform:uppercase; text-shadow:0 1px 8px #000, 0 0 2px #000; }
@@ -542,6 +545,11 @@ let DEV_KEYS = false; try{ DEV_KEYS = new URLSearchParams(location.search).has('
 // Title showreel state (the code is further down, near the benchmark). While SHOW.on the casino in memory is a
 // showcase, not the player's: nothing is saved, paid, logged, popped up or played, and it is wiped on Play.
 const SHOW = { on:false };
+// Phone mode: a device with no mouse or trackpad at all (not decided by screen size or browser name, so a touchscreen laptop or a
+// tablet with a trackpad still plays). ?phone shows it on a computer too, for preview. In phone mode there is no game: only the
+// phone screen over the title showreel, no save read or written, no input handlers doing anything, no menu.
+const PHONE = (()=>{ try{ return /[?&]phone(?:[=&]|$)/.test(location.search) || !window.matchMedia('(any-pointer: fine)').matches; }catch(e){ return false; } })();
+if(PHONE) document.body.classList.add('phone');
 const scene = new THREE.Scene();
 scene.matrixAutoUpdate = false; // the scene root never moves; without this every object's world matrix is rebuilt every frame
 scene.background = new THREE.Color(0x0c0c0c);
@@ -557,6 +565,7 @@ function updateFogRange(){
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 200);
 const renderer = new THREE.WebGLRenderer({ antialias:true });
 renderer.setSize(window.innerWidth, window.innerHeight);
+if(PHONE) renderer.setPixelRatio(1);   // cheap footage on a phone
 renderer.shadowMap.enabled = true;
 // Filmic tone mapping rolls off the highlights where several ceiling lights overlap, so the carpet and
 // walls keep their colour instead of washing out. Flat unlit things (screens, reels, signs, bulbs) are
@@ -14960,7 +14969,7 @@ const settingsPanel = document.getElementById('settingsPanel');
 // Phones and tablets (iPhone Safari above all) have no pointer lock, and the game cannot be played without it, so there
 // a tap on the title does nothing: it stays up with its "best played on a computer" notice. Phones are not supported.
 const CAN_LOCK = typeof domEl.requestPointerLock === 'function' && typeof document.exitPointerLock === 'function';
-function requestPlay(){ if(!CAN_LOCK) return; domEl.requestPointerLock(); if(SHOW.on) showEnd(); else if(SHOW.bootPending) showBootLoad(); } // (Play while the showreel runs: wipe the showcase and load the real game first)
+function requestPlay(){ if(!CAN_LOCK || PHONE) return; domEl.requestPointerLock(); if(SHOW.on) showEnd(); else if(SHOW.bootPending) showBootLoad(); } // (Play while the showreel runs: wipe the showcase and load the real game first)
 // While sitting at a machine you can't drop into UI mode - every "free the cursor"
 // path in the game goes through exitPointerLock, so guard it once here. (Escape is
 // handled by the browser itself; clicking the screen re-locks in that case.)
@@ -15497,7 +15506,7 @@ function updateHelpPanel(){
 // ---------------- Save / Load (browser localStorage) ----------------
 const SAVE_KEY = 'gildedFloorSave';
 function saveGame(){
-  if(BENCH.on || SHOW.on) return false; // a benchmark run (or the title showreel) never touches the saved game
+  if(BENCH.on || SHOW.on || PHONE) return false; // a benchmark run (or the title showreel) never touches the saved game
   try{
     const data = {
       version: 2,
@@ -15543,7 +15552,7 @@ function clearAllStaff(){
   Object.keys(staffCounts).forEach(k => staffCounts[k] = 0);
 }
 function loadGame(){
-  if(BENCH.on) return false;
+  if(BENCH.on || PHONE) return false;
   const raw = localStorage.getItem(SAVE_KEY);
   if(!raw) return false;
   let data;
@@ -17191,8 +17200,10 @@ function updateCarLOD(){
     if(near !== car.userData.carNear){ car.userData.carNear = near; for(let i = 0; i < lod.far.length; i++) lod.far[i].visible = near; }
   }
 }
+let phoneLastFrame = 0;
 function animate(ts){        // machine - a standing banner says so regardless of where the camera's pointed
   requestAnimationFrame(animate);
+  if(PHONE){ if(ts - phoneLastFrame < 30) return; phoneLastFrame = ts; }   // about 30 frames a second on a phone
   if(BENCH.on){ if(BENCH.stop) return; benchTick(ts); }
   const dt = Math.min(clock.getDelta(), 0.1);
   if(SHOW.on){ if(gameStarted) showEnd(); else if(!document.hidden) showTick(dt); } // (a hidden tab pauses the showreel)
@@ -17828,7 +17839,7 @@ function showStart(){
   clock.getDelta();   // (the first frame after a build must not count the build as elapsed time)
 }
 function showEnd(){
-  if(!SHOW.on) return;
+  if(!SHOW.on || PHONE) return;   // (a phone has no game to go back to)
   SHOW.on = false; SHOW.done = true;
   clearTimeout(SHOW.timer);
   document.body.classList.remove('showreelOn');
@@ -17857,7 +17868,12 @@ document.addEventListener('keydown', (e)=>{ if(SHOW.on && !e.ctrlKey && !e.metaK
 })();
 buildExterior();
 checkTabUnlocks(true);
-if(BENCH.on) benchSetup();
+if(PHONE){
+  // Phone: the showreel plays behind the phone screen, on a loop, whatever the showreel setting says. No save is loaded and
+  // nothing is warmed up for gameplay.
+  SHOW.fadeEl.style.display = 'block'; SHOW.fadeEl.style.opacity = '1';
+  requestAnimationFrame(()=>{ SHOW.timer = setTimeout(showStart, 150); });
+} else if(BENCH.on) benchSetup();
 else{
   // With the showreel the view stays black behind the title until the footage fades in: the save is not loaded first (showEnd()
   // loads it), so nothing else is drawn behind the title for a moment. The build waits for the first frame, so the menu is clickable
