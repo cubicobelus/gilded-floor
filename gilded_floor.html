@@ -8409,10 +8409,8 @@ function computeCasinoStars(){
   const overall = Math.min(plain, capped);
   return { categories, overall, plain, cappedBy: capped < plain - 0.005 ? weakest.name : null };
 }
-function starString(value){
-  const rounded = Math.max(0, Math.min(5, Math.round(value)));
-  return '\u2605'.repeat(rounded) + '\u2606'.repeat(5-rounded);
-}
+// Every star row in the panels is drawn the way the HUD draws it (to the nearest half: 4.5 is four stars and a half). Returns HTML, so set it with innerHTML.
+function starString(value){ return hudStarGlyphs(value); }
 
 // ----- Licences: paid permits that open new content (only the Basic class is on sale in this build) -----
 // A licence is bought once, cannot be sold, costs a fee every day and is audited every 7 days. It only gates NEW things:
@@ -15091,7 +15089,7 @@ document.querySelectorAll('#statsPanel .statsTab').forEach(b => b.addEventListen
 let statsRefreshT = 0;
 function updateStatsPanel(){
   const { categories, overall, cappedBy } = computeCasinoStars();
-  document.getElementById('overallStars').textContent = starString(overall);
+  document.getElementById('overallStars').innerHTML = starString(overall);
   document.getElementById('overallStarsNum').textContent = overall.toFixed(1) + ' / 5';
   document.getElementById('overallHeld').textContent = cappedBy ? 'Held back by ' + cappedBy : '';
   document.getElementById('starCategoryList').innerHTML = categories.map(c=>
