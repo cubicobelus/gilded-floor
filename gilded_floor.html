@@ -108,7 +108,7 @@
   .sideTab:hover:not(.locked){ background:linear-gradient(180deg, rgba(40,70,55,0.96), rgba(22,42,34,0.96)) !important; }
   .sideTab.locked:hover{ border-color:rgba(90,90,74,0.8) !important; }
   .sideTab.active:not(.locked){ background:linear-gradient(180deg, rgba(58,84,60,0.98), rgba(34,58,44,0.98)) !important; border-color:#e6c34a !important; box-shadow:0 2px 8px rgba(0,0,0,0.45), inset 0 0 8px rgba(230,195,74,0.28); }
-  .sideTab .tabName{ white-space:normal; line-height:1.1; font-size:min(1em,10px); }
+  .sideTab .tabName{ white-space:normal; line-height:1.1; font-size:clamp(10px,1.35vh,11.5px); font-weight:600; }
   /* Very short windows: icon + key only (the title attribute keeps the name). */
   @media (max-height:680px){ .sideTab .tabName{ display:none; } .sideTab{ gap:1px; } }
   /* Still visible so a new player can see there's more to the game, but dimmed and non-interactive
@@ -119,7 +119,7 @@
   #tipStack{ position:fixed; left:84px; bottom:60px; z-index:5; display:flex; flex-direction:column; gap:6px; pointer-events:none; }
   #tipStack > div{ pointer-events:auto; position:static !important; }
   #eventLog{ max-height:calc(100vh - 360px); overflow:hidden; }
-  .sideTabKey{ color:#9fb3a8; font-size:9px; line-height:1; }
+  .sideTabKey{ color:#b9cabf; font-size:clamp(9px,1.25vh,11px); line-height:1; }
   .itemGrid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
   @media (max-width:700px){ .itemGrid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
   /* flex column so the select button/lock note lands on the same baseline across a row regardless of
@@ -127,37 +127,37 @@
   .itemCard{ background:rgba(0,0,0,0.25); border:1px solid #2a4a3c; border-radius:6px; padding:8px; text-align:center; display:flex; flex-direction:column; }
   .itemCard .selectBtn, .itemCard .hSel, .itemCard .lockNote{ margin-top:auto; }
   .itemCard.selected{ border-color:#e6c34a; background:rgba(201,162,39,0.15); }
-  .statsTab{ background:rgba(0,0,0,0.3); border:1px solid #2a4a3c; color:#cfd9d0; border-radius:5px; padding:4px 12px; font-size:11px; cursor:pointer; }
+  .statsTab{ background:rgba(0,0,0,0.3); border:1px solid #2a4a3c; color:#cfd9d0; border-radius:5px; padding:4px 12px; font-size:12px; cursor:pointer; }
   .statsTab:hover{ border-color:#c9a227; }
   .statsTab.active{ background:rgba(201,162,39,0.22); border-color:#e6c34a; color:#e6c34a; }
   .buildCatTab{ background:rgba(0,0,0,0.3); border:1px solid #2a4a3c; color:#cfd9d0; border-radius:6px; padding:9px 18px; font-size:14px; font-weight:bold; cursor:pointer; flex:1; min-width:120px; }
   .buildCatTab:hover{ border-color:#c9a227; }
   .buildCatTab.active{ background:rgba(201,162,39,0.22); border-color:#e6c34a; color:#e6c34a; }
-  .helpTab{ background:rgba(0,0,0,0.3); border:1px solid #2a4a3c; color:#cfd9d0; border-radius:5px; padding:4px 12px; font-size:11px; cursor:pointer; }
+  .helpTab{ background:rgba(0,0,0,0.3); border:1px solid #2a4a3c; color:#cfd9d0; border-radius:5px; padding:4px 12px; font-size:12px; cursor:pointer; }
   .helpTab:hover{ border-color:#c9a227; }
   .helpTab.active{ background:rgba(201,162,39,0.22); border-color:#e6c34a; color:#e6c34a; }
   .panelHead{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
   .panelHead h3{ margin:0; color:#e6c34a; font-size:14px; font-weight:normal; }
   .panelHead .hotbarSlot{ margin-left:auto; padding:4px 12px; }
   .statsCard{ background:rgba(0,0,0,0.22); border:1px solid #2a4a3c; border-radius:6px; padding:10px 12px; margin-bottom:12px; }
-  .statsH{ color:#9fb3a8; font-size:11px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+  .statsH{ color:#b9cabf; font-size:12px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
   .statsLine{ margin:3px 0; }
   .itemCard.locked{ opacity:0.5; }
   .itemCard .thumb{ height:96px; display:flex; align-items:center; justify-content:center; margin:0 0 4px; }
   .itemCard .thumb img{ max-height:96px; max-width:100%; }
   .itemCard.locked .thumb img{ filter:grayscale(1) brightness(0.75); }
   .itemCard .name{ font-weight:bold; margin-bottom:2px; }
-  .itemCard .price{ color:#e6c34a; font-size:11px; margin-bottom:6px; }
-  .itemCard .itemDesc{ color:#9fb3a8; font-size:10px; margin-bottom:8px; line-height:1.4; min-height:26px; }
-  .itemCard .lockNote{ color:#9fb3a8; font-size:10px; }
-  .starRow{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:11px; }
+  .itemCard .price{ color:#e6c34a; font-size:12px; margin-bottom:6px; }
+  .itemCard .itemDesc{ color:#b9cabf; font-size:12px; margin-bottom:8px; line-height:1.4; min-height:26px; }
+  .itemCard .lockNote{ color:#b9cabf; font-size:12px; }
+  .starRow{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px; }
   .starRow .starVal{ color:#e6c34a; }
   .hotbarSlot{
     background:rgba(18,36,29,0.9); border:2px solid #2a4a3c; border-radius:6px;
     padding:6px 12px; color:#f0e6d2; font-size:12px; text-align:center;
     cursor:pointer; min-width:90px;
   }
-  .hotbarSlot .num{ font-size:10px; color:#9fb3a8; }
+  .hotbarSlot .num{ font-size:12px; color:#b9cabf; }
   .hotbarSlot .name{ font-weight:bold; margin:2px 0; }
   .hotbarSlot .price{ color:#e6c34a; }
   .hotbarSlot.active{ border-color:#e6c34a; background:rgba(201,162,39,0.18); }
@@ -166,7 +166,7 @@
   .staffRow{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; }
   .staffRow .info{ line-height:1.4; }
   .staffRow .info .n{ font-weight:bold; }
-  .staffRow .info .d{ color:#9fb3a8; font-size:10.5px; }
+  .staffRow .info .d{ color:#b9cabf; font-size:12px; }
   .staffRow .btns{ display:flex; flex-direction:column; gap:3px; align-items:flex-end; }
   #hint{
     position:fixed; bottom:16px; left:50%; transform:translateX(-50%);
@@ -190,7 +190,7 @@
   #startOverlay .soTag{ font-family:Georgia, "Palatino Linotype", serif; font-style:italic; color:#c8bfa9; font-size:16px; }
   #startOverlay .soGo{ margin:42px 0 30px; color:#f0e6d2; font-size:13px; letter-spacing:0.3em; text-transform:uppercase; animation:soPulse 2.4s ease-in-out infinite; }
   @keyframes soPulse{ 0%,100%{ opacity:0.45; } 50%{ opacity:1; } }
-  #startOverlay .soKeys{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px 22px; color:#9fb3a8; font-size:12px; }
+  #startOverlay .soKeys{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px 22px; color:#b9cabf; font-size:12px; }
   #startOverlay .soKeys b{ color:#e6c34a; font-weight:600; border:1px solid rgba(201,162,39,0.45); border-radius:4px; padding:1px 6px; margin-right:4px; }
   #startOverlay .soCredit{ position:absolute; bottom:22px; left:0; right:0; text-align:center; color:#9fb3a8; font-size:11px; letter-spacing:0.32em; text-transform:uppercase; opacity:0.8; }
   /* Phones and tablets (no mouse): the game needs pointer lock and a keyboard, so say so on the title */
@@ -257,11 +257,11 @@
 </div>
 <div id="legendaryOverlay" style="display:none;position:fixed;inset:0;background:rgba(10,14,4,0.94);z-index:20;color:#f0e6d2;align-items:center;justify-content:center;flex-direction:column;text-align:center;">
   <div style="font-size:38px;color:#e6c34a;letter-spacing:3px;"><svg class="ic" style="width:34px;height:34px;vertical-align:-5px;margin-right:12px;"><use href="#i-trophy"/></svg>LEGENDARY CASINO<svg class="ic" style="width:34px;height:34px;vertical-align:-5px;margin-left:12px;"><use href="#i-trophy"/></svg></div>
-  <div id="legendaryText" style="margin:12px 0 18px 0;font-size:13px;line-height:1.6;max-width:480px;color:#9fb3a8;"></div>
+  <div id="legendaryText" style="margin:12px 0 18px 0;font-size:13px;line-height:1.6;max-width:480px;color:#b9cabf;"></div>
   <div id="legendaryStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:680px;width:90vw;margin-bottom:24px;"></div>
   <button id="legendaryCloseBtn" class="hotbarSlot" style="font-size:14px;padding:10px 22px;">Keep playing</button>
 </div>
-<div id="eventLog" style="position:fixed;top:78px;left:86px;width:270px;z-index:5;pointer-events:none;font-size:11px;"></div>
+<div id="eventLog" style="position:fixed;top:78px;left:86px;width:270px;z-index:5;pointer-events:none;font-size:12px;"></div>
 <div id="speedControls" style="position:fixed;bottom:14px;left:14px;display:flex;gap:4px;z-index:6;">
   <button id="closeCasinoBtn" class="hotbarSlot" style="min-width:40px;">Close Casino</button>
   <button class="hotbarSlot speedBtn active" data-speed="1" style="min-width:40px;">1x</button>
@@ -291,10 +291,10 @@
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:stretch;">
           <div class="statsCard" style="flex:1 1 280px;">
             <div style="text-align:center;margin-bottom:8px;">
-              <div style="font-size:11px;color:#9fb3a8;">Overall Casino Score</div>
+              <div style="font-size:12px;color:#b9cabf;">Overall Casino Score</div>
               <div id="overallStars" style="font-size:22px;color:#e6c34a;">&#9734;&#9734;&#9734;&#9734;&#9734;</div>
-              <div id="overallStarsNum" style="font-size:11px;color:#cfd9d0;">0.0 / 5</div>
-              <div id="overallHeld" style="font-size:11px;color:#ffb347;min-height:14px;"></div>
+              <div id="overallStarsNum" style="font-size:12px;color:#cfd9d0;">0.0 / 5</div>
+              <div id="overallHeld" style="font-size:12px;color:#ffb347;min-height:14px;"></div>
             </div>
             <div id="starCategoryList"></div>
           </div>
@@ -314,7 +314,7 @@
             </div>
             <div class="statsCard" style="flex:1;">
               <div class="statsH">Top machines</div>
-              <div id="topMachinesList" style="font-size:11px;color:#cfd9d0;"></div>
+              <div id="topMachinesList" style="font-size:12px;color:#cfd9d0;"></div>
             </div>
           </div>
         </div>
@@ -323,7 +323,7 @@
 
       <div class="statsPane" data-pane="achievements" style="display:none;">
         <p style="margin:0 0 8px 0;"><svg class="ic inl"><use href="#i-trophy"/></svg>Achievements (<span id="achUnlockedCount">0</span>/<span id="achTotalCount">0</span>)</p>
-        <div id="achievementList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;font-size:10px;"></div>
+        <div id="achievementList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;font-size:12px;"></div>
       </div>
 
     </div>
@@ -333,10 +333,10 @@
   <div class="panelHead"><h3>Money</h3><button id="moneyPanelClose" class="hotbarSlot" style="padding:4px 12px;">Close</button></div>
         <div class="statsCard">
           <div class="statsH">Today by department</div><div class="acctHint"></div>
-          <div id="deptTable" style="font-size:11px;"></div>
+          <div id="deptTable" style="font-size:12px;"></div>
         </div>
                 <div class="statsCard">
-          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:11px;">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:12px;">
             <label>Graph <select id="graphMetric"></select></label>
             <label>Over <select id="graphRange"></select></label>
             <label>Compare with <select id="graphMetric2"></select></label>
@@ -344,7 +344,7 @@
           <div style="position:relative;">
             <canvas id="revenueChart" width="700" height="230" style="width:100%;height:230px;background:rgba(0,0,0,0.3);border-radius:4px;cursor:crosshair;display:block;"></canvas>
           </div>
-          <p style="margin:4px 0 0 0;color:#9fb3a8;font-size:10px;">Hover the graph to read exact values at any point in time.</p>
+          <p style="margin:4px 0 0 0;color:#b9cabf;font-size:12px;">Hover the graph to read exact values at any point in time.</p>
         </div>
         <div class="statsCard">
           <div class="statsH">Borrowing</div><div class="loanHint"></div>
@@ -364,42 +364,42 @@
 <div id="choiceEventPanel" style="display:none;position:fixed;bottom:18%;left:50%;transform:translateX(-50%);background:rgba(18,36,29,0.96);border:1px solid #c9a227;border-radius:8px;padding:12px 16px;color:#f0e6d2;font-size:12px;z-index:7;max-width:min(480px,90vw);text-align:center;box-shadow:0 4px 18px rgba(0,0,0,0.4);">
   <div id="choiceEventText" style="margin-bottom:8px;line-height:1.4;"></div>
   <div id="choiceEventOptions" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"></div>
-  <div id="choiceEventCountdown" style="font-size:10px;color:#9fb3a8;margin-top:6px;"></div>
+  <div id="choiceEventCountdown" style="font-size:12px;color:#b9cabf;margin-top:6px;"></div>
 </div>
 <div id="keybindPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.97);border:1px solid #c9a227;border-radius:8px;padding:14px 16px;color:#f0e6d2;font-size:12px;display:none;z-index:9;width:min(460px,94vw);max-height:88vh;overflow-y:auto;box-sizing:border-box;"></div>
-<div id="settingsPanel" style="position:fixed;top:56px;right:14px;background:rgba(18,36,29,0.95);border:1px solid #c9a227;border-radius:6px;padding:12px 16px 14px;color:#f0e6d2;font-size:12px;display:none;z-index:6;min-width:250px;max-height:calc(100vh - 112px);overflow-y:auto;box-sizing:border-box;">
+<div id="settingsPanel" style="position:fixed;top:56px;right:14px;background:rgba(18,36,29,0.95);border:1px solid #c9a227;border-radius:6px;padding:12px 16px 14px;color:#f0e6d2;font-size:12px;display:none;z-index:6;min-width:250px;width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 112px);overflow-y:auto;box-sizing:border-box;">
   <div class="panelHead"><h3>Settings</h3><button id="settingsPanelClose" class="hotbarSlot" style="padding:4px 12px;">Close</button></div>
 
-  <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Controls</div>
+  <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Controls</div>
   <label style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">Mouse sensitivity <input type="range" id="mainSensSlider" min="1" max="10" value="3"></label>
   <button id="keybindBtn" class="hotbarSlot" style="width:100%;margin-bottom:12px;">Keybinds...</button>
 
-  <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Audio</div>
+  <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Audio</div>
   <label style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">Sound volume <input type="range" id="soundVolumeSlider" min="0" max="10" value="6"></label>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">Mute sound <input type="checkbox" id="soundMuteToggle"></label>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">Casino ambience <input type="checkbox" id="ambienceToggle" checked></label>
   <label style="display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;">Ambience volume <input type="range" id="ambienceVolumeSlider" min="0" max="10" value="5"></label>
 
-  <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Display</div>
+  <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Display</div>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">Always show nametags <input type="checkbox" id="nametagsAlwaysToggle"></label>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">Show unlock popups <input type="checkbox" id="unlockPopupsToggle" checked></label>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">Title screen showreel <input type="checkbox" id="showreelToggle" checked></label>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;">Table view <select id="tableViewSelect"><option value="overhead">Overhead</option><option value="seated">Seated</option></select></label>
 
-  <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Game</div>
+  <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Game</div>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">Sandbox mode <input type="checkbox" id="sandboxToggle"></label>
-  <div style="font-size:10px;color:#9db8a8;margin:0 0 8px;line-height:1.35;">Unlimited cash, everything unlocked, no bankruptcy. Switch it off and your real cash comes back.</div>
+  <div style="font-size:12px;color:#b9cabf;margin:0 0 8px;line-height:1.35;">Unlimited cash, everything unlocked, no bankruptcy. Switch it off and your real cash comes back.</div>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">Big spenders <span id="bigSpenderVal" style="color:#e6c34a;">8%</span></label>
   <input type="range" id="bigSpenderSlider" min="0" max="100" value="8" style="width:100%;">
-  <div style="font-size:10px;color:#9db8a8;margin:4px 0 12px;line-height:1.35;">How many of your guests are high rollers, out of everyone who walks in. Higher means more money, faster, an easier ride if you want one.</div>
+  <div style="font-size:12px;color:#b9cabf;margin:4px 0 12px;line-height:1.35;">How many of your guests are high rollers, out of everyone who walks in. Higher means more money, faster, an easier ride if you want one.</div>
 
   <div id="perfSection">
-  <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Performance</div>
+  <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Performance</div>
   <button id="benchBtn" class="hotbarSlot" style="width:100%;margin-bottom:4px;">Run benchmark...</button>
-  <div style="font-size:10px;color:#9db8a8;margin:0 0 12px;line-height:1.35;">Runs a fixed test casino and reports frame rate and stutters. Your casino is saved first and is never touched by the test.</div>
+  <div style="font-size:12px;color:#b9cabf;margin:0 0 12px;line-height:1.35;">Runs a fixed test casino and reports frame rate and stutters. Your casino is saved first and is never touched by the test.</div>
   </div>
   <div id="saveSection">
-  <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Save data</div>
+  <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Save data</div>
   <button id="saveBtn" class="hotbarSlot" style="width:100%;margin-bottom:6px;"><svg class="ic inl"><use href="#i-save"/></svg>Save</button>
   <button id="loadBtn" class="hotbarSlot" style="width:100%;margin-bottom:6px;"><svg class="ic inl"><use href="#i-load"/></svg>Load</button>
   <button id="exportBtn" class="hotbarSlot" style="width:100%;margin-bottom:6px;"><svg class="ic inl"><use href="#i-download"/></svg>Export save file</button>
@@ -411,7 +411,7 @@
 <div id="benchChooser" style="display:none;position:fixed;inset:0;z-index:12;background:rgba(6,12,9,0.7);align-items:center;justify-content:center;">
   <div style="background:rgba(18,36,29,0.98);border:1px solid #c9a227;border-radius:8px;padding:16px 20px;color:#f0e6d2;font-size:12px;width:380px;max-width:92vw;">
     <h3 style="margin:0 0 4px 0;color:#e6c34a;font-size:14px;font-weight:normal;">Run benchmark</h3>
-    <div style="color:#9fb3a8;font-size:11px;margin-bottom:10px;line-height:1.4;">Each run takes about 35 seconds. Your casino has been saved and is not used.</div>
+    <div style="color:#b9cabf;font-size:12px;margin-bottom:10px;line-height:1.4;">Each run takes about 35 seconds. Your casino has been saved and is not used.</div>
     <div id="benchChoices"></div>
     <button id="benchChooserCancel" class="hotbarSlot" style="width:100%;margin-top:4px;">Cancel</button>
   </div>
@@ -423,7 +423,7 @@
 <div id="benchResults" style="display:none;position:fixed;inset:0;z-index:13;background:rgba(8,16,12,0.97);color:#f0e6d2;font-size:12px;overflow-y:auto;padding:18px 24px;box-sizing:border-box;">
   <h3 style="margin:0 0 8px 0;color:#e6c34a;font-size:15px;font-weight:normal;">Benchmark results</h3>
   <div id="benchTable"></div>
-  <div id="benchDevice" style="color:#9fb3a8;font-size:11px;margin:8px 0 10px;"></div>
+  <div id="benchDevice" style="color:#b9cabf;font-size:12px;margin:8px 0 10px;"></div>
   <div id="benchStrips"></div>
   <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
     <button id="benchCopy" class="hotbarSlot">Copy results</button>
@@ -434,8 +434,8 @@
 </div>
 <style>body.photoMode #tipStack, body.photoMode #checklist, body.photoMode #saveGoal, body.photoMode #hud, body.photoMode #eventLog, body.photoMode #speedControls, body.photoMode #modeBtn, body.photoMode #settingsBtn, body.photoMode #helpBtn, body.photoMode #sideTabsLeft, body.photoMode #minimap, body.photoMode #hint, body.photoMode #slotStake, body.photoMode #unlockHint, body.photoMode #closedBanner, body.photoMode #debtBox, body.photoMode #sellProgress, body.photoMode #blackjackPrompt, body.photoMode #crosshair, body.photoMode #inspectorLabel, body.photoMode #unlockPopup, body.photoMode #brokenIndicator { display:none !important; }</style>
 <div id="crosshair" style="display:none;"></div>
-<div id="photoHint" style="display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9;color:#f0e6d2;background:rgba(10,14,12,0.55);border-radius:6px;padding:5px 14px;font-size:11px;letter-spacing:1px;">PHOTO MODE: WASD + Space/Ctrl to fly, P to exit</div>
-<div id="unlockPopup" style="display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);background:rgba(18,36,29,0.96);border:1px solid #c9a227;border-radius:8px;padding:10px 18px;color:#f0e6d2;font-size:13px;z-index:10;max-width:min(440px,88vw);text-align:center;box-shadow:0 4px 18px rgba(0,0,0,0.4);cursor:pointer;"><div id="unlockPopupText"></div><div style="font-size:9px;color:#9fb3a8;margin-top:3px;">click to dismiss</div></div>
+<div id="photoHint" style="display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9;color:#f0e6d2;background:rgba(10,14,12,0.55);border-radius:6px;padding:5px 14px;font-size:12px;letter-spacing:1px;">PHOTO MODE: WASD + Space/Ctrl to fly, P to exit</div>
+<div id="unlockPopup" style="display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);background:rgba(18,36,29,0.96);border:1px solid #c9a227;border-radius:8px;padding:10px 18px;color:#f0e6d2;font-size:13px;z-index:10;max-width:min(440px,88vw);text-align:center;box-shadow:0 4px 18px rgba(0,0,0,0.4);cursor:pointer;"><div id="unlockPopupText"></div><div style="font-size:12px;color:#b9cabf;margin-top:3px;">click to dismiss</div></div>
 <div id="brokenIndicator" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(58,16,16,0.92);border:1px solid #e08a8a;border-radius:6px;padding:5px 14px;color:#ff8a8a;font-size:12px;z-index:7;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,0.4);"></div>
 <div id="brokenArrow" style="display:none;position:fixed;z-index:7;color:#ff8a8a;font-size:26px;line-height:1;text-shadow:0 0 5px rgba(0,0,0,0.85),0 0 2px #000;pointer-events:none;">&#9650;</div>
 <div id="hint"></div>
@@ -477,15 +477,15 @@
   <div class="panelHead"><h3>Club &amp; Guests</h3><button id="clubPanelClose" class="hotbarSlot" style="padding:4px 12px;">Close</button></div>
   <div class="statsCard">
     <div class="statsH">What guests are grumbling about</div>
-    <div id="gripeBox" style="font-size:11px;"></div>
+    <div id="gripeBox" style="font-size:12px;"></div>
   </div>
   <div class="statsCard">
     <div class="statsH">Tonight's crowd</div>
-    <div id="crowdMixBox" style="font-size:11px;"></div>
+    <div id="crowdMixBox" style="font-size:12px;"></div>
   </div>
   <div class="statsCard">
     <div class="statsH">Marketing</div><div class="mktHint"></div>
-    <div id="marketingInsights" style="font-size:10px;color:#9fb3a8;margin:0 0 4px;"></div>
+    <div id="marketingInsights" style="font-size:12px;color:#b9cabf;margin:0 0 4px;"></div>
     <canvas id="marketingChart" width="600" height="90" style="display:none;width:100%;height:70px;margin-bottom:4px;"></canvas>
     <div id="autoMarketingBody"></div>
     <div id="marketingBody"></div>
@@ -495,7 +495,7 @@
     <p id="clubStatusP" style="margin:2px 0;">Player&#39;s Club: not launched</p>
     <button id="clubBtn" class="hotbarSlot" style="width:100%;margin-top:6px;">Launch Player&#39;s Club ($2000)</button>
   </div>
-  <p style="color:#9fb3a8;font-size:10px;margin:2px 2px 10px;">Regulars are about a fifth of your parking; a Player&#39;s Club raises the cap, a poor reputation lowers it. Parking and floor size live in the Building tab.</p>
+  <p style="color:#b9cabf;font-size:12px;margin:2px 2px 10px;">Regulars are about a fifth of your parking; a Player&#39;s Club raises the cap, a poor reputation lowers it. Parking and floor size live in the Building tab.</p>
 </div>
 
 <div id="devPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.97);border:1px solid #c9a227;border-radius:8px;padding:16px 18px;color:#f0e6d2;font-size:12px;display:none;z-index:8;min-width:280px;max-width:340px;max-height:85vh;overflow-y:auto;">
@@ -522,7 +522,7 @@
   </div>
   <button id="devThriving" class="hotbarSlot" style="width:100%;margin-bottom:8px;border-color:#8fd6a8;color:#8fd6a8;">Make thriving casino</button>
   <hr style="border-color:#2a4a3c;margin:8px 0;">
-  <div id="devDebugInfo" style="font-size:10.5px;color:#9fb3a8;line-height:1.6;"></div>
+  <div id="devDebugInfo" style="font-size:12px;color:#b9cabf;line-height:1.6;"></div>
   <button id="devPanelClose" class="hotbarSlot" style="width:100%;margin-top:8px;">Close</button>
 </div>
 
@@ -2114,7 +2114,7 @@ function roomUnderPlayer(){
 }
 function statusPill(m){
   const r = m.room, [t, c] = r.dirty ? ['Needs cleaning', '#ffb020'] : r.occupant ? ['Occupied', '#ff6b6b'] : ['Vacant', '#5be08a'];
-  return `<span style="color:${c};font-size:11px;">&#9679; ${t}</span>`;
+  return `<span style="color:${c};font-size:12px;">&#9679; ${t}</span>`;
 }
 const hotelRowsOpen = new Set();   // room types whose rooms are listed one by one (not saved)
 function updateHotelPanel(){
@@ -2130,20 +2130,20 @@ function updateHotelPanel(){
   const tierRows = Object.entries(ROOM_TIERS).map(([t, T])=>{
     const rs = rooms.filter(m => m.room.tier === t);
     const avg = rs.length ? Math.round(rs.reduce((s,m)=> s + roomRate(m), 0) / rs.length) : Math.round(T.rate * hotel.rateMult[t]);
-    return `<div style="display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;margin-top:4px;"><span>${T.name}s <span style="color:#9fb3a8;">(${rs.length})</span></span>
+    return `<div style="display:grid;grid-template-columns:110px 1fr 130px;gap:8px;align-items:center;margin-top:4px;"><span>${T.name}s <span style="color:#b9cabf;">(${rs.length})</span></span>
       <input type="range" class="hRate" data-t="${t}" min="60" max="180" value="${Math.round(hotel.rateMult[t]*100)}" ${hotel.dynamic && officeOn('revmgr') ? 'disabled' : ''}>
-      <span style="text-align:right;">about $${commas(avg)} a night</span></div>`;
+      <span style="text-align:right;white-space:nowrap;">about $${commas(avg)} a night</span></div>`;
   }).join('');
   // One line per room type (how many, how many taken, vacant or dirty, average stars and rate); the rooms
   // themselves open on demand, since a full hotel floor is dozens of near-identical rows.
   const roomRow = (m, i)=>{
     const T = ROOM_TIERS[m.room.tier];
     return `<div style="display:grid;grid-template-columns:1.1fr 90px 100px 110px 110px;gap:8px;align-items:center;padding:5px 0 5px 14px;border-top:1px solid #1d3a2e;">
-      <div><b>${T.name} #${i+1}</b> <span style="color:#9fb3a8;font-size:10px;">${m.level ? 'Upper' : 'Ground'} floor</span>
-        <div style="color:#9fb3a8;font-size:10px;">${m.room.nights} night${m.room.nights===1?'':'s'} &middot; lifetime <span style="color:${m.room.revenue>=0?'#8fd6a8':'#e08a8a'};">$${Math.round(m.room.revenue).toLocaleString()}</span></div></div>
+      <div><b>${T.name} #${i+1}</b> <span style="color:#b9cabf;font-size:12px;">${m.level ? 'Upper' : 'Ground'} floor</span>
+        <div style="color:#b9cabf;font-size:12px;">${m.room.nights} night${m.room.nights===1?'':'s'} &middot; lifetime <span style="color:${m.room.revenue>=0?'#8fd6a8':'#e08a8a'};">$${Math.round(m.room.revenue).toLocaleString()}</span></div></div>
       <div style="color:#e6c34a;">${starString(roomStars(m))}</div><div>${statusPill(m)}</div>
       <div>$${commas(roomRate(m))} / night</div>
-      <button class="hotbarSlot hEdit" data-i="${i}" style="font-size:11px;${casinoClosed?'':'opacity:.5;'}" title="${casinoClosed?'':'Close the casino first'}">Customize</button></div>`;
+      <button class="hotbarSlot hEdit" data-i="${i}" style="font-size:12px;${casinoClosed?'':'opacity:.5;'}" title="${casinoClosed?'':'Close the casino first'}">Customize</button></div>`;
   };
   const roomRows = Object.entries(ROOM_TIERS).map(([t, T])=>{
     const rs = rooms.map((m, i) => ({ m, i })).filter(x => x.m.room.tier === t);
@@ -2154,39 +2154,39 @@ function updateHotelPanel(){
     const seg = (k, col) => k ? `<div style="width:${k / n * 100}%;background:${col};"></div>` : '';
     return `<div style="display:grid;grid-template-columns:1.1fr 90px 1fr 110px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #2a4a3c;">
       <div style="display:flex;align-items:center;gap:8px;"><button class="hotbarSlot hGrp" data-t="${t}" title="${open ? 'Hide' : 'Show'} each room" style="font-size:12px;padding:0;min-width:0;width:22px;height:22px;line-height:1;flex:0 0 22px;">${open ? '&minus;' : '+'}</button>
-        <div><b>${T.name}s</b> <span style="color:#9fb3a8;">&times;${n}</span><div style="color:#9fb3a8;font-size:10px;">lifetime <span style="color:${rev>=0?'#8fd6a8':'#e08a8a'};">$${Math.round(rev).toLocaleString()}</span></div></div></div>
+        <div><b>${T.name}s</b> <span style="color:#b9cabf;">&times;${n}</span><div style="color:#b9cabf;font-size:12px;">lifetime <span style="color:${rev>=0?'#8fd6a8':'#e08a8a'};">$${Math.round(rev).toLocaleString()}</span></div></div></div>
       <div style="color:#e6c34a;">${starString(stars)}</div>
       <div><div style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:#0d1a14;">${seg(occ, '#e6c34a')}${seg(vac, '#8fd6a8')}${seg(dty, '#e08a8a')}</div>
-        <div style="font-size:10px;color:#9fb3a8;margin-top:3px;"><span style="color:#e6c34a;">${occ} taken</span> &middot; <span style="color:#8fd6a8;">${vac} vacant</span>${dty ? ` &middot; <span style="color:#e08a8a;">${dty} dirty</span>` : ''}</div></div>
+        <div style="font-size:12px;color:#b9cabf;margin-top:3px;"><span style="color:#e6c34a;">${occ} taken</span> &middot; <span style="color:#8fd6a8;">${vac} vacant</span>${dty ? ` &middot; <span style="color:#e08a8a;">${dty} dirty</span>` : ''}</div></div>
       <div style="text-align:right;">about $${commas(Math.round(rs.reduce((a, x) => a + roomRate(x.m), 0) / n))} a night</div></div>
       ${open ? rs.map(x => roomRow(x.m, x.i)).join('') : ''}`;
   }).join('');
   hotelPanelEl.innerHTML = `
     ${panelHeadHtml('Hotel', 'hotelClose')}
-    <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Build a front desk and guest rooms on any floor. Guests check in, rest, then play bigger. <span title="Every room also brings visitors of its own (one per Standard Room, two per Deluxe, three and a half per Suite). Housekeepers turn rooms around; a clerk keeps the desk moving. Walk up to any vacant room and press F to step inside any time. Re-furnishing it still needs the casino closed first." style="color:#e6c34a;cursor:help;">Hover for more.</span></p>
+    <p style="color:#b9cabf;font-size:12px;margin:0 0 8px 0;">Build a front desk and guest rooms on any floor. Guests check in, rest, then play bigger. <span title="Every room also brings visitors of its own (one per Standard Room, two per Deluxe, three and a half per Suite). Housekeepers turn rooms around; a clerk keeps the desk moving. Walk up to any vacant room and press F to step inside any time. Re-furnishing it still needs the casino closed first." style="color:#e6c34a;cursor:help;">Hover for more.</span></p>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">${card('frontdesk')}${card('room_std')}${card('room_dlx')}${card('room_suite')}</div>
     <div style="margin:10px 0 4px;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;">
       <span>Rooms: <b>${rooms.length}</b> (${occupied} occupied${dirty ? ', ' + dirty + ' dirty' : ''})</span>
       <span>Desk: <b>${deskStatusText(desk)}</b></span>
-      <span>Clerks <b>${staffCounts.clerk}</b> <button class="hotbarSlot hHire" data-k="clerk" style="font-size:10px;padding:2px 6px;">Hire $${commas(STAFF_TYPES.clerk.hireCost)}</button></span>
-      <span>Housekeepers <b>${staffCounts.housekeeper}</b> <button class="hotbarSlot hHire" data-k="housekeeper" style="font-size:10px;padding:2px 6px;">Hire $${commas(STAFF_TYPES.housekeeper.hireCost)}</button></span>
+      <span>Clerks <b>${staffCounts.clerk}</b> <button class="hotbarSlot hHire" data-k="clerk" style="font-size:12px;padding:2px 6px;">Hire $${commas(STAFF_TYPES.clerk.hireCost)}</button></span>
+      <span>Housekeepers <b>${staffCounts.housekeeper}</b> <button class="hotbarSlot hHire" data-k="housekeeper" style="font-size:12px;padding:2px 6px;">Hire $${commas(STAFF_TYPES.housekeeper.hireCost)}</button></span>
       <span>Hotel stars: <b style="color:#e6c34a;">${hs === null ? '-' : starString(hs)}</b></span>
       <span>Revenue today: <b style="color:#8fd6a8;">$${Math.round(ledger.rooms).toLocaleString()}</b></span>
     </div>
-    <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 2px;">Pricing</div>
+    <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 2px;">Pricing</div>
     ${tierRows}
-    ${officeOn('revmgr') ? `<label style="display:block;margin-top:6px;font-size:11px;"><input type="checkbox" id="hDyn" ${hotel.dynamic?'checked':''}> Dynamic pricing (the Revenue Manager keeps rates at the level that earns the most, higher when nearly full)</label>` : `<div style="color:#9fb3a8;font-size:11px;margin-top:6px;">${officeHint('revmgr')}</div>`}
-    <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 2px;">Check-in hours</div>
+    ${officeOn('revmgr') ? `<label style="display:block;margin-top:6px;font-size:12px;"><input type="checkbox" id="hDyn" ${hotel.dynamic?'checked':''}> Dynamic pricing (the Revenue Manager keeps rates at the level that earns the most, higher when nearly full)</label>` : `<div style="color:#b9cabf;font-size:12px;margin-top:6px;">${officeHint('revmgr')}</div>`}
+    <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 2px;">Check-in hours</div>
     <div style="display:flex;gap:8px;align-items:center;font-size:12px;flex-wrap:wrap;">
       <span>Desk takes check-ins from</span>
       <select id="hFrom">${Array.from({length:24},(_,h)=>`<option value="${h}"${h===hotel.fromH?' selected':''}>${hourLabel(h)}</option>`).join('')}</select>
       <span>until</span>
       <select id="hTo">${Array.from({length:24},(_,h)=>`<option value="${h}"${h===hotel.toH?' selected':''}>${hourLabel(h)}</option>`).join('')}</select>
-      <span style="color:${checkInOpen()?'#8fd6a8':'#9fb3a8'};">${checkInOpen() ? 'open now' : 'closed now'} (it is ${hourLabel(Math.floor(gameHour()))})</span>
+      <span style="color:${checkInOpen()?'#8fd6a8':'#b9cabf'};">${checkInOpen() ? 'open now' : 'closed now'} (it is ${hourLabel(Math.floor(gameHour()))})</span>
     </div>
-    <p style="color:#9fb3a8;font-size:11px;margin:4px 0 0;">A narrow window means fewer bookings; a wide one keeps the desk busy all night.</p>
-    <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 2px;">Rooms</div>
-    ${roomRows || '<p style="color:#9fb3a8;">No rooms yet.</p>'}`;
+    <p style="color:#b9cabf;font-size:12px;margin:4px 0 0;">A narrow window means fewer bookings; a wide one keeps the desk busy all night.</p>
+    <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 2px;">Rooms</div>
+    ${roomRows || '<p style="color:#b9cabf;">No rooms yet.</p>'}`;
   hotelPanelEl.querySelectorAll('.hSel').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); const k = b.dataset.key, on = buildType !== k; setBuildType(on ? k : null); hotelPanelEl.style.display = 'none'; if(on) requestPlay(); }));
   hotelPanelEl.querySelectorAll('.hRate').forEach(s=> s.addEventListener('input', ()=>{ hotel.rateMult[s.dataset.t] = parseInt(s.value) / 100; s.parentElement.lastElementChild.textContent = 'about $' + Math.round(ROOM_TIERS[s.dataset.t].rate * (parseInt(s.value)/100)) + ' a night'; }));
   hotelPanelEl.querySelectorAll('.hGrp').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); const t = b.dataset.t; if(hotelRowsOpen.has(t)) hotelRowsOpen.delete(t); else hotelRowsOpen.add(t); updateHotelPanel(); }));
@@ -2219,15 +2219,15 @@ function updateRoomPanel(){
     const cur = m.room.opts[k];
     const btns = s.opts.map((o, i)=>{
       const isCur = i === cur, dearer = o.c > 0 && !isCur, off = !isCur && o.c > cash;
-      return `<button class="hotbarSlot rOpt" data-k="${k}" data-i="${i}" ${off?'disabled':''} style="font-size:11px;padding:4px 8px;${isCur?'border-color:#e6c34a;color:#e6c34a;':''}${off?'opacity:.4;':''}">${o.n}${dearer ? ' · $' + o.c : ''}</button>`;
+      return `<button class="hotbarSlot rOpt" data-k="${k}" data-i="${i}" ${off?'disabled':''} style="font-size:12px;padding:4px 8px;${isCur?'border-color:#e6c34a;color:#e6c34a;':''}${off?'opacity:.4;':''}">${o.n}${dearer ? ' · $' + o.c : ''}</button>`;
     }).join('');
-    return `<div style="margin-top:8px;"><div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;">${s.label}</div><div style="display:flex;gap:5px;flex-wrap:wrap;">${btns}</div></div>`;
+    return `<div style="margin-top:8px;"><div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;">${s.label}</div><div style="display:flex;gap:5px;flex-wrap:wrap;">${btns}</div></div>`;
   }).join('');
   roomPanelEl.innerHTML = `
     <button id="rBack" class="hotbarSlot" style="margin-bottom:8px;">&larr; Hotel</button>
     <h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:14px;">Furnish ${T.name}</h3>
     <div style="font-size:12px;margin-bottom:4px;">Quality <b style="color:#e6c34a;">${starString(roomStars(m))}</b> (${roomQuality(m).toFixed(1)}) · suggested rate <b>$${commas(Math.round(roomSuggestedRate(m)))}</b> / night</div>
-    <p style="color:#9fb3a8;font-size:11px;margin:0;">You pay for each upgrade as you pick it; switching to something cheaper is free (no refund). Better rooms earn more, lift your hotel stars and help your reputation.</p>
+    <p style="color:#b9cabf;font-size:12px;margin:0;">You pay for each upgrade as you pick it; switching to something cheaper is free (no refund). Better rooms earn more, lift your hotel stars and help your reputation.</p>
     ${slots}
     <button id="rClose" class="hotbarSlot" style="width:100%;margin-top:12px;">Done</button>`;
   roomPanelEl.querySelectorAll('.rOpt').forEach(b=> b.addEventListener('click', (e)=>{
@@ -2317,14 +2317,14 @@ function menuTierHtml(m){
   const k = menuKind(m), t = menuTier(m), r = menuRange(m), b = nextTierBlock(m), unit = k === 'drink' ? 'drink' : 'meal';
   const tip = `Menu tier sets how much you may charge for a ${unit}. Higher tiers suit richer guests and are bought one at a time. Tier 2 unlocks at $${MENU_TIERS.unlockRevenue[1].toLocaleString()} lifetime revenue, tier 3 at $${MENU_TIERS.unlockRevenue[2].toLocaleString()}.${k === 'meal' ? ' Tier 3 needs an Expert chef.' : ''}`;
   let h = `<div title="${tip}" style="margin:2px 0 6px;"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">${uiChip('Menu', 'Tier ' + t)}${uiChip('Range', '$' + r.min + '-$' + r.max)}</div>`;
-  if(!b) h += `<div style="color:#8fd6a8;font-size:11px;">Top tier</div>`;
+  if(!b) h += `<div style="color:#8fd6a8;font-size:12px;">Top tier</div>`;
   else {
     const off = b.locked || b.needsChef || b.poor;
     h += `<button id="cfgTierBuy" class="hotbarSlot" style="width:100%;${off ? 'opacity:.45;' : ''}" ${off ? 'disabled' : ''} title="Tier ${b.tier}: ${unit}s from $${b.range.min} to $${b.range.max}. Costs $${b.cost.toLocaleString()}, unlocks at $${b.need.toLocaleString()} lifetime revenue.">Tier ${b.tier}: $${b.range.min}-$${b.range.max} ($${b.cost.toLocaleString()})</button>`;
-    if(b.locked) h += `<div style="color:#e0b84a;font-size:11px;">unlocks at $${b.need.toLocaleString()} lifetime revenue</div>`;
-    else if(b.needsChef) h += `<div style="color:#e0b84a;font-size:11px;">needs an Expert chef on this kitchen</div>`;
+    if(b.locked) h += `<div style="color:#e0b84a;font-size:12px;">unlocks at $${b.need.toLocaleString()} lifetime revenue</div>`;
+    else if(b.needsChef) h += `<div style="color:#e0b84a;font-size:12px;">needs an Expert chef on this kitchen</div>`;
   }
-  if(k === 'meal' && t >= EXPERT_CHEF_TIER && !expertChefOn(m)) h += `<div style="color:#e08a8a;font-size:11px;" title="Without an Expert chef guests treat this kitchen as tier 2: they will not pay tier 3 prices as readily.">No Expert chef: guests treat it as tier 2</div>`;
+  if(k === 'meal' && t >= EXPERT_CHEF_TIER && !expertChefOn(m)) h += `<div style="color:#e08a8a;font-size:12px;" title="Without an Expert chef guests treat this kitchen as tier 2: they will not pay tier 3 prices as readily.">No Expert chef: guests treat it as tier 2</div>`;
   return h + '</div>';
 }
 function kitchens(){ return machines.filter(m => m.type === 'restaurant'); }
@@ -3056,9 +3056,9 @@ function departmentReport(L){
 }
 function departmentTable(L){
   const rows = departmentReport(L);
-  if(!rows.length) return '<p style="color:#9fb3a8;">Nothing has been through the books yet today.</p>';
+  if(!rows.length) return '<p style="color:#b9cabf;">Nothing has been through the books yet today.</p>';
   const money = v => (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString();
-  const head = `<div style="display:grid;grid-template-columns:1fr 90px 90px 100px;gap:6px;color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding-bottom:2px;"><span>Department</span><span style="text-align:right;">In</span><span style="text-align:right;">Costs</span><span style="text-align:right;">Net</span></div>`;
+  const head = `<div style="display:grid;grid-template-columns:1fr 90px 90px 100px;gap:6px;color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding-bottom:2px;"><span>Department</span><span style="text-align:right;">In</span><span style="text-align:right;">Costs</span><span style="text-align:right;">Net</span></div>`;
   const body = rows.map(r=>{
     const net = r.inc - r.out;
     return `<div style="display:grid;grid-template-columns:1fr 90px 90px 100px;gap:6px;padding:2px 0;border-top:1px solid #2a4a3c;">
@@ -3175,13 +3175,13 @@ function adviceHtml(){
       return `<div style="padding:3px 0;border-top:1px solid #2a4a3c;">
         <div style="display:flex;justify-content:space-between;gap:8px;"><span>${g.text}</span><span style="color:${col};white-space:nowrap;">${pct}%</span></div>
         <div style="height:4px;background:#0d1a14;border-radius:2px;margin:2px 0;"><div style="height:4px;width:${pct}%;background:${col};border-radius:2px;"></div></div>
-        <div style="color:#9fb3a8;font-size:10px;">&rarr; ${g.fix}</div>
+        <div style="color:#b9cabf;font-size:12px;">&rarr; ${g.fix}</div>
       </div>`;
     }).join('');
   } else html += '<p style="color:#8fd6a8;margin:2px 0;">No complaints worth the name today.</p>';
   if(weak.length){
-    html += `<div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 2px;">Weakest stars</div>` +
-      weak.map(c => `<div style="padding:1px 0;"><b>${c.name}</b> <span style="color:#e6c34a;">${c.stars.toFixed(1)}</span><div style="color:#9fb3a8;font-size:10px;">${starAdvice(c.name)}</div></div>`).join('');
+    html += `<div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 2px;">Weakest stars</div>` +
+      weak.map(c => `<div style="padding:1px 0;"><b>${c.name}</b> <span style="color:#e6c34a;">${c.stars.toFixed(1)}</span><div style="color:#b9cabf;font-size:12px;">${starAdvice(c.name)}</div></div>`).join('');
   }
   return html;
 }
@@ -3869,7 +3869,7 @@ function drawJackpotBoard(){
       ctx.fillStyle = '#f0e6d2'; ctx.font = '34px Georgia, serif';
       let who = w.n; while(ctx.measureText(who).width > 330 && who.length > 4) who = who.slice(0, -2);
       ctx.fillText(who === w.n ? who : who + '..', 360, y);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#9fb3a8'; ctx.font = 'italic 30px Georgia, serif';
+      ctx.textAlign = 'right'; ctx.fillStyle = '#b9cabf'; ctx.font = 'italic 30px Georgia, serif';
       let gm = w.g; while(ctx.measureText(gm).width > 250 && gm.length > 4) gm = gm.slice(0, -2);
       ctx.fillText(gm === w.g ? gm : gm + '..', 968, y);
     } else { ctx.fillStyle = '#5a5a4a'; ctx.font = '34px Georgia, serif'; ctx.fillText(i === 0 ? 'No big wins yet today' : '-', 120, y); }
@@ -4151,11 +4151,11 @@ function refreshSlotDisplay(m, bet, msg){
     const cells = [['LINES', String(m.lines), '#ff9d5c'], ['DENOM', '$' + fmtStake(m.denom), '#7dffb0'], ['BET', '$' + fmtStake(b), '#ffd23d']];
     cells.forEach(([label, val, col], i)=>{
       const cx = W * (i + 0.5) / 3;
-      ctx.fillStyle = '#8fa39a'; ctx.font = `bold ${Math.floor(H*0.2)}px Arial`; ctx.fillText(label, cx, H * 0.24);
+      ctx.fillStyle = '#b9cabf'; ctx.font = `bold ${Math.floor(H*0.2)}px Arial`; ctx.fillText(label, cx, H * 0.24);
       ctx.fillStyle = col; let size = Math.floor(H * 0.42); ctx.font = `bold ${size}px Arial`;
       while(ctx.measureText(val).width > W/3 - 16 && size > 10){ size -= 2; ctx.font = `bold ${size}px Arial`; }
       ctx.fillText(val, cx, H * 0.6);
-      if(i === 2){ ctx.fillStyle = '#8fa39a'; ctx.font = `${Math.floor(H*0.17)}px Arial`; ctx.fillText(credits + ' credit' + (credits === 1 ? '' : 's'), cx, H * 0.87); }
+      if(i === 2){ ctx.fillStyle = '#b9cabf'; ctx.font = `${Math.floor(H*0.17)}px Arial`; ctx.fillText(credits + ' credit' + (credits === 1 ? '' : 's'), cx, H * 0.87); }
     });
   }
   sd.tex.needsUpdate = true;
@@ -6414,7 +6414,7 @@ function checkOfficeUnlocks(){
     if(officeUnlocked.has(k)) return;
     if(!(officesGranted || o.test())) return;
     officeUnlocked.add(k); // progress never goes backwards
-    if(!officesGranted){ logEvent(`New in Amenities: the ${o.name}: ${o.feature.toLowerCase()}`, '#9fd3ff'); playSound('achievement'); showUnlockPopup(`${icn('key')}New in Amenities: <b>${o.name}</b><br><span style="font-size:11px;color:#9fb3a8;">${o.feature}</span>`); }
+    if(!officesGranted){ logEvent(`New in Amenities: the ${o.name}: ${o.feature.toLowerCase()}`, '#9fd3ff'); playSound('achievement'); showUnlockPopup(`${icn('key')}New in Amenities: <b>${o.name}</b><br><span style="font-size:12px;color:#b9cabf;">${o.feature}</span>`); }
   });
 }
 
@@ -6498,7 +6498,7 @@ function tipRelevant(key){
 function tipsHtml(){
   const relevant = tipList.filter(t => tipRelevant(t.key));
   return relevant.length ? relevant.slice().reverse().map(t => `<div style="padding:3px 0;border-top:1px solid #2a4a3c;">${icn('lightbulb')}${t.text}</div>`).join('')
-    : '<div style="color:#9fb3a8;">Tips turn up here as you play: the first time something comes up, you will get a short note about it.</div>';
+    : '<div style="color:#b9cabf;">Tips turn up here as you play: the first time something comes up, you will get a short note about it.</div>';
 }
 
 const STARTING_CASH = 5000;
@@ -6916,7 +6916,7 @@ function drawStatsGraph(){
   const pts = statHistory.filter(s => s.t >= minT);
   ctx.textBaseline = 'middle';
   if(pts.length < 2){
-    ctx.fillStyle = '#9fb3a8'; ctx.font = '12px Arial'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#b9cabf'; ctx.font = '12px Arial'; ctx.textAlign = 'center';
     ctx.fillText('Not enough data yet: the graph fills in as the day goes on', W/2, H/2);
     return;
   }
@@ -6953,7 +6953,7 @@ function drawStatsGraph(){
   // x axis: ticks on clock times (or day boundaries when zoomed out)
   const steps = [7.5, 22.5, 45, 90, 180, 360, 540, 900, 1800, 3600];
   const step = steps.find(s => dT / s <= 7) || 7200;
-  ctx.fillStyle = '#9fb3a8'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#b9cabf'; ctx.textAlign = 'center';
   ctx.strokeStyle = 'rgba(255,255,255,0.12)';
   for(let t = Math.ceil(t0 / step) * step; t <= t1 + 0.001; t += step){
     const x = X(t);
@@ -7112,18 +7112,18 @@ function showDaySummary(day, net, guests, L, S){
 
   // the short version everybody sees: the headline number, three tiles, and where it came from
   const repCol = repDelta >= 0 ? '#8fd6a8' : '#e08a8a';
-  const sh = t => `<div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:6px 0 2px;">${t}</div>`;
+  const sh = t => `<div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:6px 0 2px;">${t}</div>`;
   const tile = (label, value, sub)=> `<div style="flex:1;min-width:0;background:rgba(0,0,0,0.25);border:1px solid #2a4a3c;border-radius:6px;padding:8px 6px;text-align:center;">
-      <div style="font-size:10px;color:#9fb3a8;letter-spacing:1px;text-transform:uppercase;">${label}</div>
+      <div style="font-size:12px;color:#b9cabf;letter-spacing:1px;text-transform:uppercase;">${label}</div>
       <div style="font-size:17px;margin-top:2px;">${value}</div>
-      <div style="font-size:10px;min-height:13px;">${sub || ''}</div></div>`;
+      <div style="font-size:12px;min-height:13px;">${sub || ''}</div></div>`;
   const cashText = sandbox ? '&infin;' : (cash < 0 ? '-' : '') + money(cash);
   const simple = `${sh('Net profit')}
     <div style="font-size:32px;font-weight:bold;line-height:1.15;margin-bottom:${L.purchases > 0 ? 2 : 10}px;color:${net >= 0 ? '#8fd6a8' : '#e08a8a'};">${net < 0 ? '-' : '+'}${money(net)}</div>
-    ${L.purchases > 0 ? `<div style="font-size:11px;color:#9fb3a8;margin-bottom:10px;">includes ${money(L.purchases)} spent on purchases</div>` : ''}
+    ${L.purchases > 0 ? `<div style="font-size:12px;color:#b9cabf;margin-bottom:10px;">includes ${money(L.purchases)} spent on purchases</div>` : ''}
     <div style="display:flex;gap:8px;">
       ${tile('Guests', guests)}
-      ${tile('Reputation', Math.round(reputation) + '<span style="font-size:11px;color:#9fb3a8;"> /100</span>', `<span style="color:${repCol};">${repDelta >= 0 ? '+' : ''}${repDelta.toFixed(1)}</span>`)}
+      ${tile('Reputation', Math.round(reputation) + '<span style="font-size:12px;color:#b9cabf;"> /100</span>', `<span style="color:${repCol};">${repDelta >= 0 ? '+' : ''}${repDelta.toFixed(1)}</span>`)}
       ${tile('Cash', cashText)}
     </div>
     <div style="${box}">
@@ -7140,7 +7140,7 @@ function showDaySummary(day, net, guests, L, S){
 
   // "View more": four tabs instead of one long wall
   const ranked = S.machines.filter(m => Math.abs(m.net) >= 1).sort((a,b)=>b.net-a.net);
-  const machineRow = m => row(`${m.name} <span style="color:#9fb3a8;">(${m.type})</span>`, m.net, m.net >= 0 ? 1 : -1);
+  const machineRow = m => row(`${m.name} <span style="color:#b9cabf;">(${m.type})</span>`, m.net, m.net >= 0 ? 1 : -1);
   const moneyPane = `<div style="${box}">
       ${sh('Slot machines')}
       ${row('&nbsp;&nbsp;Taken in', L.slotWon, 1)}${row('&nbsp;&nbsp;Paid out', L.slotPaid, -1)}
@@ -7189,14 +7189,14 @@ function showDaySummary(day, net, guests, L, S){
     </div>` : ''}`;
   const machinesPane = ranked.length ? `<div style="${box}">
       ${sh('Best today')}
-      ${ranked.slice(0,3).filter(m=>m.net>0).map(machineRow).join('') || '<div style="color:#9fb3a8;">none in profit</div>'}
+      ${ranked.slice(0,3).filter(m=>m.net>0).map(machineRow).join('') || '<div style="color:#b9cabf;">none in profit</div>'}
       ${ranked[ranked.length-1].net < 0 ? `${sh('Worst today')}${ranked.slice(-2).filter(m=>m.net<0).reverse().map(machineRow).join('')}` : ''}
-    </div>` : `<div style="${box}color:#9fb3a8;">No machine made or lost real money today.</div>`;
+    </div>` : `<div style="${box}color:#b9cabf;">No machine made or lost real money today.</div>`;
   const gripes = gripeReport();
   const guestsPane = `<div style="${box}">${sh('What they were grumbling about')}
-      ${gripes.length ? gripes.map(g => `<div style="display:flex;justify-content:space-between;gap:12px;"><span>${g.text}</span><span style="color:#9fb3a8;text-align:right;">${g.fix}</span></div>`).join('') : '<div style="color:#8fd6a8;">Nobody had a bad word to say.</div>'}
+      ${gripes.length ? gripes.map(g => `<div style="display:flex;justify-content:space-between;gap:12px;"><span>${g.text}</span><span style="color:#b9cabf;text-align:right;">${g.fix}</span></div>`).join('') : '<div style="color:#8fd6a8;">Nobody had a bad word to say.</div>'}
     </div>
-    ${S.log.length ? `<div style="${box}font-size:11px;">${sh('What happened')}
+    ${S.log.length ? `<div style="${box}font-size:12px;">${sh('What happened')}
       ${S.log.slice(-10).map(l=>`<div style="color:#cfd9d0;">&bull; ${l}</div>`).join('')}
     </div>` : ''}`;
   const tabs = [['money', 'Money', moneyPane], ['floor', 'The floor', floorPane], ['machines', 'Machines', machinesPane], ['guests', 'Guests', guestsPane]];
@@ -7206,7 +7206,7 @@ function showDaySummary(day, net, guests, L, S){
     </div>`;
 
   panel.innerHTML = `
-    <h2 style="margin:0 0 8px 0;color:#e6c34a;font-weight:normal;">${weekday(day).name} Complete <span style="font-size:12px;color:#9fb3a8;">(day ${day})</span></h2>
+    <h2 style="margin:0 0 8px 0;color:#e6c34a;font-weight:normal;">${weekday(day).name} Complete <span style="font-size:12px;color:#b9cabf;">(day ${day})</span></h2>
     ${simple}
     ${details}
     <button id="dayMoreBtn" class="hotbarSlot" style="width:100%;margin-top:6px;">View more</button>
@@ -7459,7 +7459,7 @@ function tourneyOpen(){
     const hd = holdemRuntime(m);
     hd.npc.forEach(g => { if(g) g.hdLeave = true; });
     if(hd.human && !hd.human.tour && managerGame && managerGame.kind === 'holdem' && managerGame.m === m){
-      logEvent("The tables are being cleared for the Poker tournament", '#9fb3a8'); cancelManagerGame();   // (your stack goes back to cash)
+      logEvent("The tables are being cleared for the Poker tournament", '#b9cabf'); cancelManagerGame();   // (your stack goes back to cash)
     }
     hd.tour = { hands:0, void:false, noDealerT:0 };
     hd.t.rakePct = 0; hd.t.rakeCap = 0;
@@ -7539,7 +7539,7 @@ function tourneyHandBreak(m, hd){
     if(e.human){
       logEvent(`You are out of the tournament: ${tourneyOrdinal(e.place)} place`, '#e08a8a'); playSound('lose');
       if(managerGame && managerGame.kind === 'holdem' && managerGame.m === m) cancelManagerGame();
-    } else logEvent(`${e.name} is out: ${tourneyOrdinal(e.place)}`, '#9fb3a8');
+    } else logEvent(`${e.name} is out: ${tourneyOrdinal(e.place)}`, '#b9cabf');
   });
 }
 // Sends an entrant (seated or still on the way) to a seat at table D, chips kept. False if D has no free seat.
@@ -7586,7 +7586,7 @@ function tourneyVoidTable(m){
     if(you){
       logEvent(`${m.name} was shut down: your chips are void`, '#e08a8a');
       if(managerGame && managerGame.kind === 'holdem' && managerGame.m === m) cancelManagerGame();
-    } else logEvent(`${e.name} is out: the table was shut`, '#9fb3a8');
+    } else logEvent(`${e.name} is out: the table was shut`, '#b9cabf');
   });
 }
 // Keeps the field in step: when everyone fits at one table they are brought to it (the final table); a table left with
@@ -8508,7 +8508,7 @@ function licenseTick(){
   if(licenseHeld === null && hlTickN % 60 === 0 && !tipsSeen.has('licenseReady') && lifetimeRevenue() >= LICENSES.basic.revenue && licenseRequirements('basic').ok) tip('licenseReady', `The Basic licence is on sale in the Stats tab [4]: it brings a richer crowd and lets you build a High Limit Room.`);
   if(licenseHeld !== null){
     if(currentDay >= licenseNextAudit && dayTime >= LICENSE_AUDIT_TIME){
-      if(casinoClosed){ licenseNextAudit = currentDay + 1; logEvent('The licence audit was put off a day: the casino was closed at 2 PM', '#9fb3a8'); }
+      if(casinoClosed){ licenseNextAudit = currentDay + 1; logEvent('The licence audit was put off a day: the casino was closed at 2 PM', '#b9cabf'); }
       else runLicenseAudit();
     }
     const sus = licenseSuspended();
@@ -8707,7 +8707,7 @@ function hlRefreshVisuals(){
     const mat = new THREE.MeshBasicMaterial({ color: force ? 0xe6c34a : 0x8a8f94, transparent: true, opacity: force ? 0.17 : 0.12, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
     const tint = new THREE.Mesh(geo, mat); tint.position.y = y0 + 0.05; tint.frustumCulled = false; tint.renderOrder = 1;
     scene.add(tint); hlVis.tint = tint;
-    const lab = hlLabelSprite({ a: `High Limit Room (${mult}x)`, b: force ? `${R.games} ${R.games === 1 ? 'game' : 'games'} · ${R.area} m2` : 'closed: licence suspended', fg: force ? '#e6c34a' : '#9fb3a8', border: force ? '#c9a227' : '#6b7d70' }, 4.6, 1.0);
+    const lab = hlLabelSprite({ a: `High Limit Room (${mult}x)`, b: force ? `${R.games} ${R.games === 1 ? 'game' : 'games'} · ${R.area} m2` : 'closed: licence suspended', fg: force ? '#e6c34a' : '#b9cabf', border: force ? '#c9a227' : '#6b7d70' }, 4.6, 1.0);
     lab.position.set(R.centre.x, y0 + 3.2, R.centre.z); scene.add(lab); hlVis.label = lab;
   } else if(R.leak){
     const g = new THREE.Group();
@@ -8742,12 +8742,12 @@ function openHlDoorPanel(m){
   else if(!force) html += box('#e08a8a', 'rgba(224,138,138,0.1)', `The licence is suspended until Day ${licenseSuspendedUntil}: the room is closed and plays at normal stakes.`);
   if(R && R.valid) html += box('#8fd6a8', 'rgba(60,140,90,0.14)', `${icn('stats')}Room closed in: ${R.area} m2, ${R.tables} ${R.tables === 1 ? 'table' : 'tables'} and ${R.slots} ${R.slots === 1 ? 'slot' : 'slots'} inside.`);
   else if(R) html += box('#ff8a7a', 'rgba(255,59,48,0.12)', `${R.reason}${R.leak ? '' : ''}`);
-  html += `<div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 4px;">Minimum bet</div>
+  html += `<div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 4px;">Minimum bet</div>
     <div style="display:flex;gap:6px;">${HL.MULTS.map(v => `<button class="hotbarSlot hlMultBtn" data-v="${v}" style="flex:1;${v === mult ? 'border-color:#e6c34a;background:rgba(201,162,39,0.28);color:#e6c34a;' : ''}">${v}x</button>`).join('')}</div>
-    <p style="color:#9fb3a8;font-size:11px;margin:6px 0 0;">Every game in the room takes bets ${mult} times its normal stake, so wins and losses are ${mult} times as big. Higher means fewer guests can afford a seat.</p>`;
+    <p style="color:#b9cabf;font-size:12px;margin:6px 0 0;">Every game in the room takes bets ${mult} times its normal stake, so wins and losses are ${mult} times as big. Higher means fewer guests can afford a seat.</p>`;
   if(R && R.valid){
     const sample = R.games ? machines.find(x => x.hlIn) : null;
-    html += `<div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">The room</div>
+    html += `<div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">The room</div>
       <div style="display:flex;justify-content:space-between;"><span>Tables / slots</span><span>${R.tables} / ${R.slots}</span></div>
       <div style="display:flex;justify-content:space-between;"><span>Guests inside now</span><span>${st.guests}</span></div>
       <div style="display:flex;justify-content:space-between;"><span>Today's take</span><span style="color:${st.take >= 0 ? '#8fd6a8' : '#e08a8a'};">${st.take >= 0 ? '' : '-'}$${Math.abs(Math.round(st.take)).toLocaleString()}</span></div>
@@ -8755,7 +8755,7 @@ function openHlDoorPanel(m){
       <div style="display:flex;justify-content:space-between;"><span>Big spenders drawn in today</span><span>${st.pulled}</span></div>
       ${sample ? `<div style="display:flex;justify-content:space-between;"><span>Wallet to sit at ${sample.nick || sample.name}</span><span>about $${Math.round(hlWalletNeeded(sample)).toLocaleString()}</span></div>` : ''}`;
   }
-  html += `<p style="color:#9fb3a8;font-size:11px;margin:10px 0 0;">The room is the area behind the sign: the sign and gold frame face the casino floor (turn the doorway with R or E while placing it, two turns flips it). Close the rest of the room in with Interior Walls, with this doorway as the only way in. Big spenders head for these games first; guests who cannot afford ${HL.MIN_BETS} minimum bets stay out. Rich guests inside stay longer and drink more, and a bar or decorations inside help; a working room also draws extra big spenders to the casino.</p>
+  html += `<p style="color:#b9cabf;font-size:12px;margin:10px 0 0;">The room is the area behind the sign: the sign and gold frame face the casino floor (turn the doorway with R or E while placing it, two turns flips it). Close the rest of the room in with Interior Walls, with this doorway as the only way in. Big spenders head for these games first; guests who cannot afford ${HL.MIN_BETS} minimum bets stay out. Rich guests inside stay longer and drink more, and a bar or decorations inside help; a working room also draws extra big spenders to the casino.</p>
     <button id="cfgClose" class="hotbarSlot" style="width:100%;margin-top:8px;">Close</button>`;
   machineConfigPanel.innerHTML = html;
   machineConfigPanel.style.display = 'block';
@@ -8772,29 +8772,29 @@ function licenseCardHtml(){
     + `Pass all four and reputation goes up by ${LICENSE_PASS_REP}. Fail any and the first time is only a warning; fail the next audit as well and the licence is suspended for ${LICENSE_SUSPEND_DAYS} days: its benefits stop (what you built stays) until the suspension ends. `
     + `The Basic licence brings a richer crowd and lets you build a High Limit Doorway: wall off a room around it and every game inside plays at 2x, 3x or 5x minimum bets for big spenders.`;
   const tip = rules.replace(/"/g, '&quot;');
-  const q = `<span title="${tip}" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid #9fb3a8;color:#9fb3a8;font-size:11px;cursor:help;margin-left:6px;">?</span>`;
-  const line = (ok, label, note) => `<div style="font-size:11px;margin-top:3px;"><span style="color:${ok ? '#8fd6a8' : '#e08a8a'};font-weight:bold;">${ok ? '&#10003;' : '&#10007;'}</span> ${label}${!ok && note ? ` <span style="color:#9fb3a8;font-size:10px;">(${note})</span>` : ''}</div>`;
+  const q = `<span title="${tip}" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid #b9cabf;color:#b9cabf;font-size:12px;cursor:help;margin-left:6px;">?</span>`;
+  const line = (ok, label, note) => `<div style="font-size:12px;margin-top:3px;"><span style="color:${ok ? '#8fd6a8' : '#e08a8a'};font-weight:bold;">${ok ? '&#10003;' : '&#10007;'}</span> ${label}${!ok && note ? ` <span style="color:#b9cabf;font-size:12px;">(${note})</span>` : ''}</div>`;
   let h = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="statsH" style="margin:0;">Licence: ${L.name}${q}</div>`;
   if(!held){
     const rq = licenseRequirements('basic');
-    const bar = (label, cur, need, fmt, ok) => `<div style="display:flex;align-items:center;gap:8px;margin-top:5px;font-size:11px;"><span style="flex:0 0 112px;">${label}</span><span style="flex:1;">${uiBar(cur / need, ok ? '#8fd6a8' : '#e6c34a', 7)}</span><span style="flex:0 0 130px;text-align:right;color:${ok ? '#8fd6a8' : '#cfd9d0'};">${ok ? '&#10003; ' : ''}${fmt(cur)} / ${fmt(need)}</span></div>`;
+    const bar = (label, cur, need, fmt, ok) => `<div style="display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12px;"><span style="flex:0 0 112px;">${label}</span><span style="flex:1;">${uiBar(cur / need, ok ? '#8fd6a8' : '#e6c34a', 7)}</span><span style="flex:0 0 130px;text-align:right;color:${ok ? '#8fd6a8' : '#cfd9d0'};">${ok ? '&#10003; ' : ''}${fmt(cur)} / ${fmt(need)}</span></div>`;
     const why = !rq.revOk ? `Needs ${money(L.revenue)} lifetime revenue` : !rq.starsOk ? `Needs ${L.stars} stars overall` : cash < L.cost ? `Needs ${money(L.cost)} in cash` : '';
-    h += `<b style="font-size:11px;color:#9fb3a8;">Not held</b></div>
-      <div style="font-size:11px;color:#cfd9d0;margin-top:4px;">Opens ${L.opens}, plus a richer crowd. ${money(L.cost)} once, then ${money(L.fee)} a day; audited every ${LICENSE_AUDIT_DAYS} days.</div>
+    h += `<b style="font-size:12px;color:#b9cabf;">Not held</b></div>
+      <div style="font-size:12px;color:#cfd9d0;margin-top:4px;">Opens ${L.opens}, plus a richer crowd. ${money(L.cost)} once, then ${money(L.fee)} a day; audited every ${LICENSE_AUDIT_DAYS} days.</div>
       ${bar('Lifetime revenue', Math.min(rq.rev, L.revenue), L.revenue, money, rq.revOk)}
       ${bar('Casino rating', Math.min(rq.stars, L.stars), L.stars, v => v.toFixed(1) + ' stars', rq.starsOk)}
-      <div style="display:flex;gap:8px;align-items:center;margin-top:9px;"><button class="hotbarSlot licBuy" style="font-size:12px;${why ? 'opacity:.4;' : ''}" ${why ? 'disabled' : ''}>Buy for ${money(L.cost)}</button>${why ? `<span style="color:#9fb3a8;font-size:11px;">${why}</span>` : ''}</div>
-      <div style="color:#6b7d70;font-size:10px;margin-top:6px;">Gaming, Premium and Royal licences: in a later update.</div>`;
+      <div style="display:flex;gap:8px;align-items:center;margin-top:9px;"><button class="hotbarSlot licBuy" style="font-size:12px;${why ? 'opacity:.4;' : ''}" ${why ? 'disabled' : ''}>Buy for ${money(L.cost)}</button>${why ? `<span style="color:#b9cabf;font-size:12px;">${why}</span>` : ''}</div>
+      <div style="color:#6b7d70;font-size:12px;margin-top:6px;">Gaming, Premium and Royal licences: in a later update.</div>`;
     return h;
   }
   const checks = licenseChecks(), left = licenseNextAudit - currentDay, last = licenseLastAudit();
   const status = sus ? ['Suspended until Day ' + licenseSuspendedUntil, '#e08a8a'] : licenseFails >= 1 ? ['Warning: one failed audit', '#e6c34a'] : ['Good standing', '#8fd6a8'];
   h += `<b style="font-size:12px;color:${status[1]};">${status[0]}</b></div>
-    <div style="font-size:11px;color:#cfd9d0;margin-top:4px;">Fee ${money(licenseDailyFee())} a day &middot; opens ${LICENSES[licenseHeld].opens}${sus ? ' (closed while suspended)' : ''}</div>
-    <div style="font-size:12px;margin-top:7px;">Next audit: <b>Day ${licenseNextAudit}</b> <span style="color:#9fb3a8;">(${left <= 0 ? 'today at 2 PM' : 'in ' + left + (left === 1 ? ' day' : ' days')})</span></div>
-    <div style="font-size:11px;margin-top:3px;color:#9fb3a8;">Last audit: ${last ? `Day ${last.day}, <b style="color:${last.ok ? '#8fd6a8' : '#e08a8a'};">${last.ok ? 'passed' : 'failed'}</b>${last.ok ? '' : ' (' + last.failed.map(id => (checks.find(c => c.id === id) || { id }).id).join(', ') + ')'}` : 'none yet'}</div>
+    <div style="font-size:12px;color:#cfd9d0;margin-top:4px;">Fee ${money(licenseDailyFee())} a day &middot; opens ${LICENSES[licenseHeld].opens}${sus ? ' (closed while suspended)' : ''}</div>
+    <div style="font-size:12px;margin-top:7px;">Next audit: <b>Day ${licenseNextAudit}</b> <span style="color:#b9cabf;">(${left <= 0 ? 'today at 2 PM' : 'in ' + left + (left === 1 ? ' day' : ' days')})</span></div>
+    <div style="font-size:12px;margin-top:3px;color:#b9cabf;">Last audit: ${last ? `Day ${last.day}, <b style="color:${last.ok ? '#8fd6a8' : '#e08a8a'};">${last.ok ? 'passed' : 'failed'}</b>${last.ok ? '' : ' (' + last.failed.map(id => (checks.find(c => c.id === id) || { id }).id).join(', ') + ')'}` : 'none yet'}</div>
     <div style="margin-top:6px;">${checks.map(c => line(c.ok, c.label, c.note)).join('')}</div>
-    <div style="color:#6b7d70;font-size:10px;margin-top:6px;">The ticks show what an audit would find right now, so you can fix things ahead of time.</div>`;
+    <div style="color:#6b7d70;font-size:12px;margin-top:6px;">The ticks show what an audit would find right now, so you can fix things ahead of time.</div>`;
   return h;
 }
 let licenseCardHtmlLast = null;
@@ -9014,7 +9014,7 @@ const staffListEl = document.getElementById('staffList');
 // XP is 1 per second at a post (0.55 off post) while the doors are open, so a day at a post is DAY_LENGTH XP:
 // Seasoned after a week of open days, Expert after two.
 const STAFF_LEVELS = [
-  { name:'Green',    at:0,              mult:0.80, col:'#9fb3a8' },
+  { name:'Green',    at:0,              mult:0.80, col:'#b9cabf' },
   { name:'Seasoned', at:DAY_LENGTH*7,  mult:1.00, col:'#cfd9d0' },
   { name:'Expert',   at:DAY_LENGTH*14, mult:1.25, col:'#e6c34a' },
 ];
@@ -9139,7 +9139,7 @@ const staffOpen = new Set();   // jobs whose roster is showing (not saved)
 function renderStaffPanel(){
   const hr = officeOn('hroffice');
   const wageBill = totalWageBill();
-  let html = `<p style="color:#9fb3a8;font-size:11px;margin:0 0 8px;">Set the rate for each job and keep the posts covered. <span title="Everyone starts Green, turns Seasoned after a week on the job and Expert after two (same wage at every level). Pay under the going rate and the mood slides, pay over it and they stay sweet. Too few people for the posts wears them out." style="color:#e6c34a;cursor:help;">Hover for how it works.</span></p>${hr ? '' : `<div style="color:#9fb3a8;font-size:10px;margin:0 0 8px;">${officeHint('hroffice')}</div>`}
+  let html = `<p style="color:#b9cabf;font-size:12px;margin:0 0 8px;">Set the rate for each job and keep the posts covered. <span title="Everyone starts Green, turns Seasoned after a week on the job and Expert after two (same wage at every level). Pay under the going rate and the mood slides, pay over it and they stay sweet. Too few people for the posts wears them out." style="color:#e6c34a;cursor:help;">Hover for how it works.</span></p>${hr ? '' : `<div style="color:#b9cabf;font-size:12px;margin:0 0 8px;">${officeHint('hroffice')}</div>`}
     <div style="margin-bottom:6px;">Wage bill: <b>$${Math.round(wageBill).toLocaleString()}</b> a day, paid when the day ends${staffNPCs.length ? ` &middot; ${staffNPCs.length} on the books` : ''}</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:8px;align-items:start;">`;
   Object.entries(STAFF_TYPES).forEach(([key, st])=>{
@@ -9152,14 +9152,14 @@ function renderStaffPanel(){
     const ratio = payRatio(key);
     html += `<div style="border:1px solid #2a4a3c;border-radius:6px;background:rgba(10,22,17,0.45);padding:8px 10px;min-width:0;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-        <b>${st.name}</b> <span style="color:#9fb3a8;font-size:10px;flex:1;min-width:90px;">${crew.length} on · ${load > 1.15 ? '<span style="color:#e08a8a;">stretched</span>' : load > 0 && load < 0.6 ? '<span style="color:#ffb020;">overstaffed</span>' : load > 0 ? 'covered' : 'nothing to cover'}</span>
-        <button class="hotbarSlot sfHire" data-k="${key}" style="min-width:52px;font-size:11px;${cash < st.hireCost ? 'opacity:.45;' : ''}">Hire $${commas(st.hireCost)}</button>
+        <b>${st.name}</b> <span style="color:#b9cabf;font-size:12px;flex:1;min-width:90px;">${crew.length} on · ${load > 1.15 ? '<span style="color:#e08a8a;">stretched</span>' : load > 0 && load < 0.6 ? '<span style="color:#ffb020;">overstaffed</span>' : load > 0 ? 'covered' : 'nothing to cover'}</span>
+        <button class="hotbarSlot sfHire" data-k="${key}" style="min-width:52px;font-size:12px;${cash < st.hireCost ? 'opacity:.45;' : ''}">Hire $${commas(st.hireCost)}</button>
       </div>
-      <div style="color:#9fb3a8;font-size:10px;margin:1px 0 3px;">${st.desc}</div>
-      <div style="display:flex;align-items:center;gap:6px;font-size:11px;">
+      <div style="color:#b9cabf;font-size:12px;margin:1px 0 3px;">${st.desc}</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
         <span id="wageRate${key}" style="white-space:nowrap;">Rate $${commas(Math.round(payRate(key)))} a day</span>
         <input type="range" class="sfWage" ${hr ? '' : 'disabled'} data-k="${key}" min="50" max="160" value="${Math.round(ratio*100)}" style="flex:1;">
-        <span id="wageStatus${key}" style="color:${ratio < 0.95 ? '#e08a8a' : ratio > 1.05 ? '#8fd6a8' : '#9fb3a8'};white-space:nowrap;">${ratio < 0.95 ? 'under' : ratio > 1.05 ? 'over' : 'going rate'}</span>
+        <span id="wageStatus${key}" style="color:${ratio < 0.95 ? '#e08a8a' : ratio > 1.05 ? '#8fd6a8' : '#b9cabf'};white-space:nowrap;">${ratio < 0.95 ? 'under' : ratio > 1.05 ? 'over' : 'going rate'}</span>
       </div>`;
     const open = staffOpen.has(key);
     if(crew.length){
@@ -9167,24 +9167,24 @@ function renderStaffPanel(){
       const avg = crew.reduce((a, s) => a + (s.morale || 70), 0) / crew.length, avgCol = avg >= 65 ? '#8fd6a8' : avg >= 35 ? '#ffb020' : '#e08a8a';
       const lvN = STAFF_LEVELS.map((L, i) => ({ L, n: crew.filter(s => staffLevelIndex(s) === i).length })).filter(x => x.n);
       const trN = Object.keys(TRAIT_INFO).map(k => ({ k, n: crew.filter(s => s.trait === k && s.traitRevealed !== false).length })).filter(x => x.n);
-      const trTxt = trN.length ? `<span style="color:#9fb3a8;font-size:10px;">${trN.map(x => `<span style="color:${TRAIT_INFO[x.k].col};">${x.n} ${TRAIT_INFO[x.k].count}</span>`).join(' &middot; ')}</span>` : '';
-      html += `<div style="display:flex;align-items:center;gap:8px;font-size:11px;margin-top:5px;">
+      const trTxt = trN.length ? `<span style="color:#b9cabf;font-size:12px;">${trN.map(x => `<span style="color:${TRAIT_INFO[x.k].col};">${x.n} ${TRAIT_INFO[x.k].count}</span>`).join(' &middot; ')}</span>` : '';
+      html += `<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-top:5px;">
         <button class="hotbarSlot sfOpen" data-k="${key}" title="${open ? 'Hide' : 'Show'} everyone" style="font-size:12px;padding:0;min-width:0;width:22px;height:22px;line-height:1;flex:0 0 22px;">${open ? '&minus;' : '+'}</button>
-        <span style="color:#9fb3a8;">Mood</span><span style="flex:0 0 90px;"><span style="display:block;height:6px;background:#0d1a14;border-radius:3px;overflow:hidden;"><span style="display:block;height:6px;width:${Math.round(avg)}%;background:${avgCol};border-radius:3px;"></span></span></span>
-        <span style="flex:1;text-align:right;">${lvN.map(x => `<span style="color:${x.L.col};">${x.n} ${x.L.name}</span>`).join(' <span style="color:#9fb3a8;">&middot;</span> ')}</span></div>${trTxt ? `<div style="text-align:right;font-size:10px;margin:1px 0 0;">${trTxt}</div>` : ''}`;
+        <span style="color:#b9cabf;">Mood</span><span style="flex:0 0 90px;"><span style="display:block;height:6px;background:#0d1a14;border-radius:3px;overflow:hidden;"><span style="display:block;height:6px;width:${Math.round(avg)}%;background:${avgCol};border-radius:3px;"></span></span></span>
+        <span style="flex:1;text-align:right;">${lvN.map(x => `<span style="color:${x.L.col};">${x.n} ${x.L.name}</span>`).join(' <span style="color:#b9cabf;">&middot;</span> ')}</span></div>${trTxt ? `<div style="text-align:right;font-size:12px;margin:1px 0 0;">${trTxt}</div>` : ''}`;
     }
     if(open) crew.forEach((s, i)=>{
       const lv = staffLevel(s), next = STAFF_LEVELS[staffLevelIndex(s) + 1], mood = s.morale || 70;
       const moodCol = mood >= 65 ? '#8fd6a8' : mood >= 35 ? '#ffb020' : '#e08a8a';
-      html += `<div style="display:grid;grid-template-columns:minmax(0,1fr) 50px 44px 52px;gap:5px;align-items:center;font-size:11px;padding:2px 0 2px 6px;">
-        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.name} <span style="color:${lv.col};font-size:10px;">${lv.name}</span>${traitShown(s) ? ` <span title="${TRAIT_INFO[s.trait].tip}" style="color:${TRAIT_INFO[s.trait].col};font-size:9px;cursor:help;">${TRAIT_INFO[s.trait].word}</span>` : ''}</span>
+      html += `<div style="display:grid;grid-template-columns:minmax(0,1fr) 50px 44px 52px;gap:5px;align-items:center;font-size:12px;padding:2px 0 2px 6px;">
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.name} <span style="color:${lv.col};font-size:12px;">${lv.name}</span>${traitShown(s) ? ` <span title="${TRAIT_INFO[s.trait].tip}" style="color:${TRAIT_INFO[s.trait].col};font-size:12px;cursor:help;">${TRAIT_INFO[s.trait].word}</span>` : ''}</span>
         <span title="how they feel about the job"><span style="display:inline-block;width:42px;height:5px;background:#0d1a14;border-radius:3px;vertical-align:middle;"><span style="display:block;height:5px;width:${Math.round(mood*0.42)}px;background:${moodCol};border-radius:3px;"></span></span></span>
-        <span style="color:#9fb3a8;">$${commas(Math.round(staffWage(s)))}</span>
-        ${next && !hr ? '<span style="color:#9fb3a8;font-size:10px;text-align:center;">' + icn('lock') + '</span>' : next ? `<button class="hotbarSlot sfTrain" data-i="${staffNPCs.indexOf(s)}" style="font-size:10px;padding:2px 4px;min-width:0;width:100%;box-sizing:border-box;${cash < trainCost(s) ? 'opacity:.45;' : ''}">$${commas(trainCost(s))}</button>`
-               : '<span style="color:#e6c34a;font-size:10px;text-align:center;">maxed</span>'}
+        <span style="color:#b9cabf;">$${commas(Math.round(staffWage(s)))}</span>
+        ${next && !hr ? '<span style="color:#b9cabf;font-size:12px;text-align:center;">' + icn('lock') + '</span>' : next ? `<button class="hotbarSlot sfTrain" data-i="${staffNPCs.indexOf(s)}" style="font-size:12px;padding:2px 4px;min-width:0;width:100%;box-sizing:border-box;${cash < trainCost(s) ? 'opacity:.45;' : ''}">$${commas(trainCost(s))}</button>`
+               : '<span style="color:#e6c34a;font-size:12px;text-align:center;">maxed</span>'}
       </div>`;
     });
-    if(crew.length && open) html += `<button class="hotbarSlot sfFire" data-k="${key}" style="width:100%;margin-top:3px;font-size:10px;color:#e08a8a;">Let one go</button>`;
+    if(crew.length && open) html += `<button class="hotbarSlot sfFire" data-k="${key}" style="width:100%;margin-top:3px;font-size:12px;color:#e08a8a;">Let one go</button>`;
     html += `</div>`;
   });
   html += '</div>';
@@ -9208,7 +9208,7 @@ function renderStaffPanel(){
     if(rateEl) rateEl.textContent = `Rate $${commas(Math.round(payRate(k)))} a day`;
     if(statusEl){
       statusEl.textContent = ratio < 0.95 ? 'under' : ratio > 1.05 ? 'over' : 'going rate';
-      statusEl.style.color = ratio < 0.95 ? '#e08a8a' : ratio > 1.05 ? '#8fd6a8' : '#9fb3a8';
+      statusEl.style.color = ratio < 0.95 ? '#e08a8a' : ratio > 1.05 ? '#8fd6a8' : '#b9cabf';
     }
   }));
   staffListEl.querySelectorAll('.sfWage').forEach(sl=> sl.addEventListener('change', (e)=>{
@@ -9606,7 +9606,7 @@ function fireStaff(key){
   const idx = pool[Math.floor(Math.random() * pool.length)]; // random - who you keep is the luck of the draw
   let gone = STAFF_TYPES[key].name;
   if(idx){ gone = idx.s.name; scene.remove(idx.s.mesh); staffNPCs.splice(idx.i, 1); }
-  logEvent(`Let ${gone} go`, '#9fb3a8');
+  logEvent(`Let ${gone} go`, '#b9cabf');
   playSound('bye');
   renderStaffPanel();
 }
@@ -10105,10 +10105,10 @@ function machineStatsHtml(m){
   const st = m.st || {}, net = m.lifetimeIncome || 0, wag = st.wagered || 0, rounds = st.rounds || 0;
   const money = (v, sign) => (sign ? (v < 0 ? '-' : '+') : '') + '$' + Math.abs(Math.round(v)).toLocaleString();
   const col = v => v >= 0 ? '#8fd6a8' : '#e08a8a';
-  const row = (l, r) => `<div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#9fb3a8;">${l}</span><span>${r}</span></div>`;
-  const exp = SLOT_CATALOG[m.type] ? ` <span style="color:#9fb3a8;">(set to ${Math.round((1 - m.payout) * 100)}%)</span>` : '';
-  return `<div style="margin:2px 0 8px;padding:6px 8px;background:rgba(0,0,0,0.22);border:1px solid #2a4a3c;border-radius:6px;font-size:11px;line-height:1.55;">
-    <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Lifetime</div>
+  const row = (l, r) => `<div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#b9cabf;">${l}</span><span>${r}</span></div>`;
+  const exp = SLOT_CATALOG[m.type] ? ` <span style="color:#b9cabf;">(set to ${Math.round((1 - m.payout) * 100)}%)</span>` : '';
+  return `<div style="margin:2px 0 8px;padding:6px 8px;background:rgba(0,0,0,0.22);border:1px solid #2a4a3c;border-radius:6px;font-size:12px;line-height:1.55;">
+    <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Lifetime</div>
     ${row('Profit for you', `<b style="color:${col(net)};">${money(net, true)}</b>`)}
     ${row('Today so far', `<span style="color:${col(m.dayNet || 0)};">${money(m.dayNet || 0, true)}</span>`)}
     ${row('Rounds played', rounds.toLocaleString())}
@@ -10122,16 +10122,16 @@ function machineStatsHtml(m){
   if(m.category !== 'gambling') return '';
   const up = m.up || {}, total = (up.speed | 0) + (up.appeal | 0) + (up.care | 0);
   const next = nextCosmetic(m, total);
-  let h = `<div style="color:#9fb3a8;font-size:10px;margin:2px 0 6px;">${total} of ${UPGRADE_MAX * 3} upgrade levels${next ? ' &middot; ' + next : ''}</div>`;
+  let h = `<div style="color:#b9cabf;font-size:12px;margin:2px 0 6px;">${total} of ${UPGRADE_MAX * 3} upgrade levels${next ? ' &middot; ' + next : ''}</div>`;
   if(colorwayEligible(m)){
     const prim = colorwayPrimaries(m)[0];
-    h += `<div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 4px;">Finish</div><div style="display:flex;gap:6px;flex-wrap:wrap;">`;
+    h += `<div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 4px;">Finish</div><div style="display:flex;gap:6px;flex-wrap:wrap;">`;
     COLORWAYS.forEach((cw, i) => {
       const open = (up.appeal | 0) >= cw.lvl, cur = (m.colorway | 0) === i;
       const col = cw.hex !== undefined ? new THREE.Color(cw.hex) : prim ? (i === 0 ? dullColor(prim.orig) : prim.orig) : new THREE.Color(0x777777);
       h += `<button class="cfgCw" data-i="${i}" ${open ? '' : 'disabled'} title="${cw.name}${open ? '' : ' - unlocks at Showpiece level ' + cw.lvl}" style="width:26px;height:26px;border-radius:50%;padding:0;cursor:${open ? 'pointer' : 'not-allowed'};background:#${col.getHexString()};border:2px solid ${cur ? '#e6c34a' : '#2a4a3c'};${open ? '' : 'opacity:.35;'}"></button>`;
     });
-    h += `</div><div style="color:#9fb3a8;font-size:10px;margin-top:4px;">${COLORWAYS[m.colorway | 0].name} &middot; richer finishes unlock with Showpiece</div>`;
+    h += `</div><div style="color:#b9cabf;font-size:12px;margin-top:4px;">${COLORWAYS[m.colorway | 0].name} &middot; richer finishes unlock with Showpiece</div>`;
   }
   return h;
 }
@@ -10212,9 +10212,9 @@ function updateKeybindPanel(){
   const groups = {};
   BIND_DEFS.forEach(b => (groups[b.group] = groups[b.group] || []).push(b));
   keybindPanelEl.innerHTML = `<h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:13px;">Keybinds</h3>
-    <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px;">Click a key to change it, then press the new one. Tab, Esc and the backtick key are reserved.</p>
+    <p style="color:#b9cabf;font-size:12px;margin:0 0 8px;">Click a key to change it, then press the new one. Tab, Esc and the backtick key are reserved.</p>
     ${Object.entries(groups).map(([g, list])=>`
-      <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 3px;">${g}</div>
+      <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 3px;">${g}</div>
       ${list.map(b=>`<div style="display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;padding:2px 0;">
         <span>${b.name}</span>
         <button class="hotbarSlot kbBtn" data-a="${b.a}" style="${bindingAction === b.a ? 'border-color:#e6c34a;color:#e6c34a;' : ''}">${bindingAction === b.a ? 'press a key...' : bindKey(b.a)}</button>
@@ -10631,7 +10631,7 @@ function openCategoryPopup(category){
     ? [['Slots', items.filter(([k])=>isSlotKey(k))], ['Tables', items.filter(([k])=>!isSlotKey(k))]]
     : [[null, items]];
   sections.forEach(([sectionTitle, sectionItems])=>{
-  if(sectionTitle) html += `<div style="margin:10px 0 6px 0;color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;">${sectionTitle}</div>`;
+  if(sectionTitle) html += `<div style="margin:10px 0 6px 0;color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;">${sectionTitle}</div>`;
   html += `<div class="itemGrid">`;
   sectionItems = sectionItems.slice().sort((a,b)=> a[1].cost - b[1].cost); // cheapest first, so newcomers see what they can afford
   sectionItems.forEach(([key, item])=>{
@@ -11002,7 +11002,7 @@ function updateSellHold(dt){
   }
   if(sellHoldTime >= SELL_HOLD_DURATION){
     addCash(target.cost * 0.5);
-    logEvent(`Sold ${target.name} for $${commas(Math.round(target.cost*0.5))}`, '#9fb3a8');
+    logEvent(`Sold ${target.name} for $${commas(Math.round(target.cost*0.5))}`, '#b9cabf');
     playSound('sell');
     removeMachine(target);
     sellHoldTarget = null; sellHoldTime = 0;
@@ -11264,8 +11264,8 @@ window.addEventListener('keydown', (e)=>{
     if(m && m.category === 'gambling' && (m.broken || needsService(m))){ repairMachine(m); return; } // walk up + F = pay for a repair
     if(m && m.category === 'gambling'){
       if(m.type === 'holdem'){ startHoldemSit(m); return; }
-      if(isSeatedTable(m) && freeSeatCount(m) === 0){ logEvent(`${m.name} is full: no free seat`, '#9fb3a8'); return; }
-      if(isSlotLike(m) && ((m.occupants||0) > 0 || m.spinning)){ logEvent(`Someone is already playing this ${m.name}`, '#9fb3a8'); return; }
+      if(isSeatedTable(m) && freeSeatCount(m) === 0){ logEvent(`${m.name} is full: no free seat`, '#b9cabf'); return; }
+      if(isSlotLike(m) && ((m.occupants||0) > 0 || m.spinning)){ logEvent(`Someone is already playing this ${m.name}`, '#b9cabf'); return; }
       const betGame = startBetChoice(m);
       if(betGame) lockCameraForGame(betGame, m);
     }
@@ -12429,7 +12429,7 @@ function ageRegulars(){ // called once a day: regulars you never see drift away
   while(regularPool.length > maxRegulars()){ // the pool shrank (lost your club, reputation slipped, less parking): the coolest regulars drift off
     const idx = regularPool.reduce((bi, e, i, arr) => (!e.onFloor && (bi < 0 || e.affinity < arr[bi].affinity)) ? i : bi, -1);
     if(idx < 0) break;
-    if(tabUnlocked('tabRegulars')) logEvent(` has drifted away`, '#9fb3a8');
+    if(tabUnlocked('tabRegulars')) logEvent(` has drifted away`, '#b9cabf');
     regularPool.splice(idx, 1);
   }
 }
@@ -13447,7 +13447,7 @@ function hdSettle(m, hd){
   });
   if(hd.human && hd.human.tour){   // your tournament seat: chips only, nothing touches your cash until the prizes
     const lv2 = t.events.find(e => e.type === 'leave' && e.seat === hd.human.seat);
-    if(lv2){ logEvent('You leave the tournament', '#9fb3a8'); hd.human = null; }
+    if(lv2){ logEvent('You leave the tournament', '#b9cabf'); hd.human = null; }
   } else if(hd.human){   // your own hand: the result goes to your own ledger (never the house's), your pots are never raked
     const s2 = hd.human.seat, lv = t.events.find(e => e.type === 'leave' && e.seat === s2), hp = t.seats[s2];
     const fin = lv ? lv.stack : (hp ? hp.stack : null);
@@ -13480,11 +13480,11 @@ function hdCardText(c){ return ['2','3','4','5','6','7','8','9','10','J','Q','K'
 function startHoldemSit(m){
   if(managerGame) return;
   const hd = holdemRuntime(m), bb = hd.t.bb;
-  if(freeSeatCount(m) === 0){ logEvent(`${m.name} is full: no free seat`, '#9fb3a8'); return; }
-  if(!dealerPresent(m)){ logEvent(`${m.name} has no dealer at it right now: it needs one before anyone can play`, '#9fb3a8'); return; }
+  if(freeSeatCount(m) === 0){ logEvent(`${m.name} is full: no free seat`, '#b9cabf'); return; }
+  if(!dealerPresent(m)){ logEvent(`${m.name} has no dealer at it right now: it needs one before anyone can play`, '#b9cabf'); return; }
   if(hd.tour){   // reserved for the Poker tournament: you can enter while registration is open
-    if(hd.tour.void || !tourney || tourney.phase !== 'reg'){ logEvent(`${m.name} is playing the Poker tournament: it is closed to new players`, '#9fb3a8'); return; }
-    if(tourneyYou()){ logEvent('You are already entered in the tournament', '#9fb3a8'); return; }
+    if(hd.tour.void || !tourney || tourney.phase !== 'reg'){ logEvent(`${m.name} is playing the Poker tournament: it is closed to new players`, '#b9cabf'); return; }
+    if(tourneyYou()){ logEvent('You are already entered in the tournament', '#b9cabf'); return; }
     if(cash < TOURNEY.entry){ logEvent(`The entry is $${commas(TOURNEY.entry)}: you have ${hdMoney(Math.max(0, cash))}`, '#e08a8a'); return; }
     const tg = { kind:'holdemBuyIn', m, tour:true, buyBB:0, maxBB:0, sprites:[] };
     activeGames.push(tg); managerGame = tg; lockCameraForGame(tg, m);
@@ -13539,11 +13539,11 @@ function holdemPlayerLeave(game){
     hd.human.leaving = true;
     holdemLeave(t, s);
     if(t.toAct === s) holdemAct(t, { type:'fold' });
-    logEvent(tour ? 'You fold and get up: your tournament chips are forfeit' : 'You fold and get up: your chips come back when the hand ends', '#9fb3a8');
+    logEvent(tour ? 'You fold and get up: your tournament chips are forfeit' : 'You fold and get up: your chips come back when the hand ends', '#b9cabf');
   } else {
     const r = holdemLeave(t, s);
     if(r && r.left){
-      if(tour) logEvent('You leave the tournament table', '#9fb3a8');
+      if(tour) logEvent('You leave the tournament table', '#b9cabf');
       else { addCash(r.stack); logEvent(`You leave the table with ${hdMoney(r.stack)}`, '#e6c34a'); }
     }
     hd.human = null;
@@ -13559,7 +13559,7 @@ function holdemPlayerAct(type){
   else if(type === 'call') a = { type: la.canCheck ? 'check' : 'call' };
   else if(type === 'allin') a = la.canRaise ? { type:'allin' } : { type: la.canCheck ? 'check' : 'call' };
   else {
-    if(!la.canRaise){ logEvent("You can't raise here: the betting is closed to a raise", '#9fb3a8'); return; }
+    if(!la.canRaise){ logEvent("You can't raise here: the betting is closed to a raise", '#b9cabf'); return; }
     const to = Math.max(la.minRaiseTo, Math.min(la.maxRaiseTo, Math.round(g.raiseTo || la.minRaiseTo)));
     a = to >= la.maxRaiseTo ? { type:'allin' } : { type:'raise', amount:to };
   }
@@ -14560,7 +14560,7 @@ const CHOICE_EVENTS = [
           logEvent('You quietly waved them through: the floor noticed, and so might an inspector', '#e6c34a');
         }},
         { label:'Turn them away', run(){
-          logEvent('You played it safe and turned them away at the door', '#9fb3a8');
+          logEvent('You played it safe and turned them away at the door', '#b9cabf');
         }},
       ],
     };
@@ -14573,13 +14573,13 @@ const CHOICE_EVENTS = [
       defaultOption: 1,
       options: [
         { label:`Pay for it ($${cost.toLocaleString()})`, run(){
-          if(cash < cost){ logEvent("Couldn't cover the feature: the offer quietly expired", '#9fb3a8'); return; }
+          if(cash < cost){ logEvent("Couldn't cover the feature: the offer quietly expired", '#b9cabf'); return; }
           addCash(-cost);
           reputation = Math.min(100, reputation + 3 + cost/250);
           logEvent(`The feature ran: a real reputation bump for $${cost.toLocaleString()}`, '#e6c34a');
         }},
         { label:'Decline (free)', run(){
-          logEvent('You passed on the feature: no cost, no bump either', '#9fb3a8');
+          logEvent('You passed on the feature: no cost, no bump either', '#b9cabf');
         }},
       ],
     };
@@ -14611,7 +14611,7 @@ const CHOICE_EVENTS = [
         }},
         { label:'Decline', run(){
           e.affinity = Math.max(0, e.affinity - 4);
-          logEvent(`You turned ${e.name} down: a little sting, nothing lasting`, '#9fb3a8');
+          logEvent(`You turned ${e.name} down: a little sting, nothing lasting`, '#b9cabf');
         }},
       ],
     };
@@ -14637,7 +14637,7 @@ const CHOICE_EVENTS = [
           removeMachine(worst);
         }},
         { label:"Keep it: it'll turn around", run(){
-          logEvent(`Kept ${label} on the floor`, '#9fb3a8');
+          logEvent(`Kept ${label} on the floor`, '#b9cabf');
         }},
       ],
     };
@@ -14670,7 +14670,7 @@ function updateChoiceEventPanel(){
   el.style.display = 'block';
   document.getElementById('choiceEventText').textContent = pendingChoiceEvent.text;
   document.getElementById('choiceEventOptions').innerHTML = pendingChoiceEvent.options.map((o,i)=>
-    `<button class="hotbarSlot choiceOptBtn" data-i="${i}" style="font-size:11px;">[${i+1}] ${o.label}</button>`).join('');
+    `<button class="hotbarSlot choiceOptBtn" data-i="${i}" style="font-size:12px;">[${i+1}] ${o.label}</button>`).join('');
   document.getElementById('choiceEventOptions').querySelectorAll('.choiceOptBtn').forEach(b=>
     b.addEventListener('click', (e)=>{ e.stopPropagation(); resolveChoiceEvent(parseInt(b.dataset.i)); }));
   document.getElementById('choiceEventCountdown').textContent = `Decides itself in ${Math.ceil(pendingChoiceEvent.timeLeft)}s if you don't`;
@@ -14789,11 +14789,11 @@ document.getElementById('staffPanelClose').addEventListener('click', (e)=>{ e.st
 // Small shared pieces for the panels: a bar, a chip and a stacked bar with its legend.
 const clubOpen = new Set();   // which Club & Guests sections have their details open (not saved)
 function uiBar(f, col, h){ return `<div style="height:${h || 6}px;background:#0d1a14;border-radius:3px;overflow:hidden;"><div style="height:100%;width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%;background:${col};border-radius:3px;"></div></div>`; }
-function uiChip(l, v){ return `<span style="display:inline-block;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,0.28);border:1px solid #2a4a3c;font-size:11px;white-space:nowrap;"><span style="color:#9fb3a8;">${l}</span> <b>${v}</b></span>`; }
+function uiChip(l, v){ return `<span style="display:inline-block;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,0.28);border:1px solid #2a4a3c;font-size:12px;white-space:nowrap;"><span style="color:#b9cabf;">${l}</span> <b>${v}</b></span>`; }
 function uiStack(parts){   // parts: [{ name, n, col, tip, label }]
   const total = parts.reduce((a, p) => a + p.n, 0) || 1;
   return `<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:#0d1a14;">${parts.filter(p => p.n > 0).map(p => `<div title="${p.name}" style="width:${p.n / total * 100}%;background:${p.col};"></div>`).join('')}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:6px;font-size:11px;">${parts.map(p => `<span title="${p.tip || ''}" style="${p.n > 0 ? '' : 'opacity:.5;'}"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${p.col};margin-right:5px;"></span>${p.name} <span style="color:#9fb3a8;">${p.label}</span></span>`).join('')}</div>`;
+    <div style="display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:6px;font-size:12px;">${parts.map(p => `<span title="${p.tip || ''}" style="${p.n > 0 ? '' : 'opacity:.5;'}"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${p.col};margin-right:5px;"></span>${p.name} <span style="color:#b9cabf;">${p.label}</span></span>`).join('')}</div>`;
 }
 const UI_PALETTE = ['#e6c34a', '#8fd6a8', '#9fd3ff', '#e08a8a', '#c7a6f0', '#f0a96b', '#cfd9d0', '#7fd0c8'];
 function updateBusinessPanel(){
@@ -14811,16 +14811,16 @@ function updateBusinessPanel(){
     const box = document.getElementById('crowdMixBox');
     const all = Object.keys(ARCHETYPES);
     box.innerHTML = total ? uiStack(all.filter(k => counts[k]).sort((a,b)=>counts[b]-counts[a]).map(k => ({ name:ARCHETYPES[k].name, n:counts[k], col:UI_PALETTE[all.indexOf(k) % UI_PALETTE.length], tip:ARCHETYPES[k].desc, label:Math.round(counts[k]/total*100) + '%' })))
-      : '<span style="color:#9fb3a8;">Nobody on the floor right now.</span>';
+      : '<span style="color:#b9cabf;">Nobody on the floor right now.</span>';
   }
   updateMarketingPanel();
   { // borrowing
     const lim = creditLimit(), sl = document.getElementById('loanAmount'), loansUnlocked = lifetimeRevenue() >= 2000;
     const want = Math.round(lim * (parseInt(sl.value) / 100) / 500) * 500;
     document.getElementById('loanStatusP').innerHTML = loanOwed > 0
-      ? `Loan: owe <b style="color:#e08a8a;">$${Math.round(loanOwed).toLocaleString()}</b> at ${(loanRateFor()*100).toFixed(1)}%/day<br><span style="font-size:10px;color:#9fb3a8;">$${Math.round(loanDailyPayment()).toLocaleString()} leaves the account at the end of each day${loanMissed ? ' - ' + loanMissed + ' missed' : ''}</span>`
-      : loansUnlocked ? `No loan &middot; <span style="font-size:10px;color:#9fb3a8;">the bank will lend up to $${lim.toLocaleString()} at ${(loanRateFor()*100).toFixed(1)}%/day</span>`
-      : `${icn('lock')}<span style="font-size:10px;color:#9fb3a8;">Loans unlock at $2,000 lifetime revenue</span>`;
+      ? `Loan: owe <b style="color:#e08a8a;">$${Math.round(loanOwed).toLocaleString()}</b> at ${(loanRateFor()*100).toFixed(1)}%/day<br><span style="font-size:12px;color:#b9cabf;">$${Math.round(loanDailyPayment()).toLocaleString()} leaves the account at the end of each day${loanMissed ? ' - ' + loanMissed + ' missed' : ''}</span>`
+      : loansUnlocked ? `No loan &middot; <span style="font-size:12px;color:#b9cabf;">the bank will lend up to $${lim.toLocaleString()} at ${(loanRateFor()*100).toFixed(1)}%/day</span>`
+      : `${icn('lock')}<span style="font-size:12px;color:#b9cabf;">Loans unlock at $2,000 lifetime revenue</span>`;
     const lb = document.getElementById('loanBtn');
     lb.textContent = !loansUnlocked ? 'Locked' : want < 500 ? 'Nothing to lend'
       : (loanArmed && loanArmedAmount === want) ? `Confirm: borrow $${want.toLocaleString()} at ${(loanRateFor()*100).toFixed(1)}%/day`
@@ -14846,15 +14846,15 @@ function updateBusinessPanel(){
   } else {
     const info = clubInfo(), total = counts.reduce((a,b)=>a+b,0);
     const open = clubOpen.has('club');
-    const perk = (have, text)=> `<div style="font-size:11px;margin-top:3px;color:${have?'#f0e6d2':'#6b8078'};"><span style="color:${have?'#8fd6a8':'#6b8078'};font-weight:bold;">${have?'&#10003;':icn('lock')}</span> ${text}</div>`;
+    const perk = (have, text)=> `<div style="font-size:12px;margin-top:3px;color:${have?'#f0e6d2':'#6b8078'};"><span style="color:${have?'#8fd6a8':'#6b8078'};font-weight:bold;">${have?'&#10003;':icn('lock')}</span> ${text}</div>`;
     const pips = CLUB_LEVELS.slice(1).map((l, i)=> `<span title="${l.name}" style="flex:1;height:6px;border-radius:3px;background:${i < clubLevel ? '#e6c34a' : '#0d1a14'};"></span>`).join('');
     document.getElementById('clubStatusP').innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;"><b style="color:#e6c34a;font-size:14px;">${info.name}</b><div style="display:flex;gap:4px;flex:0 1 130px;">${pips}</div><button class="hotbarSlot" id="clubMore" style="font-size:11px;margin-left:auto;">${open ? 'Less' : 'Details'}</button></div>
+      <div style="display:flex;align-items:center;gap:10px;"><b style="color:#e6c34a;font-size:14px;">${info.name}</b><div style="display:flex;gap:4px;flex:0 1 130px;">${pips}</div><button class="hotbarSlot" id="clubMore" style="font-size:12px;margin-left:auto;">${open ? 'Less' : 'Details'}</button></div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">${uiChip('Sign up', Math.round(info.join*100) + '%')}${uiChip('Points', Math.round(info.earn*100) + '% of losses')}${uiChip('Members here', total)}</div>
       <div style="margin-top:6px;">${perk(clubLevel>=2,'Half-price drinks for Silver members')}${perk(clubLevel>=3,'Half-price meals for Gold members')}${perk(clubLevel>=3,'Free rooms for Platinum members')}</div>
-      <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 4px;">Member ranks on the floor</div>
-      ${total ? uiStack(CLUB_TIERS.map((t, i)=> ({ name:t.name, n:counts[i], col:t.col, label:counts[i] }))) : '<span style="color:#9fb3a8;font-size:11px;">No members on the floor right now.</span>'}
-      ${open ? `<div style="font-size:11px;color:#9fb3a8;margin-top:8px;padding-top:8px;border-top:1px solid #2a4a3c;">The desk tier is what you buy and upgrade here: it sets how many new arrivals sign up, how fast members earn points and which perks are on. A member's rank is each guest's own standing, earned from their personal losses. It is separate from your desk tier, and reachable at any desk tier given enough time.</div>` : ''}`;
+      <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 4px;">Member ranks on the floor</div>
+      ${total ? uiStack(CLUB_TIERS.map((t, i)=> ({ name:t.name, n:counts[i], col:t.col, label:counts[i] }))) : '<span style="color:#b9cabf;font-size:12px;">No members on the floor right now.</span>'}
+      ${open ? `<div style="font-size:12px;color:#b9cabf;margin-top:8px;padding-top:8px;border-top:1px solid #2a4a3c;">The desk tier is what you buy and upgrade here: it sets how many new arrivals sign up, how fast members earn points and which perks are on. A member's rank is each guest's own standing, earned from their personal losses. It is separate from your desk tier, and reachable at any desk tier given enough time.</div>` : ''}`;
     document.getElementById('clubMore').addEventListener('click', (e)=>{ e.stopPropagation(); if(clubOpen.has('club')) clubOpen.delete('club'); else clubOpen.add('club'); updateBusinessPanel(); });
   }
   const clubB = document.getElementById('clubBtn');
@@ -14888,7 +14888,7 @@ function drawMarketingChart(){
   const latest = absoluteTime(), minT = Math.max(0, latest - span);
   const pts = statHistory.filter(s => s.t >= minT);
   const pad = 6, pw = W - pad*2, ph = H - pad*2;
-  ctx.fillStyle = '#9fb3a8'; ctx.font = '9px Arial'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#b9cabf'; ctx.font = '9px Arial'; ctx.textAlign = 'left';
   ctx.fillText('Guests on the floor (last 2 days)', pad, 9);
   if(pts.length < 2){
     ctx.fillStyle = '#6b8078'; ctx.textAlign = 'center';
@@ -14910,7 +14910,7 @@ function drawMarketingChart(){
   ctx.strokeStyle = '#8fd6a8'; ctx.lineWidth = 1.5; ctx.beginPath();
   pts.forEach((s,i)=>{ const x = X(s.t), y = Y(s.guests); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
   ctx.stroke();
-  ctx.fillStyle = '#9fb3a8'; ctx.font = '8px Arial'; ctx.textAlign = 'right';
+  ctx.fillStyle = '#b9cabf'; ctx.font = '8px Arial'; ctx.textAlign = 'right';
   ctx.fillText('gold: manual · blue: auto', W - pad, 9);
 }
 function updateMarketingPanel(){
@@ -14944,11 +14944,11 @@ function updateMarketingPanel(){
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;border-top:1px solid #2a4a3c;">
           <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="autoMktToggle" ${autoMarketingEnabled?'checked':''}> Automated Marketing</label>
           <label style="display:flex;align-items:center;gap:6px;" title="Works out the spend itself from expected-value math, and only acts when the math says it actually pays for itself."><input type="checkbox" id="autoMktSmart" ${autoMarketingSmart?'checked':''}> Smart</label>
-          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#9fb3a8;flex:1 1 200px;">Daily budget
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#b9cabf;flex:1 1 200px;">Daily budget
             <input type="range" id="autoMktBudget" min="0" max="${AUTO_BUDGET_MAX}" step="50" value="${autoMarketingBudget}" style="flex:1;" ${autoMarketingSmart?'disabled':''}>
             <span id="autoMktBudgetVal" style="min-width:52px;text-align:right;">${autoMarketingSmart ? 'auto' : '$'+autoMarketingBudget}</span>
           </label>
-          <span id="autoMktSpentLabel" style="font-size:10px;color:#9fb3a8;">spent today: $${commas(Math.round(autoMarketingSpentToday))} / $${commas(autoMarketingSmart ? smartMarketingCap() : autoMarketingBudget)}</span>
+          <span id="autoMktSpentLabel" style="font-size:12px;color:#b9cabf;">spent today: $${commas(Math.round(autoMarketingSpentToday))} / $${commas(autoMarketingSmart ? smartMarketingCap() : autoMarketingBudget)}</span>
         </div>`;
       document.getElementById('autoMktToggle').addEventListener('change', e=>{ e.stopPropagation(); autoMarketingEnabled = e.target.checked; });
       document.getElementById('autoMktSmart').addEventListener('change', e=>{ e.stopPropagation(); autoMarketingSmart = e.target.checked; updateMarketingPanel(); });
@@ -14960,22 +14960,22 @@ function updateMarketingPanel(){
       chart.style.display = 'block';
       drawMarketingChart();
     } else {
-      anBody.innerHTML = `<div style="color:#9fb3a8;font-size:10px;margin-bottom:4px;">${officeHint('analyticsoffice')}</div>`;
+      anBody.innerHTML = `<div style="color:#b9cabf;font-size:12px;margin-bottom:4px;">${officeHint('analyticsoffice')}</div>`;
       chart.style.display = 'none';
     }
   }
   const open = clubOpen.has('mkt');
-  let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;padding-top:6px;border-top:1px solid #2a4a3c;"><span style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Campaigns</span><button class="hotbarSlot" id="mktMore" style="font-size:11px;">${open ? 'Less' : 'Details'}</button></div>
+  let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;padding-top:6px;border-top:1px solid #2a4a3c;"><span style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;">Campaigns</span><button class="hotbarSlot" id="mktMore" style="font-size:12px;">${open ? 'Less' : 'Details'}</button></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;">`;
   // One card per campaign: name, a short status, the cost on the button. frac (0 to 1) draws a bar while
   // it runs or cools down; live is the one-line effect shown while it runs; desc sits behind Details.
   const card = (name, status, desc, btnId, btnCls, disabled, btnLabel, frac, live)=> `
     <div style="display:flex;flex-direction:column;gap:5px;padding:8px 9px;border-radius:6px;background:rgba(0,0,0,0.25);border:1px solid ${live ? '#3fae6a' : '#2a4a3c'};">
-      <div><b>${name}</b><div style="color:#9fb3a8;font-size:10px;min-height:13px;">${status}</div></div>
+      <div><b>${name}</b><div style="color:#b9cabf;font-size:12px;min-height:13px;">${status}</div></div>
       ${frac != null ? uiBar(frac, live ? '#8fd6a8' : '#8a7226', 4) : ''}
-      ${live ? `<div style="color:#8fd6a8;font-size:10px;">${live}</div>` : ''}
-      ${open ? `<div style="color:#9fb3a8;font-size:10px;">${desc}</div>` : ''}
-      <button class="hotbarSlot ${btnCls}" ${btnId ? `id="${btnId}"` : ''} ${disabled ? 'disabled' : ''} title="${desc.replace(/"/g, '&quot;')}" style="width:100%;margin-top:auto;font-size:11px;${disabled ? 'opacity:.45;' : ''}">${btnLabel}</button>
+      ${live ? `<div style="color:#8fd6a8;font-size:12px;">${live}</div>` : ''}
+      ${open ? `<div style="color:#b9cabf;font-size:12px;">${desc}</div>` : ''}
+      <button class="hotbarSlot ${btnCls}" ${btnId ? `id="${btnId}"` : ''} ${disabled ? 'disabled' : ''} title="${desc.replace(/"/g, '&quot;')}" style="width:100%;margin-top:auto;font-size:12px;${disabled ? 'opacity:.45;' : ''}">${btnLabel}</button>
     </div>`;
   // Buttons show the cost itself instead of the word "Launch".
   Object.entries(CAMPAIGNS).forEach(([key, c])=>{
@@ -15012,7 +15012,7 @@ function updateMarketingPanel(){
   const wbBtn = document.getElementById('winbackBtn'); if(wbBtn) wbBtn.addEventListener('click', (e)=>{ e.stopPropagation(); if(runWinbackMailer()) updateMarketingPanel(); });
 }
 // Parts of the Stats page that offices switch on (runs with the page's refresh).
-document.getElementById('gripeBox').closest('.statsCard').insertAdjacentHTML('afterend', '<div class="statsCard"><div class="statsH">Tips</div><div id="tipsBox" style="font-size:11px;"></div></div>');
+document.getElementById('gripeBox').closest('.statsCard').insertAdjacentHTML('afterend', '<div class="statsCard"><div class="statsH">Tips</div><div id="tipsBox" style="font-size:12px;"></div></div>');
 function applyOfficeGates(){
   const mkt = officeOn('mktoffice');
   // The Accounting Office was removed as a purchasable item - everything it used to gate (department
@@ -15021,10 +15021,10 @@ function applyOfficeGates(){
   // Loans unlock on their own at $2,000 lifetime revenue (see takeLoan) - they shouldn't also need
   // the Accounting Office, which was still hiding the borrow UI here even after that change.
   const loansUnlocked = lifetimeRevenue() >= 2000 || loanOwed > 0;
-  document.querySelectorAll('#clubPanel .mktHint').forEach(el => { el.innerHTML = mkt ? '' : `<div style="color:#9fb3a8;font-size:10px;margin-bottom:6px;">${officeHint('mktoffice')}</div>`; });
+  document.querySelectorAll('#clubPanel .mktHint').forEach(el => { el.innerHTML = mkt ? '' : `<div style="color:#b9cabf;font-size:12px;margin-bottom:6px;">${officeHint('mktoffice')}</div>`; });
   if(!mkt) document.getElementById('clubBtn').style.opacity = '0.4';
   document.querySelectorAll('.acctHint').forEach(el => { el.innerHTML = ''; });
-  document.querySelectorAll('.loanHint').forEach(el => { el.innerHTML = loansUnlocked ? '' : '<div style="color:#9fb3a8;font-size:10px;margin-bottom:6px;">'+icn('lock')+'Unlocks at $2,000 lifetime revenue</div>'; });
+  document.querySelectorAll('.loanHint').forEach(el => { el.innerHTML = loansUnlocked ? '' : '<div style="color:#b9cabf;font-size:12px;margin-bottom:6px;">'+icn('lock')+'Unlocks at $2,000 lifetime revenue</div>'; });
   document.getElementById('deptTable').style.display = acct ? '' : 'none';
   document.getElementById('loanStatusP').style.display = loansUnlocked ? '' : 'none';
   document.getElementById('loanAmount').parentElement.style.display = loansUnlocked ? 'flex' : 'none';
@@ -15108,7 +15108,7 @@ function updateStatsPanel(){
   const top = machines.filter(m=>m.category==='gambling').slice().sort((a,b)=> (b.lifetimeIncome||0)-(a.lifetimeIncome||0)).slice(0,5);
   document.getElementById('topMachinesList').innerHTML = top.length
     ? top.map(m=>{ const v = Math.round(m.lifetimeIncome||0); return `<div style="display:flex;justify-content:space-between;gap:8px;"><span>${m.nick || m.name}</span><b style="color:${v >= 0 ? '#8fd6a8' : '#e08a8a'};">${v < 0 ? '-' : '+'}$${Math.abs(v).toLocaleString()}</b></div>`; }).join('')
-    : '<div style="color:#9fb3a8;">No machines yet</div>';
+    : '<div style="color:#b9cabf;">No machines yet</div>';
 
   document.getElementById('achUnlockedCount').textContent = unlockedAchievements.size;
   document.getElementById('achTotalCount').textContent = ACHIEVEMENTS.length;
@@ -15122,7 +15122,7 @@ function updateStatsPanel(){
     }
     return `<div style="background:rgba(0,0,0,0.25);border:1px solid ${unlocked?'#c9a227':'#2a4a3c'};border-radius:4px;padding:5px 6px;${unlocked?'':'opacity:0.75;'}">
       <div style="color:${unlocked?'#e6c34a':'#f0e6d2'};font-weight:bold;">${icn(unlocked?'trophy':'lock')}${a.name}</div>
-      <div style="color:#9fb3a8;">${a.desc}</div>
+      <div style="color:#b9cabf;">${a.desc}</div>
       ${bar}
     </div>`;
   }).join('');
@@ -15174,7 +15174,7 @@ function updateHudStars(){
   ).join('');
   document.getElementById('starCardHeld').innerHTML = cappedBy ? `<div style="color:#ffb347;margin-top:2px;">Held back by <b style="color:#ffb347;">${cappedBy}</b></div>` : '';
   const weakest = categories.reduce((w, c) => c.stars < w.stars ? c : w, categories[0]);
-  document.getElementById('starCardAdvice').innerHTML = weakest.stars < 5 ? `<div style="color:#9fb3a8;margin-top:4px;"><b>${weakest.name}:</b> ${starAdvice(weakest.name)}</div>` : '';
+  document.getElementById('starCardAdvice').innerHTML = weakest.stars < 5 ? `<div style="color:#b9cabf;margin-top:4px;"><b>${weakest.name}:</b> ${starAdvice(weakest.name)}</div>` : '';
   document.getElementById('starCardStats').style.display = tabUnlocked('tabStats') ? 'block' : 'none';
 }
 document.getElementById('hudStarsRow').addEventListener('click', (e)=>{ e.stopPropagation(); hudStarsEl.classList.toggle('pinned'); hudStarsT = 0; });
@@ -15219,7 +15219,7 @@ function updateHelpPanel(){
     </div>
 
     ${pane('overview',
-      `<p style="color:#9fb3a8;font-size:11px;margin:2px 0 10px;">You are the manager on the floor. Buy machines, keep guests happy, and take the house edge home. Keys mentioned around the tabs above are the ones you have set: change them in Settings &rarr; Keybinds.</p>` +
+      `<p style="color:#b9cabf;font-size:12px;margin:2px 0 10px;">You are the manager on the floor. Buy machines, keep guests happy, and take the house edge home. Keys mentioned around the tabs above are the ones you have set: change them in Settings &rarr; Keybinds.</p>` +
       row('New here?', 'start with ' + lit('Getting around') + ' and ' + lit('Building') + ', then ' + lit('Running the casino') + ' once you have a few machines down.') +
       row('Playing yourself', 'sit at any machine with ' + K('interact') + ', see the ' + lit('Playing a machine') + ' tab for every game\'s keys.') +
       row('Stuck on something', 'check ' + lit('Your tabs') + ' to see what is still locked and how to unlock it.'))}
@@ -15269,7 +15269,7 @@ function updateHelpPanel(){
       row('Club & Guests tab', 'what guests are grumbling about, advertising, and the Player\'s Club all live there'))}
 
     ${pane('tabs',
-      TAB_UNLOCKS.map(u => row(`${u.name} [${u.key}]`, tabUnlocked(u.id) ? '<span style="color:#8fd6a8;">unlocked</span>' : `<span style="color:#9fb3a8;">locked: ${u.need}</span>`)).join('') +
+      TAB_UNLOCKS.map(u => row(`${u.name} [${u.key}]`, tabUnlocked(u.id) ? '<span style="color:#8fd6a8;">unlocked</span>' : `<span style="color:#b9cabf;">locked: ${u.need}</span>`)).join('') +
       (locked.length ? '' : '<div style="color:#8fd6a8;margin-top:4px;">Everything is unlocked.</div>'))}
 
     ${pane('misc',
@@ -15694,7 +15694,7 @@ function openMachineConfig(m){
   closeManagedPopups('machineConfigPanel');
   const cfg = SLOT_CATALOG[m.type];
   let html = `<h3 style="margin:0 0 8px 0;color:#e6c34a;font-weight:normal;">${m.name}</h3>`;
-  if(m.category === 'gambling' && !canRename(m)) html += `<div style="color:#9fb3a8;font-size:11px;margin-bottom:8px;">${icn('lock')}Naming it unlocks at Showpiece level ${NAME_UNLOCK_APPEAL}</div>`;
+  if(m.category === 'gambling' && !canRename(m)) html += `<div style="color:#b9cabf;font-size:12px;margin-bottom:8px;">${icn('lock')}Naming it unlocks at Showpiece level ${NAME_UNLOCK_APPEAL}</div>`;
   else if(canRename(m)) html += `<label style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">Name <input id="cfgNick" maxlength="22" value="${(m.nick || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" style="flex:1;background:#0d1a14;border:1px solid #2a4a3c;color:#f0e6d2;border-radius:4px;padding:3px 6px;font-size:12px;"></label>`;
   if(cfg){
     const opts = (list, cur, fmt)=> list.map(v=>`<option value="${v}"${v===cur?' selected':''}>${fmt(v)}</option>`).join('');
@@ -15703,11 +15703,11 @@ function openMachineConfig(m){
       ${cfg.lines.length > 1
         ? `<label style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;">Paylines
             <select id="cfgLines">${opts(cfg.lines, m.lines, v=>v+' line'+(v===1?'':'s'))}</select></label>`
-        : '<p style="color:#9fb3a8;font-size:11px;margin:0 0 6px;">Single payline: this cabinet only shows one row of symbols.</p>'}
-      <p id="cfgStakeInfo" style="color:#cfd9d0;font-size:11px;margin:4px 0 8px 0;"></p>`;
+        : '<p style="color:#b9cabf;font-size:12px;margin:0 0 6px;">Single payline: this cabinet only shows one row of symbols.</p>'}
+      <p id="cfgStakeInfo" style="color:#cfd9d0;font-size:12px;margin:4px 0 8px 0;"></p>`;
   }
   if(m.type === 'cashier'){
-    html += `<p style="color:#9fb3a8;font-size:11px;margin:0 0 8px;">Winners come here on their way out. Take a slice as they cash out. Up to 4% nobody minds; above that more and more of them skip the cage and keep the whole stack, and the ones who do pay leave sour. The best fee is usually around 4 to 5%.</p>
+    html += `<p style="color:#b9cabf;font-size:12px;margin:0 0 8px;">Winners come here on their way out. Take a slice as they cash out. Up to 4% nobody minds; above that more and more of them skip the cage and keep the whole stack, and the ones who do pay leave sour. The best fee is usually around 4 to 5%.</p>
       <div style="display:flex;justify-content:space-between;"><span>Clerk behind the glass</span><span style="color:${isStaffed(m)?'#8fd6a8':'#e08a8a'};">${isStaffed(m) ? 'yes' : 'nobody'}</span></div>
       <div style="display:flex;justify-content:space-between;"><span>In the queue</span><span style="color:${queueLength(m) > 3 ? '#e08a8a' : '#cfd9d0'};">${queueLength(m)}</span></div>
       <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Cashed out here</span><span>${m.covers || 0}</span></div>
@@ -15715,25 +15715,25 @@ function openMachineConfig(m){
       <input type="range" id="cfgFee" min="0" max="8" value="${cageFee(m)}" style="width:100%;margin:6px 0;">`;
   }
   if(m.type === 'bar'){
-    html += `<p style="color:#9fb3a8;font-size:11px;margin:0 0 8px;">Thirsty guests come over for a drink and pay on the spot. A waiter behind the bar pours faster and picks up a tip. Each drink costs you $${DRINK_COST} to pour. Charge too little and you make nothing on it; charge too much and guests turn it down.</p>
+    html += `<p style="color:#b9cabf;font-size:12px;margin:0 0 8px;">Thirsty guests come over for a drink and pay on the spot. A waiter behind the bar pours faster and picks up a tip. Each drink costs you $${DRINK_COST} to pour. Charge too little and you make nothing on it; charge too much and guests turn it down.</p>
       <div style="display:flex;justify-content:space-between;"><span>Waiter on this bar</span><span style="color:${isStaffed(m)?'#8fd6a8':'#e08a8a'};">${isStaffed(m) ? 'yes' : 'nobody'}</span></div>
       <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Drinks poured here</span><span>${m.covers || 0}</span></div>
       <label style="display:flex;justify-content:space-between;gap:10px;">Price of a drink <span id="cfgDrinkVal">$${drinkPrice(m)}</span></label>
       <input type="range" id="cfgDrink" min="${menuRange(m).min}" max="${menuRange(m).max}" value="${drinkPrice(m)}" style="width:100%;margin:6px 0;">
       ${menuTierHtml(m)}
-      <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 2px;">Floor service</div>`;
+      <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 2px;">Floor service</div>`;
     if(m.floorService){
       html += `<label style="display:flex;justify-content:space-between;gap:10px;align-items:center;"><span>Waiters sell drinks at the machines</span><input type="checkbox" id="cfgFloorOn" ${m.floorOn ? 'checked' : ''}></label>
       <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Floor waiters</span><span>${floorWaitersOf(m)}/${FLOOR_WAITERS}</span></div>`;
     } else {
       const locked = lifetimeRevenue() < FLOOR_SERVICE_UNLOCK, poor = cash < FLOOR_SERVICE_COST;
       html += `<button id="cfgFloorBuy" class="hotbarSlot" style="width:100%;margin:4px 0;" ${locked || poor ? 'disabled' : ''}>Floor service: waiters bring drinks to guests at their machines ($${FLOOR_SERVICE_COST.toLocaleString()})</button>
-      ${locked ? `<div style="color:#e0b84a;font-size:11px;">unlocks at $${FLOOR_SERVICE_UNLOCK.toLocaleString()} lifetime revenue</div>` : ''}`;
+      ${locked ? `<div style="color:#e0b84a;font-size:12px;">unlocks at $${FLOOR_SERVICE_UNLOCK.toLocaleString()} lifetime revenue</div>` : ''}`;
     }
   }
   if(m.type === 'restaurant'){
     const q = diningQuality(), chefs = isStaffed(m) ? 1 : 0;
-    html += `<p style="color:#9fb3a8;font-size:11px;margin:0 0 8px;">Guests come off the floor for dinner, pay for the meal, then go back to the tables in a better mood and with more time on their hands.</p>
+    html += `<p style="color:#b9cabf;font-size:12px;margin:0 0 8px;">Guests come off the floor for dinner, pay for the meal, then go back to the tables in a better mood and with more time on their hands.</p>
       <div style="display:flex;justify-content:space-between;"><span>Chef on this kitchen</span><span style="color:${chefs?'#8fd6a8':'#e08a8a'};">${chefs ? 'yes' : 'none: nothing is being cooked'}</span></div>
       <div style="display:flex;justify-content:space-between;"><span>Dining tables</span><span>${dinerTables().length} (${dinerTables().length * DINER_SEATS} seats)</span></div>
       <div style="display:flex;justify-content:space-between;"><span>Kitchen quality</span><span style="color:#e6c34a;">${starString(q * 5)}</span></div>
@@ -15741,7 +15741,7 @@ function openMachineConfig(m){
       <label style="display:flex;justify-content:space-between;gap:10px;">Price of a meal <span id="cfgMealVal">$${mealPrice(m)}</span></label>
       <input type="range" id="cfgMeal" min="${menuRange(m).min}" max="${menuRange(m).max}" value="${mealPrice(m)}" style="width:100%;margin:6px 0;">
       ${menuTierHtml(m)}
-      <p style="color:#9fb3a8;font-size:11px;">Charge what the kitchen is worth. Push it past what the food is like and people walk away hungry; a fair price with a good chef fills every table. Each meal costs you $${MEAL_COST} to cook.</p>`;
+      <p style="color:#b9cabf;font-size:12px;">Charge what the kitchen is worth. Push it past what the food is like and people walk away hungry; a fair price with a good chef fills every table. Each meal costs you $${MEAL_COST} to cook.</p>`;
   }
   if(m.category === 'gambling'){
     html += machineStatsHtml(m);
@@ -15751,13 +15751,13 @@ function openMachineConfig(m){
       <div style="height:6px;background:#0d1a14;border-radius:3px;margin-top:3px;"><div style="height:6px;width:${Math.round(cond)}%;background:${col};border-radius:3px;"></div></div>
       ${(m.broken || needsService(m)) ? `<button id="cfgFix" class="hotbarSlot" style="width:100%;margin-top:6px;">Repair now ($${commas(repairCost(m))})</button>` : ''}
     </div>
-    <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 2px;">Upgrades</div>`;
+    <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 2px;">Upgrades</div>`;
     Object.entries(UPGRADES).forEach(([k, u])=>{
       const lvl = upLevel(m, k), maxed = lvl >= UPGRADE_MAX, c = maxed ? 0 : upgradeCost(k, lvl, m);
       html += `<div style="display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;margin-bottom:5px;">
         <div><b>${u.name}</b> <span class="pips" title="Level ${lvl} of ${UPGRADE_MAX}">${Array.from({length:UPGRADE_MAX}, (_, i) => `<span class="pip${i < lvl ? ' on' : ''}"></span>`).join('')}</span>
-          <div style="color:#9fb3a8;font-size:10px;">${u.desc}</div></div>
-        <button class="hotbarSlot cfgUp" data-k="${k}" ${maxed || cash < c ? 'disabled' : ''} style="font-size:11px;${maxed || cash < c ? 'opacity:.45;' : ''}">${maxed ? 'Maxed' : '$' + c.toLocaleString()}</button>
+          <div style="color:#b9cabf;font-size:12px;">${u.desc}</div></div>
+        <button class="hotbarSlot cfgUp" data-k="${k}" ${maxed || cash < c ? 'disabled' : ''} style="font-size:12px;${maxed || cash < c ? 'opacity:.45;' : ''}">${maxed ? 'Maxed' : '$' + c.toLocaleString()}</button>
       </div>`;
     });
   }
@@ -15769,15 +15769,15 @@ function openMachineConfig(m){
   if(m.category === 'gambling'){
     if(needsDealer(m)) html += `<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Dealer</span><span style="color:${m.staffer||houseDealerOn()?'#8fd6a8':'#e08a8a'};">${m.staffer ? 'at this table' : houseDealerOn() ? 'house dealer' : 'none - closed'}</span></div>`;
     const rigOK = tabUnlocked('tabRigging') && m.type !== 'holdem';
-    if(!rigOK) html += m.type === 'holdem' ? '<p style="color:#9fb3a8;font-size:11px;">A fair game: guests play each other and the house only takes the rake (5% of the pot, capped, nothing without a flop). There is nothing to rig.</p>' : '<p style="color:#9fb3a8;font-size:11px;">Payout and rigging controls unlock as your casino grows.</p>'; else
+    if(!rigOK) html += m.type === 'holdem' ? '<p style="color:#b9cabf;font-size:12px;">A fair game: guests play each other and the house only takes the rake (5% of the pot, capped, nothing without a flop). There is nothing to rig.</p>' : '<p style="color:#b9cabf;font-size:12px;">Payout and rigging controls unlock as your casino grows.</p>'; else
     if(isSlotLike(m)){
       html += `<label style="display:flex;justify-content:space-between;gap:10px;">Payout (RTP) <span id="cfgPayoutVal">${Math.round(m.payout*100)}%</span></label>
         <input type="range" id="cfgPayout" min="${SLOT_RTP_MIN}" max="${SLOT_RTP_MAX}" value="${Math.round(m.payout*100)}" style="width:100%;margin:6px 0;">
-        <p style="color:#9fb3a8;font-size:11px;">Higher payout draws bigger crowds but earns less. Squeeze it below 80% and it counts as rigged: guests grumble, and an inspector who visits at random may catch it. (More controls in the Rigging tab, key 8.)</p>`;
+        <p style="color:#b9cabf;font-size:12px;">Higher payout draws bigger crowds but earns less. Squeeze it below 80% and it counts as rigged: guests grumble, and an inspector who visits at random may catch it. (More controls in the Rigging tab, key 8.)</p>`;
     } else {
       html += `<label style="display:flex;justify-content:space-between;gap:10px;">Rig level <span id="cfgEdgeVal">${Math.round((m.edge||0)*100)}%</span></label>
         <input type="range" id="cfgEdge" min="0" max="${TABLE_RIG_MAX}" value="${Math.round((m.edge||0)*100)}" style="width:100%;margin:6px 0;">
-        <p style="color:#9fb3a8;font-size:11px;">Skewing the odds earns more but makes guests grumpier. An inspector visits at random and may catch a rigged table - a fine, or a scandal if it's heavily rigged. Set it back to 0% before he reaches it and it passes. At 100% guests can never win.</p>`;
+        <p style="color:#b9cabf;font-size:12px;">Skewing the odds earns more but makes guests grumpier. An inspector visits at random and may catch a rigged table - a fine, or a scandal if it's heavily rigged. Set it back to 0% before he reaches it and it passes. At 100% guests can never win.</p>`;
     }
   }
   html += `<button id="cfgClose" class="hotbarSlot" style="width:100%;margin-top:6px;">Close</button>`;
@@ -15857,19 +15857,19 @@ function updateRiggingPanel(){
     // the only machine of its kind sits among the kinds' summary lines, so it is drawn like one (bold name, x1,
     // short status) instead of like a machine opened out from a kind
     const lone = !inner;
-    const label = lone ? `<b>${m.name}</b> <span style="color:#9fb3a8;">&times;1${m.nick ? ' &middot; ' + m.nick : ''}</span>`
-      : m.nick ? `${m.nick} <span style="color:#9fb3a8;">(${m.name})</span>` : (totals[m.name] > 1 ? `${m.name} #${ordinals[m.name]}` : m.name);
+    const label = lone ? `<b>${m.name}</b> <span style="color:#b9cabf;">&times;1${m.nick ? ' &middot; ' + m.nick : ''}</span>`
+      : m.nick ? `${m.nick} <span style="color:#b9cabf;">(${m.name})</span>` : (totals[m.name] > 1 ? `${m.name} #${ordinals[m.name]}` : m.name);
     const where = (m.level ? 'Upper' : 'Ground') + ' floor';
     const idx = riggingRows.push(m) - 1;
-    const stake = SLOT_CATALOG[m.type] ? ` <span style="color:#9fb3a8;">(${m.lines}x$${fmtStake(m.denom)})</span>` : '';
+    const stake = SLOT_CATALOG[m.type] ? ` <span style="color:#b9cabf;">(${m.lines}x$${fmtStake(m.denom)})</span>` : '';
     const val = valOf(m);
     const cl = !!m.closed;
     return `<div style="position:relative;${cols}padding:${lone ? '6px 0 6px 30px' : '4px 0 4px 14px'};border-top:1px solid ${inner ? '#1d3a2e' : '#2a4a3c'};${cl?'opacity:.75;':''}">
       ${cl?'<div style="position:absolute;left:0;right:0;top:50%;height:2px;background:#e53935;pointer-events:none;"></div>':''}
-      <div>${label}${stake}${cl?' <span style="color:#ff6b6b;font-size:10px;font-weight:bold;">CLOSED: press F at it to unrig</span>':''}<div style="color:#9fb3a8;font-size:10px;">${lone ? '' : where + ' · '}lifetime ${life(m.lifetimeIncome||0)}</div></div>
+      <div>${label}${stake}${cl?' <span style="color:#ff6b6b;font-size:12px;font-weight:bold;">CLOSED: press F at it to unrig</span>':''}<div style="color:#b9cabf;font-size:12px;">${lone ? '' : where + ' · '}lifetime ${life(m.lifetimeIncome||0)}</div></div>
       <input type="range" class="rigSlider" data-i="${idx}" min="${slotLike?SLOT_RTP_MIN:0}" max="${slotLike?SLOT_RTP_MAX:TABLE_RIG_MAX}" value="${val}" ${cl?"disabled":""} style="width:100%;">
       <span id="rigVal${idx}" style="text-align:right;">${slotLike?'RTP ':'Rig '}${val}%</span>
-      <div><div id="rigState${idx}" data-short="${lone ? 1 : 0}" style="font-size:10px;">${cl?"<span style=\"color:#ff6b6b;\">Shut down by inspectors</span>":rigWarning(m, lone)}</div></div>
+      <div><div id="rigState${idx}" data-short="${lone ? 1 : 0}" style="font-size:12px;">${cl?"<span style=\"color:#ff6b6b;\">Shut down by inspectors</span>":rigWarning(m, lone)}</div></div>
     </div>`;
   };
   // One line per kind of machine (a big floor has well over a hundred machines); a kind with several
@@ -15885,10 +15885,10 @@ function updateRiggingPanel(){
       const state = nClosed ? `<span style="color:#ff6b6b;">${nClosed} shut down by inspectors</span>` : nRig ? `<span style="color:#e08a8a;">${nRig} of ${g.ms.length} rigged</span>` : '<span style="color:#8fd6a8;">All fair</span>';
       return `<div style="${cols}padding:6px 0;border-top:1px solid #2a4a3c;">
         <div style="display:flex;align-items:center;gap:8px;"><button class="hotbarSlot rigGrp" data-g="${gi}" title="${open ? 'Hide' : 'Show'} each machine" style="font-size:12px;padding:0;min-width:0;width:22px;height:22px;line-height:1;flex:0 0 22px;">${open ? '&minus;' : '+'}</button>
-          <div><b>${g.name}</b> <span style="color:#9fb3a8;">&times;${g.ms.length}</span><div style="color:#9fb3a8;font-size:10px;">lifetime ${life(total)}</div></div></div>
+          <div><b>${g.name}</b> <span style="color:#b9cabf;">&times;${g.ms.length}</span><div style="color:#b9cabf;font-size:12px;">lifetime ${life(total)}</div></div></div>
         ${ctrl ? `<input type="range" class="rigGrpSlider" data-g="${gi}" min="${slotLike?SLOT_RTP_MIN:0}" max="${slotLike?SLOT_RTP_MAX:TABLE_RIG_MAX}" value="${avg}" style="width:100%;">` : '<span></span>'}
         <span id="rigGVal${gi}" style="text-align:right;">${same ? (slotLike?'RTP ':'Rig ') + vals[0] + '%' : 'mixed'}</span>
-        <div style="font-size:10px;">${state}</div>
+        <div style="font-size:12px;">${state}</div>
       </div>${open ? g.ms.map(m => row(m, true)).join('') : ''}`;
     }).join('');
   };
@@ -15896,16 +15896,16 @@ function updateRiggingPanel(){
   const slotHtml = section(slots), tableHtml = section(tables);
   riggingPanelEl.innerHTML = `
     ${panelHeadHtml('Rigging', 'riggingClose')}
-    <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Set the payout (slots, wheels) or rig level (tables). Rigging earns more but guests get grumpier, and an inspector may catch it. <span title="An inspector visits at random (you'll see him walk in) and may catch anything rigged; set a machine back to fair before he reaches it and it passes. Slots only count as rigged below 80% RTP; a 100% rig means guests never win." style="color:#e6c34a;cursor:help;">Hover for the rules.</span></p>
+    <p style="color:#b9cabf;font-size:12px;margin:0 0 8px 0;">Set the payout (slots, wheels) or rig level (tables). Rigging earns more but guests get grumpier, and an inspector may catch it. <span title="An inspector visits at random (you'll see him walk in) and may catch anything rigged; set a machine back to fair before he reaches it and it passes. Slots only count as rigged below 80% RTP; a 100% rig means guests never win." style="color:#e6c34a;cursor:help;">Hover for the rules.</span></p>
     ${ctrl ? `
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px;">
       <label style="flex:1 1 220px;display:flex;align-items:center;gap:8px;">All slots RTP <input type="range" id="rigAllSlots" min="${SLOT_RTP_MIN}" max="${SLOT_RTP_MAX}" value="${mean(slots, 90)}" style="flex:1;"> <span id="rigAllSlotsVal" style="min-width:38px;text-align:right;">${mean(slots, 90)}%</span></label>
       <label style="flex:1 1 220px;display:flex;align-items:center;gap:8px;">All tables rig <input type="range" id="rigAllTables" min="0" max="${TABLE_RIG_MAX}" value="${mean(tables, 0)}" style="flex:1;"> <span id="rigAllTablesVal" style="min-width:38px;text-align:right;">${mean(tables, 0)}%</span></label>
     </div>
-    ` : `<div style="color:#9fb3a8;font-size:11px;margin-bottom:8px;">${officeHint('controlroom')}</div>`}
-    ${slots.length ? `<div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:6px 0 2px;">Slots &amp; wheels</div>${slotHtml}` : ''}
-    ${tables.length ? `<div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 2px;">Tables</div>${tableHtml}` : ''}
-    ${gambling.length ? '' : '<p style="color:#9fb3a8;">No gambling machines yet.</p>'}`;
+    ` : `<div style="color:#b9cabf;font-size:12px;margin-bottom:8px;">${officeHint('controlroom')}</div>`}
+    ${slots.length ? `<div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:6px 0 2px;">Slots &amp; wheels</div>${slotHtml}` : ''}
+    ${tables.length ? `<div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 2px;">Tables</div>${tableHtml}` : ''}
+    ${gambling.length ? '' : '<p style="color:#b9cabf;">No gambling machines yet.</p>'}`;
   const apply = (m, v)=>{ if(isSlotLike(m)) m.payout = v/100; else m.edge = v/100; };
   const setValue = (i, v)=>{
     const m = riggingRows[i];
@@ -15968,13 +15968,13 @@ function finishCards(){
     const f = FINISH_INFO[row], lv = finishLevel(row), next = lv < 2 ? FINISH_COST[lv + 1] : 0;
     const tip = `Plain, then Smart ($${FINISH_COST[1].toLocaleString()}), then Grand ($${FINISH_COST[2].toLocaleString()}), bought in order. It changes the whole casino at once, upper floor included. Each row lifts your Architecture stars: Smart +0.3, Grand +0.7.`;
     const btn = lv >= 2
-      ? '<span style="font-size:11px;color:#8fd6a8;">Complete</span>'
+      ? '<span style="font-size:12px;color:#8fd6a8;">Complete</span>'
       : `<button class="hotbarSlot bpFinish" data-row="${row}" title="Next: ${f.looks[lv + 1]}" ${cash < next ? 'disabled style="opacity:.45;white-space:nowrap;"' : 'style="white-space:nowrap;"'}>${FINISH_NAMES[lv + 1]} &middot; $${next.toLocaleString()}</button>`;
     return `<div title="${tip}" style="display:flex;align-items:center;gap:8px;padding:6px 8px;margin-bottom:5px;border:1px solid #2a4a3c;border-radius:6px;background:rgba(0,0,0,0.2);">
       <div style="flex:1;min-width:0;">
         <div style="display:flex;align-items:center;gap:6px;">${icn(f.icon)}<b>${f.name}</b>${uiChip('Now', FINISH_NAMES[lv])}</div>
         <div style="margin:5px 0 2px;">${uiBar(lv / 2, '#e6c34a')}</div>
-        <div style="font-size:10px;color:#9fb3a8;">${f.looks[lv]}</div>
+        <div style="font-size:12px;color:#b9cabf;">${f.looks[lv]}</div>
       </div>${btn}</div>`;
   }).join('');
 }
@@ -15993,34 +15993,34 @@ function updateBuildingPanel(){
   }
   for(let c = PLOT_LAND.minCol; c <= PLOT_LAND.maxCol; c++) plotCells += c === Math.floor(-PLOT_X0 / PLOT) ? '<div title="Entrance" style="height:4px;margin:0 2px;background:#e6c34a;border-radius:1px;"></div>' : '<div></div>';
   const plotMap = `<div style="display:grid;grid-template-columns:repeat(${nCols},1fr);gap:2px;max-width:300px;margin:0 auto;">${plotCells}</div>
-    <div style="font-size:11px;color:#cfd9d0;margin-top:6px;text-align:center;">${plotsOwned.size}/${PLOT_CAP} plots · ${full ? 'All the land you can own' : `Next plot: <b style="color:#e6c34a;">$${price.toLocaleString()}</b>`}</div>
-    <p style="color:#9fb3a8;font-size:11px;margin:4px 0 0;">Each plot is ${PLOT} x ${PLOT} m. Click a gold plot next to your floor to buy it; each one costs a little more than the last. The upper floor grows with it.</p>`;
+    <div style="font-size:12px;color:#cfd9d0;margin-top:6px;text-align:center;">${plotsOwned.size}/${PLOT_CAP} plots · ${full ? 'All the land you can own' : `Next plot: <b style="color:#e6c34a;">$${price.toLocaleString()}</b>`}</div>
+    <p style="color:#b9cabf;font-size:12px;margin:4px 0 0;">Each plot is ${PLOT} x ${PLOT} m. Click a gold plot next to your floor to buy it; each one costs a little more than the last. The upper floor grows with it.</p>`;
   const wp = Object.entries(WALLPAPERS).map(([key, w])=>{
     const cur = key === wallpaperKey;
     const tex = w.pattern ? `background:${w.color};` : `background:${w.color};`;
     const off = cur || cash < w.cost;
     return `<button class="hotbarSlot bpWall" data-key="${key}" ${off?'disabled':''} style="${cur?'border-color:#e6c34a;':''}${off&&!cur?'opacity:.45;':''}text-align:left;">
       <div style="height:34px;border-radius:4px;margin-bottom:4px;${tex}border:1px solid #c9a227;"></div>
-      ${w.name}<br><span style="font-size:10px;color:#cfd9d0;">${cur ? 'Current' : (w.cost ? '$' + w.cost : 'Free')}</span></button>`;
+      ${w.name}<br><span style="font-size:12px;color:#cfd9d0;">${cur ? 'Current' : (w.cost ? '$' + w.cost : 'Free')}</span></button>`;
   }).join('');
   const walls = machines.filter(m => m.type === 'wall').length;
   const stars = computeCasinoStars().categories.find(c => c.name === 'Architecture');
   buildingPanelEl.innerHTML = `
     ${panelHeadHtml('Building', 'buildingClose')}
-    <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Shape your casino. Bigger floors, better walls and a bigger lot all raise your Architecture stars (see Stats). Walk out the front door to see your parking lot.</p>
+    <p style="color:#b9cabf;font-size:12px;margin:0 0 8px 0;">Shape your casino. Bigger floors, better walls and a bigger lot all raise your Architecture stars (see Stats). Walk out the front door to see your parking lot.</p>
     <div style="margin-bottom:6px;">Floor: <b>${floorArea().toLocaleString()} m&sup2;</b> · Interior walls: <b>${walls}</b> · Architecture: <b style="color:#e6c34a;">${starString(stars.stars)}</b></div>
-    <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 4px;" title="Your casino opens plain. Each upgrade also lifts your Architecture stars.">Finishes</div>
+    <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 4px;" title="Your casino opens plain. Each upgrade also lifts your Architecture stars.">Finishes</div>
     ${finishCards()}
-    <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Land</div>
+    <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Land</div>
     ${plotMap}
-    <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Wallpaper</div>
+    <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Wallpaper</div>
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">${wp}</div>
-    <p style="color:#9fb3a8;font-size:11px;margin:6px 0 0;">Interior walls (Build tab, Decor) use the same wallpaper.</p>
-    <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Upper floor</div>
+    <p style="color:#b9cabf;font-size:12px;margin:6px 0 0;">Interior walls (Build tab, Decor) use the same wallpaper.</p>
+    <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Upper floor</div>
     ${upperBuilt
       ? '<p style="margin:0;color:#cfd9d0;">Built. Place <b>Staircases</b> from the Build tab (Decor section, both ends need room) to connect the floors; every machine works upstairs too. Dealers and waiters stay on the ground floor.</p>'
       : `<button class="hotbarSlot" id="bpUpper" style="width:100%;" ${cash < UPPER_FLOOR_COST ? 'disabled' : ''}>Build an upper floor ($${UPPER_FLOOR_COST.toLocaleString()})</button>`}
-    <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Parking lot</div>
+    <div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Parking lot</div>
     <button class="hotbarSlot" id="bpParking" style="width:100%;" ${cash < parkingUpgradeCost ? 'disabled style="width:100%;opacity:.45;"' : ''}>Expand parking: ${parkingCapacity} &rarr; ${parkingCapacity + 5} spots ($${commas(parkingUpgradeCost)})</button>`;
   buildingPanelEl.querySelectorAll('.bpPlot').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(buyPlot(+b.dataset.c, +b.dataset.r)) updateBuildingPanel(); }));
   buildingPanelEl.querySelectorAll('.bpFinish').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(buyFinish(b.dataset.row)) updateBuildingPanel(); }));
@@ -16077,10 +16077,10 @@ function openRegularProfile(id){
   updateRegularsPanel();
 }
 function compButtons(e){
-  if(e.compDay === currentDay) return '<span style="color:#9fb3a8;font-size:10px;align-self:center;">Comped today</span>';
+  if(e.compDay === currentDay) return '<span style="color:#b9cabf;font-size:12px;align-self:center;">Comped today</span>';
   return COMPS.map(c=>{
     const off = cash < c.cost;
-    return `<button class="hotbarSlot compBtn" data-id="${e.id}" data-key="${c.key}" title="${c.note}" style="font-size:10px;padding:4px 6px;min-width:0;${off?'opacity:.4;':''}" ${off?'disabled':''}>${c.name} $${commas(c.cost)}</button>`;
+    return `<button class="hotbarSlot compBtn" data-id="${e.id}" data-key="${c.key}" title="${c.note}" style="font-size:12px;padding:4px 6px;min-width:0;${off?'opacity:.4;':''}" ${off?'disabled':''}>${c.name} $${commas(c.cost)}</button>`;
   }).join('');
 }
 function updateRegularsPanel(){
@@ -16096,29 +16096,29 @@ function updateRegularsPanel(){
         <img src="${avatarURL(e.look, 96)}" width="96" height="96" style="border-radius:50%;border:2px solid ${col};">
         <div style="flex:1 1 220px;">
           <div style="font-size:18px;color:#e6c34a;">${e.name} <span style="color:${col};font-size:12px;">${tier}</span></div>
-          <div style="font-size:11px;color:#9fb3a8;" title="${(ARCHETYPES[e.archetype]||{}).desc||''}">${(ARCHETYPES[e.archetype]||{}).name || ''}</div>
+          <div style="font-size:12px;color:#b9cabf;" title="${(ARCHETYPES[e.archetype]||{}).desc||''}">${(ARCHETYPES[e.archetype]||{}).name || ''}</div>
           <div style="margin:6px 0;">${netBadge(net, true)}</div>
-          <div style="font-size:11px;color:#9fb3a8;">${npc ? '<span style="color:#8fd6a8;">Here now</span>' + (npc.machine ? ' at ' + (npc.machine.nick || npc.machine.name) : '') + ` (${npc.net >= 0 ? 'up' : 'down'} $${commas(Math.abs(Math.round(npc.net)))} this visit)` : (e.lastDay >= currentDay ? 'Left today' : 'Last seen day ' + e.lastDay)}</div>
+          <div style="font-size:12px;color:#b9cabf;">${npc ? '<span style="color:#8fd6a8;">Here now</span>' + (npc.machine ? ' at ' + (npc.machine.nick || npc.machine.name) : '') + ` (${npc.net >= 0 ? 'up' : 'down'} $${commas(Math.abs(Math.round(npc.net)))} this visit)` : (e.lastDay >= currentDay ? 'Left today' : 'Last seen day ' + e.lastDay)}</div>
         </div>
       </div>
       <div style="height:6px;background:#0d1a14;border-radius:3px;margin:10px 0 2px;"><div style="height:6px;width:${Math.round(e.affinity)}%;background:${col};border-radius:3px;"></div></div>
-      <div style="font-size:10px;color:#9fb3a8;margin-bottom:8px;">Loyalty ${Math.round(e.affinity)}/100</div>
+      <div style="font-size:12px;color:#b9cabf;margin-bottom:8px;">Loyalty ${Math.round(e.affinity)}/100</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;font-size:12px;">
         <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:8px;">Visits<br><b style="font-size:16px;">${e.visits}</b></div>
         <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:8px;">Won off them<br><b style="font-size:16px;color:${e.net>=0?'#8fd6a8':'#e08a8a'};">${moneyStr(e.net)}</b></div>
-        <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:8px;">Comps &amp; vouchers<br><b style="font-size:16px;color:#e08a8a;">-$${Math.round(e.compSpend||0).toLocaleString()}</b> <span style="font-size:10px;color:#9fb3a8;">(${e.comps||0})</span></div>
+        <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:8px;">Comps &amp; vouchers<br><b style="font-size:16px;color:#e08a8a;">-$${Math.round(e.compSpend||0).toLocaleString()}</b> <span style="font-size:12px;color:#b9cabf;">(${e.comps||0})</span></div>
         <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:8px;">Wallet<br><b style="font-size:16px;">about $${Math.round(e.wallet).toLocaleString()}</b></div>
       </div>
-      <div style="margin:10px 0 4px;color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Favourite games</div>
-      <div style="font-size:12px;">${favs.length ? favs.map(([k,v])=>`${k} <span style="color:#9fb3a8;">(${fmtMoney(v)} bet)</span>`).join(' · ') : '<span style="color:#9fb3a8;">still finding their feet</span>'}</div>
-      <div style="margin:12px 0 4px;color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;">In their own words</div>
+      <div style="margin:10px 0 4px;color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;">Favourite games</div>
+      <div style="font-size:12px;">${favs.length ? favs.map(([k,v])=>`${k} <span style="color:#b9cabf;">(${fmtMoney(v)} bet)</span>`).join(' · ') : '<span style="color:#b9cabf;">still finding their feet</span>'}</div>
+      <div style="margin:12px 0 4px;color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;">In their own words</div>
       <div style="font-size:12px;font-style:italic;color:#cfd9d0;">
-        ${[e.memory ? `"${e.memory.text}" <span style="color:#6b8078;font-style:normal;font-size:10px;">(day ${e.memory.day})</span>` : null,
+        ${[e.memory ? `"${e.memory.text}" <span style="color:#6b8078;font-style:normal;font-size:12px;">(day ${e.memory.day})</span>` : null,
            favs.length ? `"I keep coming back for ${favs[0][0]}."` : null]
           .filter(Boolean).map(l => `<div style="margin-bottom:3px;">${l}</div>`).join('')
-          || '<span style="color:#9fb3a8;font-style:normal;">Nothing notable yet, still getting to know the place.</span>'}
+          || '<span style="color:#b9cabf;font-style:normal;">Nothing notable yet, still getting to know the place.</span>'}
       </div>
-      <div style="margin:12px 0 4px;color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Keep them sweet</div>
+      <div style="margin:12px 0 4px;color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;">Keep them sweet</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">${compButtons(e)}</div>`;
   } else {
     const list = regularPool.slice().sort((a,b)=>{
@@ -16132,40 +16132,40 @@ function updateRegularsPanel(){
       const [tier, col] = affinityTier(e.affinity), net = regularNet(e), good = net >= 0;
       const fav = Object.entries(e.fav).sort((a,b)=>b[1]-a[1])[0];
       const npc = e.onFloor ? npcs.find(n => n.rid === e.id) : null;
-      const status = npc ? `<span style="color:#8fd6a8;">Here now</span>${npc.machine ? ' at ' + (npc.machine.nick || npc.machine.name) : ''}` : `<span style="color:#9fb3a8;">${e.lastDay >= currentDay ? 'Left today' : 'Last seen day ' + e.lastDay}</span>`;
+      const status = npc ? `<span style="color:#8fd6a8;">Here now</span>${npc.machine ? ' at ' + (npc.machine.nick || npc.machine.name) : ''}` : `<span style="color:#b9cabf;">${e.lastDay >= currentDay ? 'Left today' : 'Last seen day ' + e.lastDay}</span>`;
       return `<div class="regRow" data-id="${e.id}" style="display:grid;grid-template-columns:52px minmax(120px,1fr) 56px 150px 1.4fr;gap:10px;align-items:center;padding:7px 8px;margin-top:4px;border-radius:6px;cursor:pointer;background:${good?'rgba(60,140,90,0.10)':'rgba(180,60,60,0.10)'};border-left:4px solid ${good?'#3fae6a':'#c94a4a'};">
         <img src="${avatarURL(e.look, 52)}" width="46" height="46" style="border-radius:50%;border:2px solid ${col};">
-        <div><b style="font-size:13px;">${e.name}</b> <span style="color:${col};font-size:10px;">${tier}</span><div style="font-size:10px;">${status}</div>
-          <div style="font-size:10px;color:#9fb3a8;">${e.visits} visit${e.visits===1?'':'s'} · likes ${fav ? fav[0] : '-'}</div></div>
+        <div><b style="font-size:13px;">${e.name}</b> <span style="color:${col};font-size:12px;">${tier}</span><div style="font-size:12px;">${status}</div>
+          <div style="font-size:12px;color:#b9cabf;">${e.visits} visit${e.visits===1?'':'s'} · likes ${fav ? fav[0] : '-'}</div></div>
         <div title="Loyalty ${Math.round(e.affinity)}/100"><div style="height:6px;background:#0d1a14;border-radius:3px;overflow:hidden;"><div style="height:6px;width:${Math.round(e.affinity)}%;background:${loyaltyBarColor(e.affinity)};border-radius:3px;"></div></div></div>
-        <div style="text-align:center;">${netBadge(net)}<div style="font-size:9px;color:#9fb3a8;margin-top:2px;">house ${moneyStr(e.net)} · comps -$${commas(Math.round(e.compSpend||0))}</div></div>
+        <div style="text-align:center;">${netBadge(net)}<div style="font-size:12px;color:#b9cabf;margin-top:2px;">house ${moneyStr(e.net)} · comps -$${commas(Math.round(e.compSpend||0))}</div></div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">${compButtons(e)}</div>
       </div>`;
     }).join('');
-    const sortBtn = (k, label)=> `<button class="hotbarSlot regSort" data-k="${k}" style="font-size:10px;padding:3px 8px;${regularsSort===k?'border-color:#e6c34a;color:#e6c34a;':''}">${label}</button>`;
+    const sortBtn = (k, label)=> `<button class="hotbarSlot regSort" data-k="${k}" style="font-size:12px;padding:3px 8px;${regularsSort===k?'border-color:#e6c34a;color:#e6c34a;':''}">${label}</button>`;
     html = `
       ${panelHeadHtml('Regulars', 'regularsClose')}
-      <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Guests who leave a night happy are remembered by name and come back. Click one for their profile, or click them on the floor. Comp them (one per regular per day) to boost loyalty; cheat them and they cool off and drift away. Your regular count is capped at about a fifth of your parking.</p>
+      <p style="color:#b9cabf;font-size:12px;margin:0 0 8px 0;">Guests who leave a night happy are remembered by name and come back. Click one for their profile, or click them on the floor. Comp them (one per regular per day) to boost loyalty; cheat them and they cool off and drift away. Your regular count is capped at about a fifth of your parking.</p>
       <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;align-items:center;">
         <span><b>${list.length}</b> / ${maxRegulars()} regulars</span><span>${here} on the floor now</span>
         <span>Net from regulars (after comps): ${netBadge(total)}</span>
         <span style="margin-left:auto;display:flex;gap:4px;align-items:center;">Sort ${sortBtn('profit','Profit')}${sortBtn('loyalty','Loyalty')}${sortBtn('visits','Visits')}</span>
       </div>
       ${officeOn('relationsoffice') ? `
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 8px;margin-bottom:6px;background:rgba(0,0,0,0.2);border-radius:6px;font-size:11px;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 8px;margin-bottom:6px;background:rgba(0,0,0,0.2);border-radius:6px;font-size:12px;">
         <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="autoCompToggle" ${autoCompEnabled?'checked':''}> Automated Comping</label>
         <label style="display:flex;align-items:center;gap:6px;" title="Keeps every regular below top loyalty topped up with a free drink every third day, so they keep dropping in on their own and betting bigger."><input type="checkbox" id="autoCompSmart" ${autoCompSmart?'checked':''}> Smart</label>
-        <label style="display:flex;align-items:center;gap:6px;color:#9fb3a8;flex:1 1 180px;">Comp below
+        <label style="display:flex;align-items:center;gap:6px;color:#b9cabf;flex:1 1 180px;">Comp below
           <input type="range" id="autoCompThreshold" min="0" max="100" step="5" value="${autoCompThreshold}" style="flex:1;" ${autoCompSmart?'disabled':''}>
           <span id="autoCompThresholdVal" style="min-width:26px;text-align:right;">${autoCompSmart ? 'auto' : autoCompThreshold}</span> loyalty
         </label>
-        <label style="display:flex;align-items:center;gap:6px;color:#9fb3a8;flex:1 1 180px;">Daily budget
+        <label style="display:flex;align-items:center;gap:6px;color:#b9cabf;flex:1 1 180px;">Daily budget
           <input type="range" id="autoCompBudget" min="0" max="${AUTO_BUDGET_MAX}" step="25" value="${autoCompBudget}" style="flex:1;" ${autoCompSmart?'disabled':''}>
           <span id="autoCompBudgetVal" style="min-width:48px;text-align:right;">${autoCompSmart ? 'auto' : '$'+autoCompBudget}</span>
         </label>
-        <span id="autoCompSpentLabel" style="color:#9fb3a8;">spent today: $${commas(Math.round(autoCompSpentToday))}${autoCompSmart ? '' : ' / $'+autoCompBudget}</span>
-      </div>` : `<div style="color:#9fb3a8;font-size:10px;margin-bottom:6px;">${officeHint('relationsoffice')}</div>`}
-      ${rows || '<p style="color:#9fb3a8;">No regulars yet. Give guests a fair game and a good night. The ones who leave happy will start showing up here.</p>'}`;
+        <span id="autoCompSpentLabel" style="color:#b9cabf;">spent today: $${commas(Math.round(autoCompSpentToday))}${autoCompSmart ? '' : ' / $'+autoCompBudget}</span>
+      </div>` : `<div style="color:#b9cabf;font-size:12px;margin-bottom:6px;">${officeHint('relationsoffice')}</div>`}
+      ${rows || '<p style="color:#b9cabf;">No regulars yet. Give guests a fair game and a good night. The ones who leave happy will start showing up here.</p>'}`;
   }
   regularsPanelEl.innerHTML = html;
   regularsPanelEl.querySelectorAll('.compBtn').forEach(b=>{
@@ -16227,18 +16227,18 @@ function evIcon(key, size){
 function updateEventsPanel(){
   const scroll = eventsPanelEl.scrollTop;
   const money = v => (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString();
-  const sh = t => `<div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">${t}</div>`;
+  const sh = t => `<div style="color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">${t}</div>`;
   const hh = hourLabel;
-  const chip = (l, v) => `<span style="display:inline-block;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,0.28);border:1px solid #2a4a3c;font-size:11px;white-space:nowrap;"><span style="color:#9fb3a8;">${l}</span> <b>${v}</b></span>`;
+  const chip = (l, v) => `<span style="display:inline-block;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,0.28);border:1px solid #2a4a3c;font-size:12px;white-space:nowrap;"><span style="color:#b9cabf;">${l}</span> <b>${v}</b></span>`;
   const bar = (f, col, h) => `<div style="height:${h || 6}px;background:#0d1a14;border-radius:3px;overflow:hidden;"><div style="height:100%;width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%;background:${col};border-radius:3px;"></div></div>`;
-  const tile = t => `<div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:7px 9px;"><div style="color:#9fb3a8;font-size:10px;">${t.l}</div><b style="font-size:16px;color:${t.c || 'inherit'};">${t.v}</b>${t.s ? ` <span style="color:#9fb3a8;font-size:10px;">${t.s}</span>` : ''}</div>`;
+  const tile = t => `<div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:7px 9px;"><div style="color:#b9cabf;font-size:12px;">${t.l}</div><b style="font-size:16px;color:${t.c || 'inherit'};">${t.v}</b>${t.s ? ` <span style="color:#b9cabf;font-size:12px;">${t.s}</span>` : ''}</div>`;
   let html = `${panelHeadHtml('Events', 'eventsClose')}
-    <p style="color:#9fb3a8;font-size:11px;margin:0 0 6px 0;">Book a night. The fee is paid when you book; cancel and half comes back.</p>`;
+    <p style="color:#b9cabf;font-size:12px;margin:0 0 6px 0;">Book a night. The fee is paid when you book; cancel and half comes back.</p>`;
   if(eventActive){
     const ev = eventActive, def = EVENTS[ev.key], len = evLen(def), left = Math.max(0, Math.ceil((len - ev.t) / len * def.maxHours * 60));
     html += `<div style="padding:10px 12px;margin:6px 0;border-radius:6px;background:rgba(201,162,39,0.14);border:1px solid #c9a227;">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">${evIcon(ev.key)}
-        <div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;"><b style="color:#e6c34a;font-size:14px;">LIVE: ${def.name}</b><span style="font-size:11px;">${Math.floor(left / 60)}h ${left % 60}m left</span></div>
+        <div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;"><b style="color:#e6c34a;font-size:14px;">LIVE: ${def.name}</b><span style="font-size:12px;">${Math.floor(left / 60)}h ${left % 60}m left</span></div>
         <div style="margin-top:5px;">${bar(ev.t / len, '#e6c34a')}</div></div></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;">${def.liveStats(ev).map(tile).join('')}</div></div>`;
   }
@@ -16247,8 +16247,8 @@ function updateEventsPanel(){
     const rg = def.regHtml ? def.regHtml() : '';
     html += `<div style="padding:8px 12px;margin:6px 0;border-radius:6px;background:rgba(60,140,90,0.14);border:1px solid #3fae6a;">
       <div style="display:flex;align-items:center;gap:10px;">${evIcon(b.key, 32)}
-        <span style="flex:1;min-width:0;"><b>${def.name}</b><br><span style="font-size:11px;color:#cfd9d0;">Booked for <b>Day ${b.day}</b> (${weekday(b.day).name}) &middot; fee ${money(b.fee)} paid</span></span>
-        <button id="evCancel" class="hotbarSlot" style="font-size:11px;">Cancel (refund ${money(Math.round(b.fee / 2))})</button></div>
+        <span style="flex:1;min-width:0;"><b>${def.name}</b><br><span style="font-size:12px;color:#cfd9d0;">Booked for <b>Day ${b.day}</b> (${weekday(b.day).name}) &middot; fee ${money(b.fee)} paid</span></span>
+        <button id="evCancel" class="hotbarSlot" style="font-size:12px;">Cancel (refund ${money(Math.round(b.fee / 2))})</button></div>
       ${rg ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid #2a4a3c;font-size:12px;">${rg} &middot; sit at a Hold'em table to enter yourself</div>` : ''}</div>`;
   }
   html += sh('Available events');
@@ -16258,33 +16258,33 @@ function updateEventsPanel(){
     const locked = !!(def.unlockRevenue && lifetimeRevenue() < def.unlockRevenue);
     const open = evOpen.has(key), okN = rows.filter(r => r.ok).length;
     const rcol = ready >= 0.75 ? '#8fd6a8' : ready >= 0.5 ? '#e6c34a' : '#e08a8a';
-    const line = r => `<div style="font-size:11px;margin-top:3px;"><span style="color:${r.ok ? '#8fd6a8' : '#e08a8a'};font-weight:bold;">${r.ok ? '&#10003;' : '&#10007;'}</span> ${r.label}${r.required ? ' <span style="color:#9fb3a8;font-size:10px;">(required)</span>' : ''}</div>`;
+    const line = r => `<div style="font-size:12px;margin-top:3px;"><span style="color:${r.ok ? '#8fd6a8' : '#e08a8a'};font-weight:bold;">${r.ok ? '&#10003;' : '&#10007;'}</span> ${r.label}${r.required ? ' <span style="color:#b9cabf;font-size:12px;">(required)</span>' : ''}</div>`;
     const btns = [1, 2, 3].map(n => {
       const d = currentDay + n;
       const why = locked ? 'Unlocks at $' + def.unlockRevenue.toLocaleString() + ' lifetime revenue' : reqFail ? def.venueText : busy ? 'Another event is booked or running' : d < until ? 'Available Day ' + until : cash < def.cost ? 'Not enough cash' : '';
-      return `<button class="hotbarSlot evBook" data-k="${key}" data-d="${d}" style="font-size:11px;${why ? 'opacity:.4;' : ''}" ${why ? 'disabled' : ''} title="${why || weekday(d).name}">Day ${d}<br><span style="font-size:10px;color:#cfd9d0;">${weekday(d).name}</span></button>`;
+      return `<button class="hotbarSlot evBook" data-k="${key}" data-d="${d}" style="font-size:12px;${why ? 'opacity:.4;' : ''}" ${why ? 'disabled' : ''} title="${why || weekday(d).name}">Day ${d}<br><span style="font-size:12px;color:#cfd9d0;">${weekday(d).name}</span></button>`;
     }).join('');
     html += `<div style="padding:10px 12px;margin-top:6px;border-radius:6px;background:rgba(0,0,0,0.22);border:1px solid #2a4a3c;">
       <div style="display:flex;gap:10px;align-items:center;${locked ? 'opacity:.55;' : ''}">${evIcon(key)}
         <div style="flex:1;min-width:0;"><b style="font-size:14px;color:#e6c34a;">${def.name}</b>
           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">${chip('Fee', money(def.cost))}${chip('Hours', hh(def.startHour) + ' to ' + hh(def.startHour + def.maxHours))}${chip('Every', def.cooldownDays + ' days')}</div></div>
-        <button class="hotbarSlot evMore" data-k="${key}" style="font-size:11px;">${open ? 'Less' : 'Details'}</button></div>
+        <button class="hotbarSlot evMore" data-k="${key}" style="font-size:12px;">${open ? 'Less' : 'Details'}</button></div>
       ${locked ? `<div style="color:#e6c34a;font-size:12px;margin-top:8px;">${icn('lock')}Unlocks at $${def.unlockRevenue.toLocaleString()} lifetime revenue</div>` : `
-      <div style="display:grid;grid-template-columns:70px 1fr 96px;gap:8px;align-items:center;margin-top:9px;font-size:11px;"><span style="color:#9fb3a8;">Readiness</span>${bar(ready, rcol, 8)}<span style="text-align:right;"><b style="color:${rcol};font-size:13px;">${Math.round(ready * 100)}%</b> <span style="color:#9fb3a8;font-size:10px;">${okN} of ${rows.length}</span></span></div>
+      <div style="display:grid;grid-template-columns:70px 1fr 96px;gap:8px;align-items:center;margin-top:9px;font-size:12px;"><span style="color:#b9cabf;">Readiness</span>${bar(ready, rcol, 8)}<span style="text-align:right;"><b style="color:${rcol};font-size:13px;">${Math.round(ready * 100)}%</b> <span style="color:#b9cabf;font-size:12px;">${okN} of ${rows.length}</span></span></div>
       ${open ? '' : rows.filter(r => r.required && !r.ok).map(line).join('')}`}
       ${open ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #2a4a3c;">
-        <div style="color:#9fb3a8;font-size:11px;">${def.timesText}</div>
-        <div style="color:#cfd9d0;font-size:11px;margin:4px 0 6px;">${def.desc}</div>
+        <div style="color:#b9cabf;font-size:12px;">${def.timesText}</div>
+        <div style="color:#cfd9d0;font-size:12px;margin:4px 0 6px;">${def.desc}</div>
         ${rows.map(line).join('')}
-        <div style="color:#9fb3a8;font-size:10px;margin-top:4px;">Better readiness means a bigger turnout and better reviews.</div></div>` : ''}
-      ${locked ? '' : `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;align-items:center;"><span style="color:#9fb3a8;font-size:11px;">Book for</span>${btns}${(until > currentDay + 1 && !busy) ? `<span style="color:#9fb3a8;font-size:10px;">available Day ${until}</span>` : ''}</div>`}</div>`;
+        <div style="color:#b9cabf;font-size:12px;margin-top:4px;">Better readiness means a bigger turnout and better reviews.</div></div>` : ''}
+      ${locked ? '' : `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;align-items:center;"><span style="color:#b9cabf;font-size:12px;">Book for</span>${btns}${(until > currentDay + 1 && !busy) ? `<span style="color:#b9cabf;font-size:12px;">available Day ${until}</span>` : ''}</div>`}</div>`;
   });
   html += sh('Past events');
-  if(!eventHistory.length) html += '<div style="color:#9fb3a8;font-size:11px;">Nothing yet.</div>';
+  if(!eventHistory.length) html += '<div style="color:#b9cabf;font-size:12px;">Nothing yet.</div>';
   else {
     const g = 'display:grid;grid-template-columns:44px 1.2fr 1.2fr 56px 80px 70px 70px 80px;gap:6px;align-items:center;';
-    html += `<div style="${g}color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;"><span>Day</span><span>Event</span><span>Review</span><span>Seats / Tickets</span><span>Takings</span><span>Drinks</span><span>Fee</span><span>Net</span></div>`;
-    html += eventHistory.map(h => `<div style="${g}padding:3px 0;border-top:1px solid #2a4a3c;font-size:11px;"><span>${h.day}</span><span>${h.name}</span><span style="color:${String(h.review).startsWith('rave') ? '#e6c34a' : String(h.review).startsWith('bad') ? '#e08a8a' : '#cfd9d0'};">${h.review}</span><span>${h.tickets}</span><span style="color:${h.ticketMoney < 0 ? '#e08a8a' : 'inherit'};">${money(h.ticketMoney)}</span><span>${money(h.drinks)}</span><span>${money(-h.fee)}</span><span style="color:${h.net >= 0 ? '#8fd6a8' : '#e08a8a'};font-weight:bold;">${money(h.net)}</span></div>`).join('');
+    html += `<div style="${g}color:#b9cabf;font-size:12px;letter-spacing:1px;text-transform:uppercase;"><span>Day</span><span>Event</span><span>Review</span><span>Seats / Tickets</span><span>Takings</span><span>Drinks</span><span>Fee</span><span>Net</span></div>`;
+    html += eventHistory.map(h => `<div style="${g}padding:3px 0;border-top:1px solid #2a4a3c;font-size:12px;"><span>${h.day}</span><span>${h.name}</span><span style="color:${String(h.review).startsWith('rave') ? '#e6c34a' : String(h.review).startsWith('bad') ? '#e08a8a' : '#cfd9d0'};">${h.review}</span><span>${h.tickets}</span><span style="color:${h.ticketMoney < 0 ? '#e08a8a' : 'inherit'};">${money(h.ticketMoney)}</span><span>${money(h.drinks)}</span><span>${money(-h.fee)}</span><span style="color:${h.net >= 0 ? '#8fd6a8' : '#e08a8a'};font-weight:bold;">${money(h.net)}</span></div>`).join('');
   }
     eventsPanelEl.innerHTML = html;
   eventsPanelEl.querySelectorAll('.evMore').forEach(b => b.addEventListener('click', (ev)=>{ ev.stopPropagation(); const k = b.dataset.k; if(evOpen.has(k)) evOpen.delete(k); else evOpen.add(k); updateEventsPanel(); }));
@@ -16400,12 +16400,12 @@ document.getElementById('devToggleLabels').addEventListener('click', (e)=>{
 });
 document.getElementById('devTriggerInspection').addEventListener('click', (e)=>{
   e.stopPropagation();
-  if(inspector) logEvent('An inspector is already on the floor', '#9fb3a8');
-  else if(!spawnInspector()) logEvent('No gambling machines to inspect', '#9fb3a8');
+  if(inspector) logEvent('An inspector is already on the floor', '#b9cabf');
+  else if(!spawnInspector()) logEvent('No gambling machines to inspect', '#b9cabf');
 });
 document.getElementById('devRandomEvent').addEventListener('click', (e)=>{
   e.stopPropagation();
-  if(!triggerRandomEvent()) logEvent('No random event could fire right now', '#9fb3a8');
+  if(!triggerRandomEvent()) logEvent('No random event could fire right now', '#b9cabf');
 });
 document.getElementById('devDebt').addEventListener('click', (e)=>{ e.stopPropagation(); addCash(-3000 - cash); });
 
@@ -16792,7 +16792,7 @@ function updateMinimap(dt){
   c.fillStyle = onThis ? '#4dd0ff' : 'rgba(77,208,255,0.15)'; c.fill(); c.strokeStyle = '#4dd0ff'; c.lineWidth = 1.5; c.stroke();
   c.restore();
   const names = ['Ground floor', 'Upper floor'];
-  minimapLabel.innerHTML = `<span>${names[floor]}${minimapPin === null ? ' (following you)' : ' (pinned)'}</span><span style="color:#9fb3a8;">N floor · M hide</span>`;
+  minimapLabel.innerHTML = `<span>${names[floor]}${minimapPin === null ? ' (following you)' : ' (pinned)'}</span><span style="color:#b9cabf;">N floor · M hide</span>`;
 }
 window.addEventListener('keydown', (e)=>{
   if(managerCameraLock) return;
@@ -16887,7 +16887,7 @@ function updateChecklist(){
   checklistEl.innerHTML = `<div style="color:#e6c34a;margin-bottom:3px;">Getting started (${done}/${FIRST_STEPS.length})</div>` +
     FIRST_STEPS.map(s=>{
       const ok = s.done(), lk = !ok && s.lockedText && s.lockedText();
-      return `<div style="opacity:${ok ? 0.5 : lk ? 0.6 : 1};">${ok ? '<span style="color:#8fd6a8;">&#10003;</span>' : lk ? icn('lock') : '<span style="color:#9fb3a8;">&#9675;</span>'} <span style="${ok ? 'text-decoration:line-through;' : ''}">${lk || s.text}</span></div>`;
+      return `<div style="opacity:${ok ? 0.5 : lk ? 0.6 : 1};">${ok ? '<span style="color:#8fd6a8;">&#10003;</span>' : lk ? icn('lock') : '<span style="color:#b9cabf;">&#9675;</span>'} <span style="${ok ? 'text-decoration:line-through;' : ''}">${lk || s.text}</span></div>`;
     }).join('') +
     `<div id="checklistHide" style="color:#9fb3a8;font-size:10px;margin-top:4px;cursor:pointer;text-align:right;">hide this</div>`;
   const h = document.getElementById('checklistHide');
@@ -17309,7 +17309,7 @@ function benchDrawStrip(cv, r){
   ['entrance', 'walk down the middle', 'back corner'].forEach((nm, i)=>{
     g.fillStyle = i % 2 ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.09)';
     g.fillRect(X(i * 10000), padT, X((i + 1) * 10000) - X(i * 10000), plotH);
-    g.fillStyle = '#9fb3a8'; g.font = '10px sans-serif'; g.textAlign = 'left';
+    g.fillStyle = '#b9cabf'; g.font = '10px sans-serif'; g.textAlign = 'left';
     g.fillText(nm, X(i * 10000) + 4, 10);
   });
   [[1000/60, '#4fae6a', '16.7'], [1000/30, '#e0a040', '33']].forEach(([ms, col, txt])=>{
@@ -17329,7 +17329,7 @@ function benchShowResults(){
   BENCH.stop = true;
   document.getElementById('benchBanner').style.display = 'none';
   const res = BENCH.st.results;
-  const th = 'padding:3px 10px;text-align:right;color:#9fb3a8;font-weight:normal;border-bottom:1px solid #3a5a49;';
+  const th = 'padding:3px 10px;text-align:right;color:#b9cabf;font-weight:normal;border-bottom:1px solid #3a5a49;';
   const td = 'padding:3px 10px;text-align:right;';
   const cols = ['Casino','Avg fps','1% low fps','Longest ms','Over 33 ms','Over 50 ms','Draw calls','Triangles','Items','Guests','Staff'];
   let html = `<table style="border-collapse:collapse;"><tr>${cols.map((c, i) => `<th style="${th}${i ? '' : 'text-align:left;'}">${c}</th>`).join('')}</tr>`;
