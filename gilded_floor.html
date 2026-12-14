@@ -215,6 +215,7 @@
   #phoneScreen .psSub{ font-size:15px; line-height:1.5; color:#f0e6d2; opacity:0.88; margin:0 0 24px; }
   #phoneScreen .psBtn{ font:inherit; font-size:16px; font-weight:bold; letter-spacing:0.04em; color:#0f3d2e; background:#e6c34a; border:1px solid #c9a227; border-radius:8px; padding:12px 26px; min-height:46px; cursor:pointer; }
   #phoneScreen .psBtn:active{ background:#c9a227; }
+  #phoneScreen .psCredit{ position:absolute; left:0; right:0; bottom:max(16px, env(safe-area-inset-bottom)); text-align:center; color:#9fb3a8; font-size:11px; letter-spacing:0.32em; text-transform:uppercase; opacity:0.8; text-shadow:0 1px 8px #000, 0 0 3px #000; pointer-events:none; }
   #phoneScreen .psUrl{ margin:14px 0 0; font-size:13px; color:#f3d77a; word-break:break-all; user-select:text; -webkit-user-select:text; }
   @media (orientation:landscape) and (max-height:560px){   /* a phone on its side: the logo and icon on the left, the words on the right */
     #phoneScreen .psCard{ flex-direction:row; max-width:760px; gap:32px; text-align:left; align-items:center; justify-content:center; }
@@ -279,6 +280,7 @@
       <p class="psUrl" id="phoneLinkUrl" hidden></p>
     </div>
   </div>
+  <div class="psCredit">A game by cubicobelus</div>
 </div>
 <div id="showreelFade"></div>
 <div id="showreelCap"></div>
