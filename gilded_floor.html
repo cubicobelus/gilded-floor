@@ -391,7 +391,7 @@
   <div style="font-size:10px;color:#9db8a8;margin:0 0 8px;line-height:1.35;">Unlimited cash, everything unlocked, no bankruptcy. Switch it off and your real cash comes back.</div>
   <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;">Big spenders <span id="bigSpenderVal" style="color:#e6c34a;">8%</span></label>
   <input type="range" id="bigSpenderSlider" min="0" max="100" value="8" style="width:100%;">
-  <div style="font-size:10px;color:#9db8a8;margin:4px 0 12px;line-height:1.35;">How many of your guests are high rollers, out of everyone who walks in. Higher means more money, faster - an easier ride if you want one.</div>
+  <div style="font-size:10px;color:#9db8a8;margin:4px 0 12px;line-height:1.35;">How many of your guests are high rollers, out of everyone who walks in. Higher means more money, faster, an easier ride if you want one.</div>
 
   <div id="perfSection">
   <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Performance</div>
@@ -434,7 +434,7 @@
 </div>
 <style>body.photoMode #tipStack, body.photoMode #checklist, body.photoMode #saveGoal, body.photoMode #hud, body.photoMode #eventLog, body.photoMode #speedControls, body.photoMode #modeBtn, body.photoMode #settingsBtn, body.photoMode #helpBtn, body.photoMode #sideTabsLeft, body.photoMode #minimap, body.photoMode #hint, body.photoMode #slotStake, body.photoMode #unlockHint, body.photoMode #closedBanner, body.photoMode #debtBox, body.photoMode #sellProgress, body.photoMode #blackjackPrompt, body.photoMode #crosshair, body.photoMode #inspectorLabel, body.photoMode #unlockPopup, body.photoMode #brokenIndicator { display:none !important; }</style>
 <div id="crosshair" style="display:none;"></div>
-<div id="photoHint" style="display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9;color:#f0e6d2;background:rgba(10,14,12,0.55);border-radius:6px;padding:5px 14px;font-size:11px;letter-spacing:1px;">PHOTO MODE - WASD + Space/Ctrl to fly, P to exit</div>
+<div id="photoHint" style="display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9;color:#f0e6d2;background:rgba(10,14,12,0.55);border-radius:6px;padding:5px 14px;font-size:11px;letter-spacing:1px;">PHOTO MODE: WASD + Space/Ctrl to fly, P to exit</div>
 <div id="unlockPopup" style="display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);background:rgba(18,36,29,0.96);border:1px solid #c9a227;border-radius:8px;padding:10px 18px;color:#f0e6d2;font-size:13px;z-index:10;max-width:min(440px,88vw);text-align:center;box-shadow:0 4px 18px rgba(0,0,0,0.4);cursor:pointer;"><div id="unlockPopupText"></div><div style="font-size:9px;color:#9fb3a8;margin-top:3px;">click to dismiss</div></div>
 <div id="brokenIndicator" style="display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(58,16,16,0.92);border:1px solid #e08a8a;border-radius:6px;padding:5px 14px;color:#ff8a8a;font-size:12px;z-index:7;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,0.4);"></div>
 <div id="brokenArrow" style="display:none;position:fixed;z-index:7;color:#ff8a8a;font-size:26px;line-height:1;text-shadow:0 0 5px rgba(0,0,0,0.85),0 0 2px #000;pointer-events:none;">&#9650;</div>
@@ -829,7 +829,7 @@ function buyPlot(c, r){
   plotsOwned.add(plotKey(c, r)); syncRoomBounds();
   floorExpansions++;
   rebuildRoom();
-  logEvent(`Bought a plot of land - ${PLOT} x ${PLOT} m more floor (${plotsOwned.size}/${PLOT_CAP})`, '#8fd6a8');
+  logEvent(`Bought a plot of land: ${PLOT} x ${PLOT} m more floor (${plotsOwned.size}/${PLOT_CAP})`, '#8fd6a8');
   return true;
 }
 const EXPAND_LIMITS = { back: PLOT_LAND.rows - PLOT_START_ROWS, left: PLOT_START_C0 - PLOT_LAND.minCol, right: PLOT_LAND.maxCol - (PLOT_START_C0 + PLOT_START_COLS - 1) };
@@ -1394,7 +1394,7 @@ function buildUpperFloor(){
   spendOn(UPPER_FLOOR_COST);
   upperBuilt = true;
   buildRoomShell();
-  logEvent('Built an upper floor - place Staircases (Build tab, Decor) to reach it', '#8fd6a8');
+  logEvent('Built an upper floor: place Staircases (Build tab, Decor) to reach it', '#8fd6a8');
   return true;
 }
 
@@ -1794,7 +1794,7 @@ function updateHotelGuest(npc, dt){
         if(m && m.room && m.room.occupant === npc && !clubComps(npc).room){
           const rate = roomRate(m);
           addCash(-rate); ledger.rooms -= rate; m.room.revenue -= rate;
-          logEvent(`${npc.name} couldn't find a way to their room - refunded $${commas(rate)}`, '#e08a8a');
+          logEvent(`${npc.name} couldn't find a way to their room, refunded $${commas(rate)}`, '#e08a8a');
         }
         releaseRoom(npc);
         npc.state = 'wander'; npc.mesh.visible = true; if(npc.walletLabel) npc.walletLabel.visible = true;
@@ -2097,7 +2097,7 @@ function tryEnterRoom(){
   const inside = localToWorld(best, 0, T.d/2 - 1.4);
   player.pos.x = inside.x; player.pos.z = inside.z;
   playerInRoom = best;
-  logEvent('Stepped into the room - press F (or Q) to step back out', '#8fd6a8');
+  logEvent('Stepped into the room: press F (or Q) to step back out', '#8fd6a8');
   return true;
 }
 function leaveRoom(){
@@ -2132,7 +2132,7 @@ function updateHotelPanel(){
     const avg = rs.length ? Math.round(rs.reduce((s,m)=> s + roomRate(m), 0) / rs.length) : Math.round(T.rate * hotel.rateMult[t]);
     return `<div style="display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;margin-top:4px;"><span>${T.name}s <span style="color:#9fb3a8;">(${rs.length})</span></span>
       <input type="range" class="hRate" data-t="${t}" min="60" max="180" value="${Math.round(hotel.rateMult[t]*100)}" ${hotel.dynamic && officeOn('revmgr') ? 'disabled' : ''}>
-      <span style="text-align:right;">~$${commas(avg)}/night</span></div>`;
+      <span style="text-align:right;">about $${commas(avg)} a night</span></div>`;
   }).join('');
   // One line per room type (how many, how many taken, vacant or dirty, average stars and rate); the rooms
   // themselves open on demand, since a full hotel floor is dozens of near-identical rows.
@@ -2158,12 +2158,12 @@ function updateHotelPanel(){
       <div style="color:#e6c34a;">${starString(stars)}</div>
       <div><div style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:#0d1a14;">${seg(occ, '#e6c34a')}${seg(vac, '#8fd6a8')}${seg(dty, '#e08a8a')}</div>
         <div style="font-size:10px;color:#9fb3a8;margin-top:3px;"><span style="color:#e6c34a;">${occ} taken</span> &middot; <span style="color:#8fd6a8;">${vac} vacant</span>${dty ? ` &middot; <span style="color:#e08a8a;">${dty} dirty</span>` : ''}</div></div>
-      <div style="text-align:right;">~$${commas(Math.round(rs.reduce((a, x) => a + roomRate(x.m), 0) / n))} / night</div></div>
+      <div style="text-align:right;">about $${commas(Math.round(rs.reduce((a, x) => a + roomRate(x.m), 0) / n))} a night</div></div>
       ${open ? rs.map(x => roomRow(x.m, x.i)).join('') : ''}`;
   }).join('');
   hotelPanelEl.innerHTML = `
     ${panelHeadHtml('Hotel', 'hotelClose')}
-    <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Build a front desk and guest rooms on any floor. Guests check in, rest, then play bigger. <span title="Every room also brings visitors of its own (one per Standard Room, two per Deluxe, three and a half per Suite). Housekeepers turn rooms around; a clerk keeps the desk moving. Walk up to any vacant room and press F to step inside any time - re-furnishing it still needs the casino closed first." style="color:#e6c34a;cursor:help;">Hover for more.</span></p>
+    <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Build a front desk and guest rooms on any floor. Guests check in, rest, then play bigger. <span title="Every room also brings visitors of its own (one per Standard Room, two per Deluxe, three and a half per Suite). Housekeepers turn rooms around; a clerk keeps the desk moving. Walk up to any vacant room and press F to step inside any time. Re-furnishing it still needs the casino closed first." style="color:#e6c34a;cursor:help;">Hover for more.</span></p>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">${card('frontdesk')}${card('room_std')}${card('room_dlx')}${card('room_suite')}</div>
     <div style="margin:10px 0 4px;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;">
       <span>Rooms: <b>${rooms.length}</b> (${occupied} occupied${dirty ? ', ' + dirty + ' dirty' : ''})</span>
@@ -2188,7 +2188,7 @@ function updateHotelPanel(){
     <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 2px;">Rooms</div>
     ${roomRows || '<p style="color:#9fb3a8;">No rooms yet.</p>'}`;
   hotelPanelEl.querySelectorAll('.hSel').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); const k = b.dataset.key, on = buildType !== k; setBuildType(on ? k : null); hotelPanelEl.style.display = 'none'; if(on) requestPlay(); }));
-  hotelPanelEl.querySelectorAll('.hRate').forEach(s=> s.addEventListener('input', ()=>{ hotel.rateMult[s.dataset.t] = parseInt(s.value) / 100; s.parentElement.lastElementChild.textContent = '~$' + Math.round(ROOM_TIERS[s.dataset.t].rate * (parseInt(s.value)/100)) + '/night'; }));
+  hotelPanelEl.querySelectorAll('.hRate').forEach(s=> s.addEventListener('input', ()=>{ hotel.rateMult[s.dataset.t] = parseInt(s.value) / 100; s.parentElement.lastElementChild.textContent = 'about $' + Math.round(ROOM_TIERS[s.dataset.t].rate * (parseInt(s.value)/100)) + ' a night'; }));
   hotelPanelEl.querySelectorAll('.hGrp').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); const t = b.dataset.t; if(hotelRowsOpen.has(t)) hotelRowsOpen.delete(t); else hotelRowsOpen.add(t); updateHotelPanel(); }));
   hotelPanelEl.querySelectorAll('.hHire').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); hireStaff(b.dataset.k); updateHotelPanel(); }));
   hotelPanelEl.querySelectorAll('.hEdit').forEach(b=> b.addEventListener('click', (e)=>{
@@ -2225,7 +2225,7 @@ function updateRoomPanel(){
   }).join('');
   roomPanelEl.innerHTML = `
     <button id="rBack" class="hotbarSlot" style="margin-bottom:8px;">&larr; Hotel</button>
-    <h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:14px;">${T.name} - furnish</h3>
+    <h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:14px;">Furnish ${T.name}</h3>
     <div style="font-size:12px;margin-bottom:4px;">Quality <b style="color:#e6c34a;">${starString(roomStars(m))}</b> (${roomQuality(m).toFixed(1)}) · suggested rate <b>$${commas(Math.round(roomSuggestedRate(m)))}</b> / night</div>
     <p style="color:#9fb3a8;font-size:11px;margin:0;">You pay for each upgrade as you pick it; switching to something cheaper is free (no refund). Better rooms earn more, lift your hotel stars and help your reputation.</p>
     ${slots}
@@ -3078,24 +3078,24 @@ function departmentTable(L){
 // restroom, who walked past a machine because it looked rough. This collects those moments, weighs
 // them against how many guests you actually had, and turns the loudest ones into something to do.
 const GRIPES = {
-  noLoo:      { text:'Nowhere to go - guests are hunting for a restroom', fix:'Put in Restrooms (Amenities)' },
+  noLoo:      { text:'Nowhere to go: guests are hunting for a restroom', fix:'Put in Restrooms (Amenities)' },
   looQueue:   { text:'The restrooms are always full',                     fix:'Add another Restroom' },
   noDrink:    { text:'Waiting around for a drink',                        fix:'Add a Bar, or put a waiter on the one you have' },
   noFood:     { text:'Hungry, with nowhere to eat',                       fix:'Build a Kitchen and some Dining Tables' },
-  noChef:     { text:'The kitchen is shut - no chef on it',               fix:'Hire a Chef (Staff)' },
+  noChef:     { text:'The kitchen is shut: no chef on it',               fix:'Hire a Chef (Staff)' },
   longQueue:  { text:'Queues at the desk and the cage',                   fix:'Hire a Clerk, or open a second cage' },
   noCage:     { text:'Nowhere to cash out on the way home',               fix:"Build a Cashier's Cage" },
   steepFee:   { text:'The cage takes too big a cut',                      fix:'Drop the exchange fee to 4% or less' },
   brokenKit:  { text:'Playing on machines that are falling apart',        fix:'Repair them yourself (F) or hire a Mechanic' },
   nothingNew: { text:'Nothing here they fancy playing',                   fix:'Add more machines, or a wider spread of games' },
-  crowded:    { text:'Turned away at the door - the lot is full',          fix:'Expand parking (Building) or add Valet Parking' },
+  crowded:    { text:'Turned away at the door: the lot is full',          fix:'Expand parking (Building) or add Valet Parking' },
   tightOdds:  { text:'The games feel rigged',                             fix:'Ease the rigging back in the Rigging tab' },
   dirtyRooms: { text:'Rooms not made up',                                 fix:'Hire a Housekeeper' },
   noRooms:    { text:'Wanted a room, none free',                          fix:'Build more guest rooms (Hotel)' },
   farWalk:    { text:'Long treks across the floor',                       fix:'Put in a Lift or another Staircase' },
   stuckRoom:  { text:"A guest gave up trying to reach their room",        fix:"Check nothing is blocking a room's door (or the path to the front desk)" },
-  dinerFull:  { text:'Every table was full - gave up on dinner',          fix:'Add more Dining Tables' },
-  dearDrinks: { text:'Drinks cost too much - guests are turning them down', fix:'Lower the price of a drink (click a bar)' },
+  dinerFull:  { text:'Every table was full: gave up on dinner',          fix:'Add more Dining Tables' },
+  dearDrinks: { text:'Drinks cost too much: guests are turning them down', fix:'Lower the price of a drink (click a bar)' },
 };
 let gripes = {}, gripeGuests = 0;
 // Guests only grumble about things you can act on: no complaints about restrooms before you can build one, and so on.
@@ -3120,9 +3120,9 @@ const GRIPE_NEEDS = {
 function gripeFix(key){
   if(!tabUnlocked('tabStaff')){
     const need = TAB_UNLOCKS.find(u => u.id === 'tabStaff').need;
-    if(key === 'noDrink') return `Add a Bar - staffing it unlocks once you ${need}`;
-    if(key === 'brokenKit') return `Repair them yourself (F) - hiring a Mechanic unlocks once you ${need}`;
-    if(key === 'longQueue') return `Open a second cage - hiring a Clerk unlocks once you ${need}`;
+    if(key === 'noDrink') return `Add a Bar: staffing it unlocks once you ${need}`;
+    if(key === 'brokenKit') return `Repair them yourself (F): hiring a Mechanic unlocks once you ${need}`;
+    if(key === 'longQueue') return `Open a second cage: hiring a Clerk unlocks once you ${need}`;
     if(key === 'noChef') return `Kitchen staff unlock once you ${need} (Staff tab)`;
     if(key === 'dirtyRooms') return `Housekeeping unlocks once you ${need} (Staff tab)`;
   }
@@ -3131,7 +3131,7 @@ function gripeFix(key){
 function gripe(key, n){
   if(GRIPE_NEEDS[key] && !GRIPE_NEEDS[key]()) return;
   gripes[key] = (gripes[key] || 0) + (n || 1);
-  if(gripes[key] >= 3 && GRIPES[key]) tip('g_' + key, GRIPES[key].text + ' - ' + gripeFix(key) + '.');
+  if(gripes[key] >= 3 && GRIPES[key]) tip('g_' + key, GRIPES[key].text + '. ' + gripeFix(key) + '.');
 }
 function resetGripes(){ gripes = {}; gripeGuests = 0; }
 // Weighted against how many guests came through, so ten complaints out of twelve people reads very
@@ -3898,23 +3898,23 @@ function jackpotLoadState(d){
 }
 const BUILD_ITEMS = {
   slot:      { name:'Slot Machine',     cost:150,  income:3,  radius:0.7,  category:'gambling',
-    desc:'Fully random - adjustable payout. Under 80% guests can tell, and that risks a scandal.' },
+    desc:'Fully random: adjustable payout. Under 80% guests can tell, and that risks a scandal.' },
   megaslot:  { name:'Mega Slot',        cost:500,  income:8,  radius:0.85, category:'gambling',
-    desc:'Bigger cabinet, bigger swings - rarer wins but much larger payouts.' },
+    desc:'Bigger cabinet, bigger swings: rarer wins but much larger payouts.' },
   blackjack: { name:'Blackjack Table',  cost:600,  income:12, radius:1.55, category:'gambling',
     desc:'Seats up to 5 players against one dealer. Rig the odds for more edge, at the risk of an inspector catching it.' },
   roulette:  { name:'Roulette Wheel',   cost:900,  income:24, radius:1.05, category:'gambling',
     desc:'Real red/black/green odds. Rig the wheel for more edge, at the risk of getting caught.' },
   poker:     { name:'Poker Table',      cost:650,  income:18, radius:1.55, category:'gambling',
-    desc:'Three Card Poker - Ante & Play. Rig the odds for more edge, at the risk of getting caught.' },
+    desc:'Three Card Poker: Ante & Play. Rig the odds for more edge, at the risk of getting caught.' },
   craps:     { name:'Craps Table',      cost:1300, income:40, radius:1.9,  category:'gambling',
     desc:'Real pass-line dice odds. Rig the dice for more edge, at the risk of getting caught.' },
   baccarat:  { name:'Baccarat Table',   cost:1400, income:36, radius:1.5,  category:'gambling',
-    desc:'Real Punto Banco odds - Player, Banker, or Tie. Rig the shoe for more edge, at the risk of getting caught.' },
+    desc:'Real Punto Banco odds: Player, Banker, or Tie. Rig the shoe for more edge, at the risk of getting caught.' },
   holdem:    { name:"Hold'em Table",    cost:1350, income:20, radius:1.6,  category:'gambling',
     desc:"No-Limit Texas Hold'em: up to 6 guests play each other, and the house takes only a small rake (5%, capped, nothing when there is no flop). Needs a dealer. Nothing to rig." },
   bigwheel:  { name:'Big Wheel',        cost:700,  income:10, radius:1.9,  category:'gambling',
-    desc:'A big upright prize wheel. Pick a color and spin - the rarer the color, the bigger the payout (1x to 20x).' },
+    desc:'A big upright prize wheel. Pick a color and spin: the rarer the color, the bigger the payout (1x to 20x).' },
   sicbo:     { name:'Sic Bo',           cost:1200, income:18, radius:1.3,  category:'gambling',
     desc:'Three dice, one shake. Bet Small, Big, or chase a Triple for a big payout. Rig the dice for more edge, at the risk of getting caught.' },
   fruitslot: { name:'Fruit Frenzy',     cost:250,  income:2,  radius:0.75, category:'gambling',
@@ -6117,7 +6117,7 @@ function placeMachine(key, x, z, rotation=0, nickArg, level=0){
   // The desk comes with Bronze already running - there's no reason to sell someone the stand and then
   // separately charge them to switch it on. Only bumps clubLevel up, never down, so re-placing a second
   // desk (or loading a save where it's already ahead) can never undo further upgrades.
-  if(type === 'mktoffice' && clubLevel < 1){ clubLevel = 1; logEvent("Player's Club launched - Tier 1", '#e6c34a'); }
+  if(type === 'mktoffice' && clubLevel < 1){ clubLevel = 1; logEvent("Player's Club launched: Tier 1", '#e6c34a'); }
 }
 
 function removeMachine(m){
@@ -6414,7 +6414,7 @@ function checkOfficeUnlocks(){
     if(officeUnlocked.has(k)) return;
     if(!(officesGranted || o.test())) return;
     officeUnlocked.add(k); // progress never goes backwards
-    if(!officesGranted){ logEvent(`New in Amenities: the ${o.name} - ${o.feature.toLowerCase()}`, '#9fd3ff'); playSound('achievement'); showUnlockPopup(`${icn('key')}New in Amenities: <b>${o.name}</b><br><span style="font-size:11px;color:#9fb3a8;">${o.feature}</span>`); }
+    if(!officesGranted){ logEvent(`New in Amenities: the ${o.name}: ${o.feature.toLowerCase()}`, '#9fd3ff'); playSound('achievement'); showUnlockPopup(`${icn('key')}New in Amenities: <b>${o.name}</b><br><span style="font-size:11px;color:#9fb3a8;">${o.feature}</span>`); }
   });
 }
 
@@ -6541,7 +6541,7 @@ function updateDebtHud(){
   const inRed = daysInRed > 0;
   debtBoxEl.style.display = (inRed || investorDebt > 0 || loanOwed > 0) && !bankrupt ? 'block' : 'none';
   const lines = [];
-  if(inRed) lines.push(`<b style="color:#e08a8a;">IN THE RED</b> - ${daysInRed}/${BANKRUPT_DAYS} days before bankruptcy`);
+  if(inRed) lines.push(`<b style="color:#e08a8a;">IN THE RED</b>: ${daysInRed}/${BANKRUPT_DAYS} days before bankruptcy`);
   if(loanOwed > 0) lines.push(`Bank loan: $${Math.round(loanOwed).toLocaleString()} outstanding`);
   if(investorDebt > 0) lines.push(`Investor is owed $${Math.round(investorDebt).toLocaleString()} (${Math.round(BAILOUT_PROFIT_SHARE*100)}% of each profitable day)`);
   debtTextEl.innerHTML = lines.join('<br>');
@@ -6574,7 +6574,7 @@ document.getElementById('legendaryCloseBtn').addEventListener('click', ()=>{ doc
 function showLegendaryOverlay(){
   if(document.pointerLockElement) realExitPointerLock();
   document.getElementById('legendaryText').innerHTML =
-    `Every achievement earned. A genuinely legendary run - here's the whole thing, compiled.`;
+    `Every achievement earned. A genuinely legendary run: here's the whole thing, compiled.`;
   const stat = (label, value) => `<div style="background:rgba(0,0,0,0.3);border:1px solid #2a4a3c;border-radius:6px;padding:8px;">${label}<br><b style="font-size:15px;color:#e6c34a;">${value}</b></div>`;
   const { overall } = computeCasinoStars();
   document.getElementById('legendaryStats').innerHTML = [
@@ -6634,7 +6634,7 @@ function takeLoan(amount){
   loanPrincipal += amount;
   loanOwed += amount;
   addCash(amount);
-  logEvent(`Borrowed $${amount.toLocaleString()} at ${(loanRate*100).toFixed(1)}% a day - $${Math.round(loanDailyPayment()).toLocaleString()} comes out each day`, '#e6c34a');
+  logEvent(`Borrowed $${amount.toLocaleString()} at ${(loanRate*100).toFixed(1)}% a day: $${Math.round(loanDailyPayment()).toLocaleString()} comes out each day`, '#e6c34a');
   playSound('money');
   return true;
 }
@@ -6658,12 +6658,12 @@ function settleLoan(){
     // actually there instead of nothing, so a bad day chips away at the balance instead of growing it
     const partial = Math.min(due, cash * 0.5);
     addCash(-partial); loanOwed -= partial; ledger.debtRepaid += partial;
-    logEvent(`Could only cover $${Math.round(partial).toLocaleString()} of the $${Math.round(due).toLocaleString()} loan payment - the rest carries over`, '#ffb347');
+    logEvent(`Could only cover $${Math.round(partial).toLocaleString()} of the $${Math.round(due).toLocaleString()} loan payment: the rest carries over`, '#ffb347');
   } else {
     loanMissed++;
     loanOwed += due * 0.1;                                    // softened from 0.25 - a real cost for having nothing at all, not a spiral
     reputation = Math.max(0, reputation - 3);
-    logEvent(`Missed a loan payment of $${Math.round(due).toLocaleString()} - the balance grew a little and word got around`, '#e08a8a');
+    logEvent(`Missed a loan payment of $${Math.round(due).toLocaleString()}: the balance grew a little and word got around`, '#e08a8a');
   }
 }
 function settleDayFinances(dayNet){
@@ -6677,17 +6677,17 @@ function settleDayFinances(dayNet){
     costTrendBad = avg < 0;
     // Only worth a heads-up while things still LOOK fine (cash positive, not already flagged
     // "in the red") - that's the gap: daysInRed only ever fires after the damage is done.
-    if(costTrendBad && cash >= 0 && tabUnlocked('tabStats')) tip('costTrend', `Your costs have outpaced what you're taking in for the last few days - staff wages and upkeep ($${Math.round(totalWageBill()+dailyUpkeep()).toLocaleString()}/day) are creeping past your income. Still fine for now, but check the department breakdown in the Stats tab (Money) before it isn't.`);
+    if(costTrendBad && cash >= 0 && tabUnlocked('tabStats')) tip('costTrend', `Your costs have outpaced what you're taking in for the last few days: staff wages and upkeep ($${Math.round(totalWageBill()+dailyUpkeep()).toLocaleString()}/day) are creeping past your income. Still fine for now, but check the department breakdown in the Stats tab (Money) before it isn't.`);
   }
   if(dayNet > 0 && investorDebt > 0){
     const repay = Math.min(investorDebt, dayNet * BAILOUT_PROFIT_SHARE);
     investorDebt -= repay; ledger.debtRepaid += repay;
     addCash(-repay);
-    logEvent(`Paid the investor $${Math.round(repay).toLocaleString()}${investorDebt > 0 ? ` ($${Math.round(investorDebt).toLocaleString()} left)` : ' - debt cleared!'}`, '#e6c34a');
+    logEvent(`Paid the investor $${Math.round(repay).toLocaleString()}${investorDebt > 0 ? ` ($${Math.round(investorDebt).toLocaleString()} left)` : ', debt cleared!'}`, '#e6c34a');
   }
   if(cash < 0){
     daysInRed++;
-    tip('red', 'You are in the red. Seven days in a row and the bank shuts you down - hold off buying things, or sell something.');
+    tip('red', 'You are in the red. Seven days in a row and the bank shuts you down: hold off buying things, or sell something.');
     if(daysInRed >= BANKRUPT_DAYS){
       if(bailoutsUsed < MAX_BAILOUTS){ // an investor steps in on their own before the bank pulls the plug
         const offer = bailoutOffer();
@@ -6696,7 +6696,7 @@ function settleDayFinances(dayNet){
         updateDebtHud();
       } else triggerBankruptcy();
     }
-    else logEvent(`In the red - ${BANKRUPT_DAYS - daysInRed} day${BANKRUPT_DAYS - daysInRed === 1 ? '' : 's'} until the bank steps in - or click Investor bailout by your cash for money now`, '#e08a8a');
+    else logEvent(`In the red: ${BANKRUPT_DAYS - daysInRed} day${BANKRUPT_DAYS - daysInRed === 1 ? '' : 's'} until the bank steps in, or click Investor bailout by your cash for money now`, '#e08a8a');
   } else daysInRed = 0;
   updateDebtHud();
 }
@@ -6771,7 +6771,7 @@ function setCasinoClosed(closed, silent=false){
   closedBannerEl.style.display = closed ? 'block' : 'none';
   closeCasinoBtn.textContent = closed ? 'Open Casino' : 'Close Casino';
   closeCasinoBtn.classList.toggle('active', closed);
-  if(!silent) logEvent(closed ? 'The casino is closed - guests are heading out' : 'The casino is open for business', closed ? '#e08a8a' : '#8fd6a8');
+  if(!silent) logEvent(closed ? 'The casino is closed: guests are heading out' : 'The casino is open for business', closed ? '#e08a8a' : '#8fd6a8');
   refreshRoomDoors();
 }
 setCasinoClosed(true, true);
@@ -6838,7 +6838,7 @@ function checkAchievements(){
   // A one-time celebration the moment the last one clocks in - not an ending, nothing locks or stops,
   // just a genuine "you've built something legendary" moment for finishing the whole list.
   if(before < ACHIEVEMENTS.length && unlockedAchievements.size === ACHIEVEMENTS.length){
-    logEvent(icn('trophy') + 'Every achievement earned - a legendary casino.', '#e6c34a');
+    logEvent(icn('trophy') + 'Every achievement earned: a legendary casino.', '#e6c34a');
     playSound('achievement');
     showLegendaryOverlay();
   }
@@ -6917,7 +6917,7 @@ function drawStatsGraph(){
   ctx.textBaseline = 'middle';
   if(pts.length < 2){
     ctx.fillStyle = '#9fb3a8'; ctx.font = '12px Arial'; ctx.textAlign = 'center';
-    ctx.fillText('Not enough data yet - the graph fills in as the day goes on', W/2, H/2);
+    ctx.fillText('Not enough data yet: the graph fills in as the day goes on', W/2, H/2);
     return;
   }
   const t0 = pts[0].t, t1 = pts[pts.length-1].t, dT = Math.max(1, t1 - t0);
@@ -7253,7 +7253,7 @@ function expandFloor(dir = 'back'){
   growPlots(dir);
   floorExpansions++;
   rebuildRoom();
-  logEvent(`Expanded the floor ${dir === 'back' ? 'backwards' : 'to the ' + dir} - ${PLOT}m more room to build`, '#8fd6a8');
+  logEvent(`Expanded the floor ${dir === 'back' ? 'backwards' : 'to the ' + dir}: ${PLOT}m more room to build`, '#8fd6a8');
   return true;
 }
 function rebuildRoom(){
@@ -7272,10 +7272,10 @@ function rebuildRoom(){
 // timed boost - a cooldown instead of a duration. None of these are one-time purchases and none of them
 // touch the Regulars system - regulars have their own return incentive via comping.
 const CAMPAIGNS = {
-  flyer: { name:'Flyer Drop',  cost:35,  duration:DAY_LENGTH,     strength:3, desc:'Cheap - a small bump in foot traffic for a whole day, and a few more Player’s Club sign-ups (+18%). Only helps when you have parking to spare.' },
-  ad:    { name:'Ad Campaign', cost:100, duration:DAY_LENGTH * 2, strength:6, desc:'The standard spot - a solid crowd bump for two days, and noticeably more Player’s Club sign-ups (+36%). Only helps when you have parking to spare.' },
+  flyer: { name:'Flyer Drop',  cost:35,  duration:DAY_LENGTH,     strength:3, desc:'Cheap: a small bump in foot traffic for a whole day, and a few more Player’s Club sign-ups (+18%). Only helps when you have parking to spare.' },
+  ad:    { name:'Ad Campaign', cost:100, duration:DAY_LENGTH * 2, strength:6, desc:'The standard spot: a solid crowd bump for two days, and noticeably more Player’s Club sign-ups (+36%). Only helps when you have parking to spare.' },
 };
-const HR_OUTREACH = { name:'High Roller Outreach', cost:900, duration:45, vipShift:0.25, desc:"Not more guests - richer ones. Skews who's walking in, for a while." };
+const HR_OUTREACH = { name:'High Roller Outreach', cost:900, duration:45, vipShift:0.25, desc:"Not more guests: richer ones. Skews who's walking in, for a while." };
 const PR_PUSH = { name:'PR Push', baseCost:150, costPerRepPoint:6, repair:10, cooldown:120, desc:'Immediate damage control: claws back some reputation right now. Costs more the worse things already are.' };
 let campaignTimeLeft = 0, campaignStrength = 0, campaignKey = null;
 // ---------------- Events tab: bookable nights (the Headline show is the first) ----------------
@@ -7479,7 +7479,7 @@ function tourneyClose(){
     const hd = m.hd; if(!hd) return;
     if(hd.human && hd.human.tour && managerGame && managerGame.kind === 'holdem' && managerGame.m === m){
       const e = tourneyYou(); if(e && !e.out){ e.out = true; }
-      logEvent('The tournament is over - you leave the table', '#e6c34a'); cancelManagerGame();
+      logEvent('The tournament is over: you leave the table', '#e6c34a'); cancelManagerGame();
     }
     holdemAbortHand(hd);
     for(let i = 0; i < 6; i++){
@@ -8069,7 +8069,7 @@ function runHrOutreach(auto=false){
   if(cash < HR_OUTREACH.cost || !officeOn('mktoffice')) return false;
   addCash(-HR_OUTREACH.cost); noteMarketingSpend(HR_OUTREACH.cost, auto);
   hrOutreachTimeLeft = HR_OUTREACH.duration;
-  logEvent('High Roller Outreach launched - expect a richer crowd for a while', '#e6c34a');
+  logEvent('High Roller Outreach launched: expect a richer crowd for a while', '#e6c34a');
   logMarketingEvent(HR_OUTREACH.name, auto);
   playSound('money');
   return true;
@@ -8080,7 +8080,7 @@ function runPrPush(auto=false){
   noteMarketingSpend(prPushCost(), auto); addCash(-prPushCost());
   reputation = Math.min(100, reputation + PR_PUSH.repair);
   prPushCooldown = PR_PUSH.cooldown;
-  logEvent(auto ? `Auto-Marketing: PR push smoothed things over - reputation +${PR_PUSH.repair}` : `PR push smoothed things over - reputation +${PR_PUSH.repair}`, '#e6c34a');
+  logEvent(auto ? `Auto-Marketing: PR push smoothed things over: reputation +${PR_PUSH.repair}` : `PR push smoothed things over: reputation +${PR_PUSH.repair}`, '#e6c34a');
   logMarketingEvent(PR_PUSH.name, auto);
   playSound('money');
   return true;
@@ -8091,7 +8091,7 @@ function runPrPush(auto=false){
 // absent 3+ days), with no way to intervene until they're gone for good. This is a direct lever for
 // that, and the only campaign whose cost and effect are read from real roster data rather than a flat
 // number - it does nothing (and is disabled) if nobody actually needs winning back.
-const WINBACK_MAILER = { name:'Win-Back Mailer', baseCost:80, costPerRegular:35, affinityBoost:18, cooldown:90, desc:"A personal note to regulars who've been drifting - restores some of their loyalty and makes them likelier to swing by again soon." };
+const WINBACK_MAILER = { name:'Win-Back Mailer', baseCost:80, costPerRegular:35, affinityBoost:18, cooldown:90, desc:"A personal note to regulars who've been drifting. Restores some of their loyalty and makes them likelier to swing by again soon." };
 let winbackCooldown = 0;
 function atRiskRegulars(){ return regularPool.filter(e => !e.onFloor && e.affinity < 80); }
 function winbackCost(){ return WINBACK_MAILER.baseCost + WINBACK_MAILER.costPerRegular * atRiskRegulars().length; }
@@ -8101,7 +8101,7 @@ function runWinbackMailer(auto=false){
   noteMarketingSpend(winbackCost(), auto); addCash(-winbackCost());
   at.forEach(e => { e.affinity = Math.min(100, e.affinity + WINBACK_MAILER.affinityBoost); });
   winbackCooldown = WINBACK_MAILER.cooldown;
-  logEvent(`${auto ? 'Auto-Marketing: w' : 'W'}in-Back Mailer sent to ${at.length} regular${at.length===1?'':'s'} - loyalty topped up`, '#e6c34a');
+  logEvent(`${auto ? 'Auto-Marketing: w' : 'W'}in-Back Mailer sent to ${at.length} regular${at.length===1?'':'s'}: loyalty topped up`, '#e6c34a');
   logMarketingEvent(WINBACK_MAILER.name, auto);
   playSound('money');
   return true;
@@ -8990,9 +8990,9 @@ function simulateSlot(bet, payout, pWin=0.35){
 // ---------------- Staff ----------------
 const STAFF_TYPES = {
   security: { name:'Security Guard', hireCost:200, wage:22, color:0x2b3a4a, desc:'Cuts down on scams, nudging the odds back your way.' },
-  dealer:   { name:'Dealer',         hireCost:150, wage:15, color:0x1a1a1a, desc:'Tables need one to open. Runs one table (one dealer per table, extras wander): guests bet ~15% more and are drawn to it.' },
+  dealer:   { name:'Dealer',         hireCost:150, wage:15, color:0x1a1a1a, desc:'Tables need one to open. Runs one table (one dealer per table, extras wander): guests bet about 15% more and are drawn to it.' },
   waitress: { name:'Waiter',         hireCost:180, wage:18, color:0xb03a5b, desc:'Works a bar, a dining table or the floor. You need one per bar, one per 3 dining tables, and one more per bar with floor service. Extras do nothing.' },
-  clerk:       { name:'Clerk',            hireCost:220, wage:22, color:0x2a4a6a, desc:'Works the front desk and the cashier cage - without one, the line crawls.' },
+  clerk:       { name:'Clerk',            hireCost:220, wage:22, color:0x2a4a6a, desc:'Works the front desk and the cashier cage: without one, the line crawls.' },
   chef:        { name:'Chef',             hireCost:300, wage:29, color:0xe8e4d8, desc:'Works a Kitchen. No chef on it, no food served.' },
   mechanic:    { name:'Mechanic',         hireCost:260, wage:25, color:0x7a6a3a, desc:'Services worn machines and fixes breakdowns before you notice them.' },
   housekeeper: { name:'Housekeeper',      hireCost:200, wage:18, color:0x6a8a5a, desc:'Cleans rooms after guests check out. Dirty rooms hurt your hotel.' },
@@ -9787,7 +9787,7 @@ function repairCost(m){ return Math.round(m.cost * 0.06 + 40); }
 function repairMachine(m, free){
   if(!free){
     const c = repairCost(m);
-    if(cash < c){ logEvent(`A repair on ${m.nick || m.name} costs $${commas(c)} - you can't cover it`, '#e08a8a'); return false; }
+    if(cash < c){ logEvent(`A repair on ${m.nick || m.name} costs $${commas(c)}: you can't cover it`, '#e08a8a'); return false; }
     addCash(-c); ledger.upkeep += c;
     logEvent(`Repaired ${m.nick || m.name} for $${commas(c)}`, '#8fd6a8');
   } else logEvent(`A mechanic serviced ${m.nick || m.name}`, '#8fd6a8');
@@ -9824,7 +9824,7 @@ function setBrokenSign(m, on){
     if(managerAtMachine(m)) cancelManagerGame();
     setBrokenSign(m, true);
     tip('broken', 'A machine broke down and earns nothing until it is fixed. Walk up and press F to repair it' + (tabUnlocked('tabStaff') ? ', or hire a Mechanic (Staff tab) to do it for you.' : '.'));
-    logEvent(`${m.nick || m.name} has broken down - a mechanic (or you, with F) can fix it`, '#e08a8a');
+    logEvent(`${m.nick || m.name} has broken down: a mechanic (or you, with F) can fix it`, '#e08a8a');
     spawnFloatingText('OUT OF ORDER', new THREE.Vector3(m.x, mLevelY(m) + 2.6, m.z), '#e08a8a');
   }
 }
@@ -10367,13 +10367,13 @@ function canPickUp(m){
 }
 function pickUpMachine(m){
   if(!m || movingMachine || managerAtMachine(m)) return false;
-  if(!canPickUp(m)){ logEvent(m.type === 'room' && playerInRoom === m ? "Can't move this room while you're standing in it - step out first" : "You can't move the only staircase while anyone is upstairs", '#e08a8a'); return false; }
+  if(!canPickUp(m)){ logEvent(m.type === 'room' && playerInRoom === m ? "Can't move this room while you're standing in it: step out first" : "You can't move the only staircase while anyone is upstairs", '#e08a8a'); return false; }
   npcs.forEach(n => { if(n.machine === m || n.diner === m || n.bar === m || n.loo === m || n.room === m || n.bench === m || n.gift === m){ releaseNpcFromMachine(n, n.state === 'gambling'); releaseDiner(n); releaseService(n); releaseRoom(n); n.state = 'wander'; pickWanderTarget(n); } });
   movingMachine = machineState(m);
   removeMachine(m);
   setBuildType(movingMachine.type);
   ghostRotation = movingMachine.rotation;
-  logEvent(`Carrying the ${BUILD_ITEMS[movingMachine.type].name} - click to set it down, Q to put it back`, '#e6c34a');
+  logEvent(`Carrying the ${BUILD_ITEMS[movingMachine.type].name}: click to set it down, Q to put it back`, '#e6c34a');
   playSound('sell');
   return true;
 }
@@ -10918,7 +10918,7 @@ function updateGhost(){
     const s = { x:cx, z:cz, rotation:rot }, e1 = stairWorld(s, 0, STAIR_L/2 + 1.3), e2 = stairWorld(s, 0, -(STAIR_L/2 + 1.3));
     if(!upperBuilt){ valid = false; reason = 'build the Upper Floor first (Building tab)'; }
     else if(lvl !== 0){ valid = false; reason = 'staircases start on the ground floor'; }
-    else if(!inRoomRect(e1.x, e1.z, 0.5) || !inRoomRect(e2.x, e2.z, 0.5)){ valid = false; reason = 'both ends need room - move it inward'; }
+    else if(!inRoomRect(e1.x, e1.z, 0.5) || !inRoomRect(e2.x, e2.z, 0.5)){ valid = false; reason = 'both ends need room: move it inward'; }
   }
   ghost.userData.reason = reason;
   ghost.userData.valid = valid;
@@ -11029,7 +11029,7 @@ document.addEventListener('mousedown', (e)=>{
         setBuildType(null);
         return;
       }
-      if(atBuildLimit(buildType)){ const lim = buildLimit(buildType), nm = BUILD_ITEMS[buildType].name; logEvent(lim === 1 ? `You only need one ${nm} - it's already built` : `${nm} is limited to ${lim} - all built`, '#e08a8a'); setBuildType(null); return; }
+      if(atBuildLimit(buildType)){ const lim = buildLimit(buildType), nm = BUILD_ITEMS[buildType].name; logEvent(lim === 1 ? `You only need one ${nm}: it's already built` : `${nm} is limited to ${lim}: all built`, '#e08a8a'); setBuildType(null); return; }
       spendOn(BUILD_ITEMS[buildType].cost);
       lastPlacedKey = buildType; lastPlacedRot = ghost.rotation.y;
       placeMachine(buildType, ghost.position.x, ghost.position.z, ghost.rotation.y, undefined, ghost.userData.level || 0);
@@ -11252,7 +11252,7 @@ window.addEventListener('keydown', (e)=>{
         const guard = staffNPCs.filter(s => s.type === 'security')
           .reduce((best, s) => (best === null || (s.pos.x-g.pos.x)**2 + (s.pos.z-g.pos.z)**2 < (best.pos.x-g.pos.x)**2 + (best.pos.z-g.pos.z)**2) ? s : best, null);
         if(!guard) logEvent('You can see what they are doing, but there is no guard on the floor to grab them', '#e08a8a');
-        else if(Math.hypot(guard.pos.x - g.pos.x, guard.pos.z - g.pos.z) > 18) logEvent('No guard close enough - hire more, or wait for one to come round', '#e08a8a');
+        else if(Math.hypot(guard.pos.x - g.pos.x, guard.pos.z - g.pos.z) > 18) logEvent('No guard close enough: hire more, or wait for one to come round', '#e08a8a');
         else catchCheater(g, true);
         return;
       }
@@ -11266,7 +11266,7 @@ window.addEventListener('keydown', (e)=>{
     if(m && m.category === 'gambling' && (m.broken || needsService(m))){ repairMachine(m); return; } // walk up + F = pay for a repair
     if(m && m.category === 'gambling'){
       if(m.type === 'holdem'){ startHoldemSit(m); return; }
-      if(isSeatedTable(m) && freeSeatCount(m) === 0){ logEvent(`${m.name} is full - no free seat`, '#9fb3a8'); return; }
+      if(isSeatedTable(m) && freeSeatCount(m) === 0){ logEvent(`${m.name} is full: no free seat`, '#9fb3a8'); return; }
       if(isSlotLike(m) && ((m.occupants||0) > 0 || m.spinning)){ logEvent(`Someone is already playing this ${m.name}`, '#9fb3a8'); return; }
       const betGame = startBetChoice(m);
       if(betGame) lockCameraForGame(betGame, m);
@@ -12164,7 +12164,7 @@ function computeBet(actor, m, play){
     // slot stakes are always whole multiples of (denomination x lines); guests pick 1..maxCredits credits
     const hl = hlMult(m);   // High Limit Room: every stake is this many times the normal one
     const cfg = SLOT_CATALOG[m.type], p = play || pickSlotPlay(actor, m), unit = p.denom * p.lines * hl;
-    const capCredits = Math.max(1, Math.round(cfg.maxCredits * (0.4 + 0.6 * stakeStage()))); // a young casino's limits start low - even a whale can't bypass that
+    const capCredits = Math.max(1, Math.round(cfg.maxCredits * (0.4 + 0.6 * stakeStage()))); // a young casino's limits start low: even a whale can't bypass that
     let credits;
     if(actor && actor.wantsMaxBet) credits = capCredits; // always the biggest stake the casino currently allows
     else {
@@ -12310,7 +12310,7 @@ function resolvePayout(actor, m, houseNet, pos, bet, stake){   // (stake: what w
     // reassuring-through-humor rather than alarming (see `tip()` - shows once per save, ever).
     // Threshold is -100, not 0 - a single NPC's very first bet losing would dip this negative
     // immediately and fire the message before anything has actually gone wrong.
-    if(totalGamblingRevenue < -75) tip('redInk', "Fun fact: your casino's lifetime gambling revenue just dipped negative - your own guests are currently beating the house. There's a certain poetry in a casino owner learning firsthand that gambling is a gamble. Don't sweat it: the odds are still built in your favor over the long run (that's the whole business model) - this is a rough patch, not a failing one.");
+    if(totalGamblingRevenue < -75) tip('redInk', "Fun fact: your casino's lifetime gambling revenue just dipped negative: your own guests are currently beating the house. There's a certain poetry in a casino owner learning firsthand that gambling is a gamble. Don't sweat it: the odds are still built in your favor over the long run (that's the whole business model): this is a rough patch, not a failing one.");
     m.lifetimeIncome = (m.lifetimeIncome||0) + houseNet;
     { const st = m.st || (m.st = { rounds:0, wagered:0, paidOut:0, taken:0, biggestPayout:0 }); st.rounds++; if(bet > 0) st.wagered += bet; if(houseNet > 0) st.taken += houseNet; else if(houseNet < 0){ st.paidOut += -houseNet; if(-houseNet > st.biggestPayout) st.biggestPayout = -houseNet; } }
     if(m.category === 'gambling') addWear(m);
@@ -12482,7 +12482,7 @@ function recordDeparture(npc){
     // this is a real fallback for the (common) visit where nothing else notable came up.
     const bigNight = ratio > 0.6, roughNight = ratio < -0.6;
     if((bigNight || roughNight) && (!e.memory || e.memory.day !== currentDay)){
-      e.memory = { text: bigNight ? `Had a great night last time - up $${Math.round(npc.net).toLocaleString()}.` : `Had a rough night last time - down $${Math.round(-npc.net).toLocaleString()}.`, day: currentDay };
+      e.memory = { text: bigNight ? `Had a great night last time: up $${Math.round(npc.net).toLocaleString()}.` : `Had a rough night last time: down $${Math.round(-npc.net).toLocaleString()}.`, day: currentDay };
     }
     if(e.affinity <= 0){
       regularPool = regularPool.filter(r => r !== e);
@@ -12945,7 +12945,7 @@ function updateSpinTable(m, dt){
     r.timer -= dt;
     if(r.timer > 0) return;
     const verdict = r.outcome === 'tie' ? 'Tie' : (r.outcome === 'player' ? 'Player wins' : 'Banker wins');
-    spawnFloatingText(`Player ${r.pTotal} - Banker ${r.bTotal}: ${verdict}`, new THREE.Vector3(m.x, 2.5, m.z), '#e6c34a');
+    spawnFloatingText(`Player ${r.pTotal}, Banker ${r.bTotal}: ${verdict}`, new THREE.Vector3(m.x, 2.5, m.z), '#e6c34a');
     settleSpinBets(r);
     return;
   }
@@ -13312,7 +13312,7 @@ window.addEventListener('keydown', (e)=>{
   }
   else if(e.code === 'Enter' || e.code === 'Space'){
     e.preventDefault();
-    if(g.bet > cash){ logEvent(`You can't bet $${Math.round(g.bet).toLocaleString()} - you only have ${fmtMoney(cash)}. Lower your bet.`, '#e08a8a'); return; }
+    if(g.bet > cash){ logEvent(`You can't bet $${Math.round(g.bet).toLocaleString()}: you only have ${fmtMoney(cash)}. Lower your bet.`, '#e08a8a'); return; }
     const idx = activeGames.indexOf(g);
     if(idx !== -1) activeGames.splice(idx, 1);
     managerGame = null;
@@ -13482,17 +13482,17 @@ function hdCardText(c){ return ['2','3','4','5','6','7','8','9','10','J','Q','K'
 function startHoldemSit(m){
   if(managerGame) return;
   const hd = holdemRuntime(m), bb = hd.t.bb;
-  if(freeSeatCount(m) === 0){ logEvent(`${m.name} is full - no free seat`, '#9fb3a8'); return; }
-  if(!dealerPresent(m)){ logEvent(`${m.name} has no dealer at it right now - it needs one before anyone can play`, '#9fb3a8'); return; }
+  if(freeSeatCount(m) === 0){ logEvent(`${m.name} is full: no free seat`, '#9fb3a8'); return; }
+  if(!dealerPresent(m)){ logEvent(`${m.name} has no dealer at it right now: it needs one before anyone can play`, '#9fb3a8'); return; }
   if(hd.tour){   // reserved for the Poker tournament: you can enter while registration is open
-    if(hd.tour.void || !tourney || tourney.phase !== 'reg'){ logEvent(`${m.name} is playing the Poker tournament - it is closed to new players`, '#9fb3a8'); return; }
+    if(hd.tour.void || !tourney || tourney.phase !== 'reg'){ logEvent(`${m.name} is playing the Poker tournament: it is closed to new players`, '#9fb3a8'); return; }
     if(tourneyYou()){ logEvent('You are already entered in the tournament', '#9fb3a8'); return; }
-    if(cash < TOURNEY.entry){ logEvent(`The entry is $${commas(TOURNEY.entry)} - you have ${hdMoney(Math.max(0, cash))}`, '#e08a8a'); return; }
+    if(cash < TOURNEY.entry){ logEvent(`The entry is $${commas(TOURNEY.entry)}: you have ${hdMoney(Math.max(0, cash))}`, '#e08a8a'); return; }
     const tg = { kind:'holdemBuyIn', m, tour:true, buyBB:0, maxBB:0, sprites:[] };
     activeGames.push(tg); managerGame = tg; lockCameraForGame(tg, m);
     return;
   }
-  if(cash < bb * 40){ logEvent(`Hold'em here needs a buy-in of at least ${hdMoney(bb * 40)} (40 big blinds) - you have ${hdMoney(Math.max(0, cash))}`, '#e08a8a'); return; }
+  if(cash < bb * 40){ logEvent(`Hold'em here needs a buy-in of at least ${hdMoney(bb * 40)} (40 big blinds): you have ${hdMoney(Math.max(0, cash))}`, '#e08a8a'); return; }
   const maxBB = Math.min(100, Math.floor(cash / bb));
   const game = { kind:'holdemBuyIn', m, buyBB:maxBB, maxBB, sprites:[] };
   activeGames.push(game);
@@ -13502,9 +13502,9 @@ function startHoldemSit(m){
 function holdemConfirmTourney(g){
   const m = g.m, hd = holdemRuntime(m), t = hd.t, seat = managerCameraLock && managerCameraLock.seat;
   if(!hd.tour || !tourney || tourney.phase !== 'reg'){ logEvent('Registration has closed', '#e08a8a'); cancelManagerGame(); return; }
-  if(cash < TOURNEY.entry){ logEvent(`The entry is $${commas(TOURNEY.entry)} - you have ${hdMoney(Math.max(0, cash))}`, '#e08a8a'); return; }
+  if(cash < TOURNEY.entry){ logEvent(`The entry is $${commas(TOURNEY.entry)}: you have ${hdMoney(Math.max(0, cash))}`, '#e08a8a'); return; }
   if(tourneyYou() || tourneyCount(m) >= TOURNEY.perTable || seat === undefined || seat === null || t.seats[seat] || !holdemSit(t, seat, { id:'You', stack:TOURNEY.chips, isHuman:true, style:'regular' })){
-    logEvent('That seat was taken - try again', '#e08a8a'); cancelManagerGame(); return;
+    logEvent('That seat was taken: try again', '#e08a8a'); cancelManagerGame(); return;
   }
   addCash(-TOURNEY.entry);
   tourney.pool += TOURNEY.entry;   // (your own entry is all prize money: only guests' entries pay the house a fee)
@@ -13519,9 +13519,9 @@ function holdemConfirmBuyIn(g){
   if(g.tour){ holdemConfirmTourney(g); return; }
   const m = g.m, hd = holdemRuntime(m), t = hd.t, seat = managerCameraLock && managerCameraLock.seat;
   const stack = g.buyBB * t.bb;
-  if(stack > cash){ logEvent(`You only have ${hdMoney(cash)} - lower the buy-in`, '#e08a8a'); return; }
+  if(stack > cash){ logEvent(`You only have ${hdMoney(cash)}: lower the buy-in`, '#e08a8a'); return; }
   if(seat === undefined || seat === null || t.seats[seat] || !holdemSit(t, seat, { id:'You', stack, isHuman:true, style:'regular' })){
-    logEvent('That seat was taken - try again', '#e08a8a'); cancelManagerGame(); return;
+    logEvent('That seat was taken: try again', '#e08a8a'); cancelManagerGame(); return;
   }
   addCash(-stack);
   hd.human = { seat, leaving:false };
@@ -13541,7 +13541,7 @@ function holdemPlayerLeave(game){
     hd.human.leaving = true;
     holdemLeave(t, s);
     if(t.toAct === s) holdemAct(t, { type:'fold' });
-    logEvent(tour ? 'You fold and get up - your tournament chips are forfeit' : 'You fold and get up - your chips come back when the hand ends', '#9fb3a8');
+    logEvent(tour ? 'You fold and get up: your tournament chips are forfeit' : 'You fold and get up: your chips come back when the hand ends', '#9fb3a8');
   } else {
     const r = holdemLeave(t, s);
     if(r && r.left){
@@ -13561,7 +13561,7 @@ function holdemPlayerAct(type){
   else if(type === 'call') a = { type: la.canCheck ? 'check' : 'call' };
   else if(type === 'allin') a = la.canRaise ? { type:'allin' } : { type: la.canCheck ? 'check' : 'call' };
   else {
-    if(!la.canRaise){ logEvent("You can't raise here - the betting is closed to a raise", '#9fb3a8'); return; }
+    if(!la.canRaise){ logEvent("You can't raise here: the betting is closed to a raise", '#9fb3a8'); return; }
     const to = Math.max(la.minRaiseTo, Math.min(la.maxRaiseTo, Math.round(g.raiseTo || la.minRaiseTo)));
     a = to >= la.maxRaiseTo ? { type:'allin' } : { type:'raise', amount:to };
   }
@@ -13717,7 +13717,7 @@ function updateHoldemTable(m, dt){
       if(hd.tour) tourneyHandBreak(m, hd);
       if(hd.human && !hd.human.leaving && !hd.human.tour){   // out of chips: you cannot top up, so you are done for the night
         const hp = t.seats[hd.human.seat];
-        if(!hp || hp.stack < t.bb){ if(managerGame && managerGame.kind === 'holdem' && managerGame.m === m){ logEvent("You're out of chips - you leave the table", '#e08a8a'); cancelManagerGame(); } }
+        if(!hp || hp.stack < t.bb){ if(managerGame && managerGame.kind === 'holdem' && managerGame.m === m){ logEvent("You're out of chips: you leave the table", '#e08a8a'); cancelManagerGame(); } }
       }
     }
   }
@@ -13860,7 +13860,7 @@ function updateActiveGames(dt){
     blackjackPromptEl.promptText = 'Waiting for the current round to finish...';
     blackjackPromptEl.style.display = 'block';
   } else if(managerGame && managerGame.shared && managerGame.phase === 'placed' && managerGame.round && managerGame.round.phase === 'betting'){
-    blackjackPromptEl.promptText = 'Bet placed - waiting for the other players...';
+    blackjackPromptEl.promptText = 'Bet placed: waiting for the other players...';
     blackjackPromptEl.style.display = 'block';
   } else if(managerGame && managerGame.kind === 'bigwheel' && managerGame.phase === 'betting'){
     blackjackPromptEl.promptText = 'Pick a color · ' + Object.values(BIGWHEEL_COLORS).map(c => `[${c.key.slice(3)}] ${c.name} (${bigWheelPayout(managerGame.m, c.name.toLowerCase(), null).toFixed(1)}:1)`).join('  ');
@@ -14280,7 +14280,7 @@ function unrigAndReopen(m){
   clearRig(m);
   setMachineClosed(m, false);
   m.suspicion = 0;
-  spawnFloatingText('Reopened - fair odds', new THREE.Vector3(m.x, 2.7, m.z), '#8fd6a8');
+  spawnFloatingText('Reopened: fair odds', new THREE.Vector3(m.x, 2.7, m.z), '#8fd6a8');
   logEvent(`${m.nick || m.name} is unrigged and back open`, '#8fd6a8');
   if(riggingPanelEl.style.display === 'block') updateRiggingPanel();
 }
@@ -14335,7 +14335,7 @@ function spawnInspector(){
   };
   mesh.position.copy(inspector.pos);
   inspectorLabelEl.textContent = 'Inspector on site';
-  logEvent('An inspector has arrived and is checking machines - fix anything rigged!', '#ffb347');
+  logEvent('An inspector has arrived and is checking machines: fix anything rigged!', '#ffb347');
   playSound('click');
   return true;
 }
@@ -14353,7 +14353,7 @@ function inspectMachine(m){
       if(managerAtMachine(m)) cancelManagerGame(); // you get pulled off it
       setMachineClosed(m, true); // shut down until you walk up and unrig it
       spawnFloatingText('SCANDAL!', new THREE.Vector3(m.x, 2.9, m.z), '#ff5555');
-      logEvent(`SCANDAL! ${m.nick || m.name} was exposed as rigged - fined $${fine.toLocaleString()} and shut down. Walk up and press F to unrig it and reopen.`, '#ff5555');
+      logEvent(`SCANDAL! ${m.nick || m.name} was exposed as rigged: fined $${fine.toLocaleString()} and shut down. Walk up and press F to unrig it and reopen.`, '#ff5555');
       if(riggingPanelEl.style.display === 'block') updateRiggingPanel();
     } else {
       reputation = Math.max(0, reputation - 2);
@@ -14408,7 +14408,7 @@ function updateInspections(dt){
   if(!gambling.length) return;
   const avgRig = gambling.reduce((s,m)=>s+rigLevel(m),0) / gambling.length;
   inspectorTimer -= dt * (1 + avgRig*2.5); // the more you rig, the sooner they come sniffing
-  if(officeOn('controlroom') && !inspectorWarned && inspectorTimer < 25 && inspectorTimer > 0){ inspectorWarned = true; logEvent('Control room: an inspector is due soon - set anything rigged back to fair', '#ffb347'); }
+  if(officeOn('controlroom') && !inspectorWarned && inspectorTimer < 25 && inspectorTimer > 0){ inspectorWarned = true; logEvent('Control room: an inspector is due soon: set anything rigged back to fair', '#ffb347'); }
   if(inspectorTimer <= 0){
     inspectorTimer = 420 + Math.random()*420; // roughly every 2-5 days
     inspectorWarned = false;
@@ -14428,7 +14428,7 @@ const RANDOM_EVENTS = [
     if(bad){
       addCash(-fine); ledger.bribes += fine;
       reputation = Math.max(0, reputation - 6);
-      logEvent(`A health inspector found ${bad} kitchen${bad===1?'':'s'} running with no chef - fined $${fine.toLocaleString()}`, '#e08a8a');
+      logEvent(`A health inspector found ${bad} kitchen${bad===1?'':'s'} running with no chef: fined $${fine.toLocaleString()}`, '#e08a8a');
     } else {
       reputation = Math.min(100, reputation + 4);
       logEvent('A health inspector went through the kitchens and left happy', '#8fd6a8');
@@ -14449,7 +14449,7 @@ const RANDOM_EVENTS = [
     const hit = g.slice().sort(()=> Math.random()-0.5).slice(0, Math.max(2, Math.round(g.length * 0.15)));
     hit.forEach(m => { m.wear = Math.max(m.wear || 0, 72 + Math.random()*20); });
     everMachineBroken = true; // they are all past the service line now, which is also what unlocks the Mechanic
-    logEvent(`A power surge went through the floor - ${hit.length} machines are badly worn and need servicing (walk up and press F${tabUnlocked('tabStaff') ? ', or hire a Mechanic' : ''})`, '#ffb347');
+    logEvent(`A power surge went through the floor: ${hit.length} machines are badly worn and need servicing (walk up and press F${tabUnlocked('tabStaff') ? ', or hire a Mechanic' : ''})`, '#ffb347');
     return true;
   }},
   { weight:1.2, run(){
@@ -14458,7 +14458,7 @@ const RANDOM_EVENTS = [
     let made = 0;
     npcs.slice().sort(()=> Math.random()-0.5).forEach(n=>{ if(made < crew && !n.cheat && !n.caught){ n.cheat = true; made++; } });
     if(!made) return false;
-    logEvent(`Word is a crew of ${made} card counters just walked in - hope security is awake`, '#ffb347');
+    logEvent(`Word is a crew of ${made} card counters just walked in: hope security is awake`, '#ffb347');
     return true;
   }},
   { weight:1.5, run(){
@@ -14466,7 +14466,7 @@ const RANDOM_EVENTS = [
     if(!loos.length) return false;
     const m = loos[Math.floor(Math.random()*loos.length)];
     m.brokenLoo = 40 + Math.random()*40;
-    logEvent('A restroom has flooded - out of order until it is mopped up', '#ffb347');
+    logEvent('A restroom has flooded: out of order until it is mopped up', '#ffb347');
     return true;
   }},
   { weight:1.4, run(){
@@ -14474,19 +14474,19 @@ const RANDOM_EVENTS = [
     const g = makeNPC({ vip:true });
     g.isMember = true; g.points = 7000;
     reputation = Math.min(100, reputation + 3);
-    logEvent('A face off the television just checked in - the floor has noticed', '#e6c34a');
+    logEvent('A face off the television just checked in: the floor has noticed', '#e6c34a');
     return true;
   }},
   { weight:3, run(){
     const g = makeNPC({ vip:true });
-    logEvent('A VIP high roller has walked in - make it worth their while', '#e6c34a');
+    logEvent('A VIP high roller has walked in: make it worth their while', '#e6c34a');
     return g;
   }},
   { weight:3, run(){
     const room = Math.max(0, Math.min(6, effectiveParkingCapacity() - npcs.length));
     if(room < 3) return false;
     for(let i=0;i<room;i++) makeNPC();
-    logEvent(`A tour bus just pulled up - ${room} guests are heading in`, '#8fd6a8');
+    logEvent(`A tour bus just pulled up: ${room} guests are heading in`, '#8fd6a8');
     return true;
   }},
   { weight:2.5, run(){
@@ -14494,7 +14494,7 @@ const RANDOM_EVENTS = [
     if(!slots.length) return false;
     const m = slots[Math.floor(Math.random()*slots.length)];
     m.hotTime = 60;
-    logEvent(`${m.name} is running hot - guests are flocking to it (pays out extra for a minute)`, '#ffb347');
+    logEvent(`${m.name} is running hot: guests are flocking to it (pays out extra for a minute)`, '#ffb347');
     return true;
   }},
   { weight:1.5, run(){
@@ -14552,14 +14552,14 @@ const CHOICE_EVENTS = [
   { weight:2, run(){
     if(!machines.some(m => m.category === 'gambling' && isHighRollerMachine(m))) return false;
     return {
-      text: 'A well-known high roller wants to play your highest-limit table anonymously tonight - no fuss, no press.',
+      text: 'A well-known high roller wants to play your highest-limit table anonymously tonight: no fuss, no press.',
       defaultOption: 1,
       options: [
         { label:'Let them play quietly ($0)', run(){
           const g = makeNPC({ vip:true }); g.wantsMaxBet = true;
           reputation = Math.min(100, reputation + 4);
           inspectorTimer = Math.max(60, inspectorTimer - 90); // word travels both ways - a little more scrutiny too
-          logEvent('You quietly waved them through - the floor noticed, and so might an inspector', '#e6c34a');
+          logEvent('You quietly waved them through: the floor noticed, and so might an inspector', '#e6c34a');
         }},
         { label:'Turn them away', run(){
           logEvent('You played it safe and turned them away at the door', '#9fb3a8');
@@ -14571,17 +14571,17 @@ const CHOICE_EVENTS = [
     if(lifetimeRevenue() < 1000) return false;
     const cost = Math.round(300 + Math.random()*400);
     return {
-      text: `A local paper wants to run a feature on the casino - $${cost.toLocaleString()} for a proper shoot and a flattering write-up.`,
+      text: `A local paper wants to run a feature on the casino: $${cost.toLocaleString()} for a proper shoot and a flattering write-up.`,
       defaultOption: 1,
       options: [
         { label:`Pay for it ($${cost.toLocaleString()})`, run(){
-          if(cash < cost){ logEvent("Couldn't cover the feature - the offer quietly expired", '#9fb3a8'); return; }
+          if(cash < cost){ logEvent("Couldn't cover the feature: the offer quietly expired", '#9fb3a8'); return; }
           addCash(-cost);
           reputation = Math.min(100, reputation + 3 + cost/250);
-          logEvent(`The feature ran - a real reputation bump for $${cost.toLocaleString()}`, '#e6c34a');
+          logEvent(`The feature ran: a real reputation bump for $${cost.toLocaleString()}`, '#e6c34a');
         }},
         { label:'Decline (free)', run(){
-          logEvent('You passed on the feature - no cost, no bump either', '#9fb3a8');
+          logEvent('You passed on the feature: no cost, no bump either', '#9fb3a8');
         }},
       ],
     };
@@ -14593,7 +14593,7 @@ const CHOICE_EVENTS = [
     const npc = npcs.find(n => n.rid === e.id);
     if(!npc) return false;
     return {
-      text: `${e.name} is tapped out and asking to play on credit tonight - a marker, on your word alone.`,
+      text: `${e.name} is tapped out and asking to play on credit tonight: a marker, on your word alone.`,
       defaultOption: 1,
       options: [
         { label:'Extend the marker', run(){
@@ -14602,18 +14602,18 @@ const CHOICE_EVENTS = [
           if(paysBack){
             npc.wallet += amount;
             e.affinity = Math.min(100, e.affinity + 12);
-            logEvent(`${e.name} played it well and settled up with interest - +$${Math.round(amount*1.2).toLocaleString()}, real loyalty gained`, '#8fd6a8');
+            logEvent(`${e.name} played it well and settled up with interest: +$${Math.round(amount*1.2).toLocaleString()}, real loyalty gained`, '#8fd6a8');
             addCash(Math.round(amount * 1.2));
           } else {
             npc.wallet += amount;
             addCash(-amount);
             e.affinity = Math.max(0, e.affinity - 10);
-            logEvent(`${e.name} ran through the marker and then some - -$${amount.toLocaleString()}, and it cost some goodwill too`, '#e08a8a');
+            logEvent(`${e.name} ran through the marker and then some: -$${amount.toLocaleString()}, and it cost some goodwill too`, '#e08a8a');
           }
         }},
         { label:'Decline', run(){
           e.affinity = Math.max(0, e.affinity - 4);
-          logEvent(`You turned ${e.name} down - a little sting, nothing lasting`, '#9fb3a8');
+          logEvent(`You turned ${e.name} down: a little sting, nothing lasting`, '#9fb3a8');
         }},
       ],
     };
@@ -14629,7 +14629,7 @@ const CHOICE_EVENTS = [
     const buyout = Math.round(worst.cost * 0.5 + 150); // better than the usual hold-to-sell rate (cost*0.5)
     const label = worst.nick || worst.name;
     return {
-      text: `A distributor's rep noticed ${label} running well in the red and offers to haul it away for $${buyout.toLocaleString()} - better than the usual trade-in value.`,
+      text: `A distributor's rep noticed ${label} running well in the red and offers to haul it away for $${buyout.toLocaleString()}, better than the usual trade-in value.`,
       defaultOption: 1,
       options: [
         { label:`Take the deal ($${buyout.toLocaleString()})`, run(){
@@ -14638,7 +14638,7 @@ const CHOICE_EVENTS = [
           logEvent(`Traded in ${label} for $${buyout.toLocaleString()}`, '#8fd6a8');
           removeMachine(worst);
         }},
-        { label:"Keep it - it'll turn around", run(){
+        { label:"Keep it: it'll turn around", run(){
           logEvent(`Kept ${label} on the floor`, '#9fb3a8');
         }},
       ],
@@ -14844,7 +14844,7 @@ function updateBusinessPanel(){
   // real numbers, instead of one ambiguous line - this was previously the only place the club was
   // explained at all.
   if(!clubLevel){
-    document.getElementById('clubStatusP').innerHTML = "Not launched - buy the Player&#39;s Club Desk (Build tab, Amenities) to launch it at Tier 1.";
+    document.getElementById('clubStatusP').innerHTML = "Not launched: buy the Player&#39;s Club Desk (Build tab, Amenities) to launch it at Tier 1.";
   } else {
     const info = clubInfo(), total = counts.reduce((a,b)=>a+b,0);
     const open = clubOpen.has('club');
@@ -15221,9 +15221,9 @@ function updateHelpPanel(){
     </div>
 
     ${pane('overview',
-      `<p style="color:#9fb3a8;font-size:11px;margin:2px 0 10px;">You are the manager on the floor. Buy machines, keep guests happy, and take the house edge home. Keys mentioned around the tabs above are the ones you have set - change them in Settings &rarr; Keybinds.</p>` +
+      `<p style="color:#9fb3a8;font-size:11px;margin:2px 0 10px;">You are the manager on the floor. Buy machines, keep guests happy, and take the house edge home. Keys mentioned around the tabs above are the ones you have set: change them in Settings &rarr; Keybinds.</p>` +
       row('New here?', 'start with ' + lit('Getting around') + ' and ' + lit('Building') + ', then ' + lit('Running the casino') + ' once you have a few machines down.') +
-      row('Playing yourself', 'sit at any machine with ' + K('interact') + ' - see the ' + lit('Playing a machine') + ' tab for every game\'s keys.') +
+      row('Playing yourself', 'sit at any machine with ' + K('interact') + ', see the ' + lit('Playing a machine') + ' tab for every game\'s keys.') +
       row('Stuck on something', 'check ' + lit('Your tabs') + ' to see what is still locked and how to unlock it.'))}
 
     ${pane('controls',
@@ -15240,16 +15240,16 @@ function updateHelpPanel(){
       row(K('repeat'), 'grab another of the last thing you placed') +
       row(K('grab'), 'pick up something you already built and move it somewhere else, free') +
       row(K('cancel') + ' / ' + lit('Esc'), 'stop placing') +
-      row('Red ghost', 'it will not fit there - it overlaps something or runs into a wall') +
+      row('Red ghost', 'it will not fit there: it overlaps something or runs into a wall') +
       row('Hold right-click', 'on something you own sells it back for half') +
       row('Click', 'a gambling machine to set stakes, buy upgrades and repair it'))}
 
     ${pane('running',
-      row(lit('Close Casino'), 'bottom left. While closed no guests come in and you pay no wages or upkeep - build in peace.') +
+      row(lit('Close Casino'), 'bottom left. While closed no guests come in and you pay no wages or upkeep: build in peace.') +
       row('Speed 1x/2x/4x', 'how fast the day runs') +
       row('Day end', 'a report of what came in and went out. "View more" breaks it down.') +
       row('Upkeep', 'every machine costs a little each day; staff cost wages') +
-      row('Going broke', 'cash can go negative. Seven days in the red and you are bankrupt - an investor will bail you out twice per run.'))}
+      row('Going broke', 'cash can go negative. Seven days in the red and you are bankrupt. An investor will bail you out twice per run.'))}
 
     ${pane('playing',
       row(K('interact'), 'sit down at whatever you are looking at. Press it again to get up.') +
@@ -15271,7 +15271,7 @@ function updateHelpPanel(){
       row('Club & Guests tab', 'what guests are grumbling about, advertising, and the Player\'s Club all live there'))}
 
     ${pane('tabs',
-      TAB_UNLOCKS.map(u => row(`${u.name} [${u.key}]`, tabUnlocked(u.id) ? '<span style="color:#8fd6a8;">unlocked</span>' : `<span style="color:#9fb3a8;">locked - ${u.need}</span>`)).join('') +
+      TAB_UNLOCKS.map(u => row(`${u.name} [${u.key}]`, tabUnlocked(u.id) ? '<span style="color:#8fd6a8;">unlocked</span>' : `<span style="color:#9fb3a8;">locked: ${u.need}</span>`)).join('') +
       (locked.length ? '' : '<div style="color:#8fd6a8;margin-top:4px;">Everything is unlocked.</div>'))}
 
     ${pane('misc',
@@ -15624,7 +15624,7 @@ function setSandbox(on){
   document.getElementById('sandboxToggle').checked = sandbox;
   addCash(0);
   checkTabUnlocks(true);
-  logEvent(sandbox ? 'Sandbox on - unlimited cash, everything unlocked' : 'Sandbox off - back to your real books', '#e6c34a');
+  logEvent(sandbox ? 'Sandbox on: unlimited cash, everything unlocked' : 'Sandbox off: back to your real books', '#e6c34a');
 }
 document.getElementById('sandboxToggle').addEventListener('change', (e)=>{ e.stopPropagation(); setSandbox(e.target.checked); });
 document.getElementById('sandboxToggle').addEventListener('click', (e)=> e.stopPropagation());
@@ -15639,7 +15639,7 @@ setBigSpenderPct(bigSpenderPct);
 
 document.getElementById('exportBtn').addEventListener('click', (e)=>{
   e.stopPropagation();
-  if(!saveGame()){ logEvent('Could not export - the save failed', '#e08a8a'); return; }
+  if(!saveGame()){ logEvent('Could not export: the save failed', '#e08a8a'); return; }
   const blob = new Blob([localStorage.getItem(SAVE_KEY)], { type:'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -15674,7 +15674,7 @@ function importSave(text){
   let ok = false;
   try{ localStorage.setItem(SAVE_KEY, text); ok = loadGame(); } catch(e){ console.warn('Import failed', e); }
   if(ok){ saveGame(); logEvent('Save file imported', '#8fd6a8'); return; }
-  logEvent('That save would not load - your casino was restored', '#e08a8a');
+  logEvent('That save would not load: your casino was restored', '#e08a8a');
   try{ localStorage.setItem(SAVE_KEY, backup); loadGame(); } catch(e){ console.warn('Restore failed', e); }
 }
 
@@ -15688,9 +15688,9 @@ function rigWarning(m, short){
   // Green/not-green now reads the same unfairRig() boundary as guest mood and catchChance do - a slot
   // at 79% used to show this exact "passes inspection" text while already costing reputation behind the
   // scenes; 80% is the actual last fair value for a slot (2% is still the line for a table).
-  if(unfairRig(m) <= 0) return short ? '<span style="color:#8fd6a8;">Fair</span>' : '<span style="color:#8fd6a8;">Fair - passes inspection</span>';
+  if(unfairRig(m) <= 0) return short ? '<span style="color:#8fd6a8;">Fair</span>' : '<span style="color:#8fd6a8;">Fair: passes inspection</span>';
   const rig = rigLevel(m);
-  return `<span style="color:${rig>0.5?'#ff7a7a':'#e6c34a'};">Rigged - ${Math.round(catchChance(m)*100)}% caught if inspected</span>`;
+  return `<span style="color:${rig>0.5?'#ff7a7a':'#e6c34a'};">Rigged: ${Math.round(catchChance(m)*100)}% caught if inspected</span>`;
 }
 function openMachineConfig(m){
   closeManagedPopups('machineConfigPanel');
@@ -15705,7 +15705,7 @@ function openMachineConfig(m){
       ${cfg.lines.length > 1
         ? `<label style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;">Paylines
             <select id="cfgLines">${opts(cfg.lines, m.lines, v=>v+' line'+(v===1?'':'s'))}</select></label>`
-        : '<p style="color:#9fb3a8;font-size:11px;margin:0 0 6px;">Single payline - this cabinet only shows one row of symbols.</p>'}
+        : '<p style="color:#9fb3a8;font-size:11px;margin:0 0 6px;">Single payline: this cabinet only shows one row of symbols.</p>'}
       <p id="cfgStakeInfo" style="color:#cfd9d0;font-size:11px;margin:4px 0 8px 0;"></p>`;
   }
   if(m.type === 'cashier'){
@@ -15736,7 +15736,7 @@ function openMachineConfig(m){
   if(m.type === 'restaurant'){
     const q = diningQuality(), chefs = isStaffed(m) ? 1 : 0;
     html += `<p style="color:#9fb3a8;font-size:11px;margin:0 0 8px;">Guests come off the floor for dinner, pay for the meal, then go back to the tables in a better mood and with more time on their hands.</p>
-      <div style="display:flex;justify-content:space-between;"><span>Chef on this kitchen</span><span style="color:${chefs?'#8fd6a8':'#e08a8a'};">${chefs ? 'yes' : 'none - nothing is being cooked'}</span></div>
+      <div style="display:flex;justify-content:space-between;"><span>Chef on this kitchen</span><span style="color:${chefs?'#8fd6a8':'#e08a8a'};">${chefs ? 'yes' : 'none: nothing is being cooked'}</span></div>
       <div style="display:flex;justify-content:space-between;"><span>Dining tables</span><span>${dinerTables().length} (${dinerTables().length * DINER_SEATS} seats)</span></div>
       <div style="display:flex;justify-content:space-between;"><span>Kitchen quality</span><span style="color:#e6c34a;">${starString(q * 5)}</span></div>
       <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>Covers served here</span><span>${m.covers || 0}</span></div>
@@ -15809,7 +15809,7 @@ function openMachineConfig(m){
   }
   const refreshStake = ()=>{
     const el = document.getElementById('cfgStakeInfo');
-    if(el && cfg) el.textContent = `Guests bet $${fmtStake(slotUnit(m))} - $${fmtStake(slotUnit(m)*cfg.maxCredits)} per spin (${m.lines} x $${fmtStake(m.denom)} x 1-${cfg.maxCredits} credits)`;
+    if(el && cfg) el.textContent = `Guests bet $${fmtStake(slotUnit(m))} to $${fmtStake(slotUnit(m)*cfg.maxCredits)} per spin (${m.lines} x $${fmtStake(m.denom)} x 1-${cfg.maxCredits} credits)`;
   };
   if(cfg){
     refreshStake();
@@ -15868,7 +15868,7 @@ function updateRiggingPanel(){
     const cl = !!m.closed;
     return `<div style="position:relative;${cols}padding:${lone ? '6px 0 6px 30px' : '4px 0 4px 14px'};border-top:1px solid ${inner ? '#1d3a2e' : '#2a4a3c'};${cl?'opacity:.75;':''}">
       ${cl?'<div style="position:absolute;left:0;right:0;top:50%;height:2px;background:#e53935;pointer-events:none;"></div>':''}
-      <div>${label}${stake}${cl?' <span style="color:#ff6b6b;font-size:10px;font-weight:bold;">CLOSED - press F at it to unrig</span>':''}<div style="color:#9fb3a8;font-size:10px;">${lone ? '' : where + ' · '}lifetime ${life(m.lifetimeIncome||0)}</div></div>
+      <div>${label}${stake}${cl?' <span style="color:#ff6b6b;font-size:10px;font-weight:bold;">CLOSED: press F at it to unrig</span>':''}<div style="color:#9fb3a8;font-size:10px;">${lone ? '' : where + ' · '}lifetime ${life(m.lifetimeIncome||0)}</div></div>
       <input type="range" class="rigSlider" data-i="${idx}" min="${slotLike?SLOT_RTP_MIN:0}" max="${slotLike?SLOT_RTP_MAX:TABLE_RIG_MAX}" value="${val}" ${cl?"disabled":""} style="width:100%;">
       <span id="rigVal${idx}" style="text-align:right;">${slotLike?'RTP ':'Rig '}${val}%</span>
       <div><div id="rigState${idx}" data-short="${lone ? 1 : 0}" style="font-size:10px;">${cl?"<span style=\"color:#ff6b6b;\">Shut down by inspectors</span>":rigWarning(m, lone)}</div></div>
@@ -15898,7 +15898,7 @@ function updateRiggingPanel(){
   const slotHtml = section(slots), tableHtml = section(tables);
   riggingPanelEl.innerHTML = `
     ${panelHeadHtml('Rigging', 'riggingClose')}
-    <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Set the payout (slots, wheels) or rig level (tables). Rigging earns more but guests get grumpier, and an inspector may catch it. <span title="An inspector visits at random - you'll see him walk in - and may catch anything rigged; set a machine back to fair before he reaches it and it passes. Slots only count as rigged below 80% RTP; a 100% rig means guests never win." style="color:#e6c34a;cursor:help;">Hover for the rules.</span></p>
+    <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Set the payout (slots, wheels) or rig level (tables). Rigging earns more but guests get grumpier, and an inspector may catch it. <span title="An inspector visits at random (you'll see him walk in) and may catch anything rigged; set a machine back to fair before he reaches it and it passes. Slots only count as rigged below 80% RTP; a 100% rig means guests never win." style="color:#e6c34a;cursor:help;">Hover for the rules.</span></p>
     ${ctrl ? `
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px;">
       <label style="flex:1 1 220px;display:flex;align-items:center;gap:8px;">All slots RTP <input type="range" id="rigAllSlots" min="${SLOT_RTP_MIN}" max="${SLOT_RTP_MAX}" value="${mean(slots, 90)}" style="flex:1;"> <span id="rigAllSlotsVal" style="min-width:38px;text-align:right;">${mean(slots, 90)}%</span></label>
@@ -15990,7 +15990,7 @@ function updateBuildingPanel(){
     const st = own ? 'background:#7a2430;border-color:#c9a227;'
       : buy ? `background:rgba(230,195,74,${afford ? 0.28 : 0.08});border-color:${afford ? '#e6c34a' : '#6b5a2a'};cursor:${afford ? 'pointer' : 'not-allowed'};`
       : 'background:rgba(255,255,255,0.03);border-color:#24332c;';
-    const tip = own ? 'Your floor' : buy ? (afford ? `Buy this plot: $${price.toLocaleString()}` : `$${price.toLocaleString()} - not enough cash`) : full ? 'You own all the land you can' : 'Buy a plot next to it first';
+    const tip = own ? 'Your floor' : buy ? (afford ? `Buy this plot: $${price.toLocaleString()}` : `$${price.toLocaleString()} (not enough cash)`) : full ? 'You own all the land you can' : 'Buy a plot next to it first';
     plotCells += `<div class="${buy && afford ? 'bpPlot' : ''}" data-c="${c}" data-r="${r}" title="${tip}" style="aspect-ratio:1;border:1px solid;border-radius:2px;${st}"></div>`;
   }
   for(let c = PLOT_LAND.minCol; c <= PLOT_LAND.maxCol; c++) plotCells += c === Math.floor(-PLOT_X0 / PLOT) ? '<div title="Entrance" style="height:4px;margin:0 2px;background:#e6c34a;border-radius:1px;"></div>' : '<div></div>';
@@ -16020,7 +16020,7 @@ function updateBuildingPanel(){
     <p style="color:#9fb3a8;font-size:11px;margin:6px 0 0;">Interior walls (Build tab, Decor) use the same wallpaper.</p>
     <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Upper floor</div>
     ${upperBuilt
-      ? '<p style="margin:0;color:#cfd9d0;">Built. Place <b>Staircases</b> from the Build tab (Decor section - both ends need room) to connect the floors; every machine works upstairs too. Dealers and waiters stay on the ground floor.</p>'
+      ? '<p style="margin:0;color:#cfd9d0;">Built. Place <b>Staircases</b> from the Build tab (Decor section, both ends need room) to connect the floors; every machine works upstairs too. Dealers and waiters stay on the ground floor.</p>'
       : `<button class="hotbarSlot" id="bpUpper" style="width:100%;" ${cash < UPPER_FLOOR_COST ? 'disabled' : ''}>Build an upper floor ($${UPPER_FLOOR_COST.toLocaleString()})</button>`}
     <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Parking lot</div>
     <button class="hotbarSlot" id="bpParking" style="width:100%;" ${cash < parkingUpgradeCost ? 'disabled style="width:100%;opacity:.45;"' : ''}>Expand parking: ${parkingCapacity} &rarr; ${parkingCapacity + 5} spots ($${commas(parkingUpgradeCost)})</button>`;
@@ -16109,7 +16109,7 @@ function updateRegularsPanel(){
         <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:8px;">Visits<br><b style="font-size:16px;">${e.visits}</b></div>
         <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:8px;">Won off them<br><b style="font-size:16px;color:${e.net>=0?'#8fd6a8':'#e08a8a'};">${moneyStr(e.net)}</b></div>
         <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:8px;">Comps &amp; vouchers<br><b style="font-size:16px;color:#e08a8a;">-$${Math.round(e.compSpend||0).toLocaleString()}</b> <span style="font-size:10px;color:#9fb3a8;">(${e.comps||0})</span></div>
-        <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:8px;">Wallet<br><b style="font-size:16px;">~$${Math.round(e.wallet).toLocaleString()}</b></div>
+        <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:8px;">Wallet<br><b style="font-size:16px;">about $${Math.round(e.wallet).toLocaleString()}</b></div>
       </div>
       <div style="margin:10px 0 4px;color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Favourite games</div>
       <div style="font-size:12px;">${favs.length ? favs.map(([k,v])=>`${k} <span style="color:#9fb3a8;">(${fmtMoney(v)} bet)</span>`).join(' · ') : '<span style="color:#9fb3a8;">still finding their feet</span>'}</div>
@@ -16118,7 +16118,7 @@ function updateRegularsPanel(){
         ${[e.memory ? `"${e.memory.text}" <span style="color:#6b8078;font-style:normal;font-size:10px;">(day ${e.memory.day})</span>` : null,
            favs.length ? `"I keep coming back for ${favs[0][0]}."` : null]
           .filter(Boolean).map(l => `<div style="margin-bottom:3px;">${l}</div>`).join('')
-          || '<span style="color:#9fb3a8;font-style:normal;">Nothing notable yet - still getting to know the place.</span>'}
+          || '<span style="color:#9fb3a8;font-style:normal;">Nothing notable yet, still getting to know the place.</span>'}
       </div>
       <div style="margin:12px 0 4px;color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Keep them sweet</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">${compButtons(e)}</div>`;
@@ -16167,7 +16167,7 @@ function updateRegularsPanel(){
         </label>
         <span id="autoCompSpentLabel" style="color:#9fb3a8;">spent today: $${commas(Math.round(autoCompSpentToday))}${autoCompSmart ? '' : ' / $'+autoCompBudget}</span>
       </div>` : `<div style="color:#9fb3a8;font-size:10px;margin-bottom:6px;">${officeHint('relationsoffice')}</div>`}
-      ${rows || '<p style="color:#9fb3a8;">No regulars yet. Give guests a fair game and a good night - the ones who leave happy will start showing up here.</p>'}`;
+      ${rows || '<p style="color:#9fb3a8;">No regulars yet. Give guests a fair game and a good night. The ones who leave happy will start showing up here.</p>'}`;
   }
   regularsPanelEl.innerHTML = html;
   regularsPanelEl.querySelectorAll('.compBtn').forEach(b=>{
@@ -16678,9 +16678,9 @@ function updateHint(){
   const closest = raycastClosestMachine(); // the same pick as F and click, so the hint names what F acts on
   if(closest){
     let text = closest.nick ? `${closest.nick} (${closest.name})` : closest.name;
-    if(closest.broken){ hintEl.textContent = `${text} - BROKEN DOWN. Press F to repair ($${commas(repairCost(closest))})`; hintEl.style.opacity = 1; return; }
-    if(needsService(closest)){ hintEl.textContent = `${text} - needs a service (${Math.round(machineCondition(closest))}% condition). Press F to repair ($${commas(repairCost(closest))})`; hintEl.style.opacity = 1; return; }
-    if(closest.closed){ hintEl.textContent = `${text} - CLOSED by inspectors. Press F to unrig it and reopen`; hintEl.style.opacity = 1; return; }
+    if(closest.broken){ hintEl.textContent = `${text}: BROKEN DOWN. Press F to repair ($${commas(repairCost(closest))})`; hintEl.style.opacity = 1; return; }
+    if(needsService(closest)){ hintEl.textContent = `${text}: needs a service (${Math.round(machineCondition(closest))}% condition). Press F to repair ($${commas(repairCost(closest))})`; hintEl.style.opacity = 1; return; }
+    if(closest.closed){ hintEl.textContent = `${text}: CLOSED by inspectors. Press F to unrig it and reopen`; hintEl.style.opacity = 1; return; }
     if(closest.type === 'hldoor'){
       const R = hlRoomNow();
       hintEl.textContent = `${text} · ${R && R.valid ? (licenseInForce() ? 'room open at ' + hlMultOf(closest) + 'x' : 'room closed (licence)') : 'there is a gap in the walls or the room is the wrong size'} · press F for settings`; hintEl.style.opacity = 1; return;
@@ -16848,8 +16848,8 @@ function guestMood(n){
 function guestHintText(n){
   const [mood] = guestMood(n), where = n.machine ? ' at ' + (n.machine.nick || n.machine.name) : '';
   const net = Math.round(n.net || 0), swing = net === 0 ? 'even' : (net > 0 ? 'up $' + net : 'down $' + Math.abs(net));
-  const tell = n.cheat ? ' - watching the dealer a little too closely' : '';
-  return `${n.rid ? '\u2605 ' : ''}${n.name} - $${Math.round(n.wallet).toLocaleString()} on them, ${swing}, ${mood}${where}${tell}${n.rid ? ' (click for profile)' : ''}`;
+  const tell = n.cheat ? ', watching the dealer a little too closely' : '';
+  return `${n.rid ? '\u2605 ' : ''}${n.name}: $${Math.round(n.wallet).toLocaleString()} on them, ${swing}, ${mood}${where}${tell}${n.rid ? ' (click for profile)' : ''}`;
 }
 // C re-arms whatever you placed last, at the same angle - handy for rows of slots or a wall run.
 let lastPlacedKey = null, lastPlacedRot = 0;
@@ -16867,7 +16867,7 @@ const FIRST_STEPS = [
   { id:'machine',  text:'Buy your first machine (Build, key 1)',    done: ()=> machines.some(m => m.category === 'gambling') },
   { id:'open',     text:'Open the casino (bottom left)',            done: ()=> !casinoClosed },
   { id:'guest',    text:'Serve your first guest',                   done: ()=> totalGuestsServed > 0 },
-  { id:'amenity',  text:'Put in an amenity - a bar or restrooms',   done: ()=> machines.some(m => m.category === 'amenity' && !OFFICE_INFO[m.type]) },
+  { id:'amenity',  text:'Put in an amenity: a bar or restrooms',   done: ()=> machines.some(m => m.category === 'amenity' && !OFFICE_INFO[m.type]) },
   { id:'play',     text:'Sit down and play one yourself (F)',       done: ()=> playedAMachine },
   { id:'staff',    text:'Hire someone (Staff, key 3)',              done: ()=> staffNPCs.length > 0, lockedText: ()=> tabUnlocked('tabStaff') ? '' : 'Hire someone (Staff tab, unlocks at $500 revenue)' },
   { id:'day',      text:'Get through a full day',                   done: ()=> currentDay > 1 },
@@ -16881,7 +16881,7 @@ function updateChecklist(){
   if(done >= FIRST_STEPS.length){
     checklistDone = true;
     checklistEl.style.display = 'none';
-    logEvent('You have the hang of it - the rest is up to you', '#e6c34a');
+    logEvent('You have the hang of it: the rest is up to you', '#e6c34a');
     playSound('achievement');
     return;
   }
@@ -17009,7 +17009,7 @@ function animate(ts){        // machine - a standing banner says so regardless o
     nearestBroken = here.length ? here.reduce((best,m)=> (best === null || (m.x-player.pos.x)**2 + (m.z-player.pos.z)**2 < (best.x-player.pos.x)**2 + (best.z-player.pos.z)**2) ? m : best, null) : null;
     if(allBroken.length){
       let text;
-      if(here.length === 1 && !elsewhere) text = `${here[0].nick || here[0].name} is broken down - press F at it, or hire a Mechanic`;
+      if(here.length === 1 && !elsewhere) text = `${here[0].nick || here[0].name} is broken down: press F at it, or hire a Mechanic`;
       else if(!elsewhere) text = `${here.length} machines on this floor are broken down`;
       else if(!here.length) text = `${elsewhere} machine${elsewhere === 1 ? '' : 's'} broken down on the other floor`;
       else text = `${here.length} broken down here, ${elsewhere} more on the other floor`;
@@ -17240,7 +17240,7 @@ function benchTick(ts){
     const el = ts - R.start;
     if(el < BENCH.warmMs){
       benchCamera(Math.min(2, Math.floor(el / (BENCH.warmMs / 3))) * 10, true); // a look at each of the three views, so shaders and textures are ready
-      if(ts - R.lastBanner > 250){ R.lastBanner = ts; benchBannerSet(`${label} - warming up, ${Math.ceil((BENCH.warmMs - el) / 1000)} s`); }
+      if(ts - R.lastBanner > 250){ R.lastBanner = ts; benchBannerSet(`${label}: warming up, ${Math.ceil((BENCH.warmMs - el) / 1000)} s`); }
       return;
     }
     R.mStart = ts; R.prev = ts; benchCamera(0, false);
@@ -17253,7 +17253,7 @@ function benchTick(ts){
   R.guestSum += npcs.length; R.guestMin = Math.min(R.guestMin, npcs.length); R.guestMax = Math.max(R.guestMax, npcs.length);
   if(t >= BENCH.runMs){ benchFinish(); return; }
   benchCamera(t / 1000, false);
-  if(ts - R.lastBanner > 250){ R.lastBanner = ts; benchBannerSet(`${label} - measuring, ${Math.ceil((BENCH.runMs - t) / 1000)} s`); }
+  if(ts - R.lastBanner > 250){ R.lastBanner = ts; benchBannerSet(`${label}: measuring, ${Math.ceil((BENCH.runMs - t) / 1000)} s`); }
 }
 function benchBrowser(){
   const ua = navigator.userAgent; let m;
@@ -17394,7 +17394,7 @@ function benchSetup(){
   BENCH.guests = BENCH.info[BENCH.name].guests;
   BENCH.run = { start: 0, mStart: 0, prev: 0, frames: [], calls: 0, tris: 0, guestSum: 0, guestMin: 1e9, guestMax: 0, lastBanner: -1e9 };
   document.getElementById('benchBanner').style.display = 'flex';
-  benchBannerSet('Benchmark ' + BENCH.info[BENCH.name].title + ' - building the casino');
+  benchBannerSet('Benchmark ' + BENCH.info[BENCH.name].title + ': building the casino');
   benchBuild(BENCH.name);
 }
 // ---- the chooser in Settings (normal play) ----
@@ -17506,15 +17506,15 @@ function showBuildEarly(){
 }
 // Shots: dolly/crane (p0 -> p1 eye, t0 -> t1 look-at) or orbit (c centre, r radius, a0 -> a1 angle, h0 -> h1 eye height, ty look height).
 const SHOW_CAS = [   // the reel grows up: opening day, then a three-star room, then the five-star finale (the cheap builds come first)
-  { caption: 'Lucky Break  -  opening day', build: showBuildEarly, shots: [
+  { caption: 'Lucky Break: opening day', build: showBuildEarly, shots: [
     { dur: 6, fov: 62, p0:[0,2.0,15.5], p1:[0,2.5,3], t0:[0,1.4,-8], t1:[0,1.4,-12] },
     { dur: 6, fov: 60, p0:[-11,2.2,-2], p1:[11,2.4,-2], t0:[-6,1.3,-12], t1:[16,1.3,-10] },
   ] },
-  { caption: 'Emerald Room  -  three stars', build: showBuildMid, shots: [
+  { caption: 'Emerald Room: three stars', build: showBuildMid, shots: [
     { dur: 7, fov: 62, p0:[6,2.4,14], p1:[3,3.0,-10], t0:[0,1.8,-24], t1:[0,2.0,-30] },
     { dur: 7, fov: 56, orbit:{ c:[0,0,-20], r:9, a0:0.5, a1:-0.4, h0:2.9, h1:3.6, ty:1.1 } },
   ] },
-  { caption: 'The Gilded Floor  -  five stars', build: showBuildGrand, shots: [
+  { caption: 'The Gilded Floor: five stars', build: showBuildGrand, shots: [
     { dur: 7.5, fov: 62, p0:[5,2.5,14],   p1:[4,3.5,-12],  t0:[0,2.2,-31],  t1:[0,2.6,-40] },
     { dur: 7.5, fov: 56, orbit:{ c:[0,0,-18], r:8, a0:0.9, a1:2.5, h0:3.0, h1:3.6, ty:1.1 } },
     { dur: 7.5, fov: 64, p0:[-24.8,3.3,4], p1:[-24.8,3.5,-24], t0:[-30,1.2,-6], t1:[-30,1.4,-31] },
