@@ -136,6 +136,9 @@
   .helpTab{ background:rgba(0,0,0,0.3); border:1px solid #2a4a3c; color:#cfd9d0; border-radius:5px; padding:4px 12px; font-size:11px; cursor:pointer; }
   .helpTab:hover{ border-color:#c9a227; }
   .helpTab.active{ background:rgba(201,162,39,0.22); border-color:#e6c34a; color:#e6c34a; }
+  .panelHead{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .panelHead h3{ margin:0; color:#e6c34a; font-size:14px; font-weight:normal; }
+  .panelHead .hotbarSlot{ margin-left:auto; padding:4px 12px; }
   .statsCard{ background:rgba(0,0,0,0.22); border:1px solid #2a4a3c; border-radius:6px; padding:10px 12px; margin-bottom:12px; }
   .statsH{ color:#9fb3a8; font-size:11px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
   .statsLine{ margin:3px 0; }
@@ -269,9 +272,8 @@
 <button id="settingsBtn" style="position:fixed;top:14px;right:14px;background:#12241d;border:1px solid #c9a227;color:#f0e6d2;font-weight:bold;padding:8px 12px;border-radius:6px;cursor:pointer;z-index:6;"><svg class="ic"><use href="#i-gear"/></svg>Settings</button>
 <button id="helpBtn" style="position:fixed;top:14px;right:118px;background:#12241d;border:1px solid #c9a227;color:#f0e6d2;font-weight:bold;padding:8px 12px;border-radius:6px;cursor:pointer;z-index:6;"><svg class="ic"><use href="#i-help"/></svg>Help</button>
 <div id="staffPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.95);border:1px solid #c9a227;border-radius:6px;padding:12px 14px;color:#f0e6d2;font-size:12px;display:none;z-index:6;width:min(520px,94vw);max-height:90vh;overflow-y:auto;box-sizing:border-box;overscroll-behavior:contain;">
-  <h3 style="margin:0 0 8px 0;color:#e6c34a;font-size:13px;font-weight:normal;">Staff</h3>
+  <div class="panelHead"><h3>Staff</h3><button id="staffPanelClose" class="hotbarSlot" style="padding:4px 12px;">Close</button></div>
   <div id="staffList"></div>
-  <button id="staffPanelClose" class="hotbarSlot" style="width:100%;margin-top:8px;">Close</button>
 </div>
 <div id="statsPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.96);border:1px solid #c9a227;border-radius:8px;padding:12px 14px;color:#f0e6d2;font-size:12px;display:none;z-index:6;width:min(720px,94vw);max-height:96vh;overflow-y:auto;box-sizing:border-box;">
   <div style="display:flex;flex-direction:column;max-height:min(600px,88vh);">
@@ -281,7 +283,7 @@
         <button class="statsTab buildCatTab active" data-pane="overview">Overview</button>
         <button class="statsTab buildCatTab" data-pane="achievements">Achievements</button>
       </div>
-      <button id="statsPanelClose" class="hotbarSlot" style="padding:3px 10px;">Close</button>
+      <button id="statsPanelClose" class="hotbarSlot" style="padding:4px 12px;">Close</button>
     </div>
     <div style="flex:1;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;">
 
@@ -328,7 +330,7 @@
   </div>
 </div>
 <div id="moneyPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.97);border:1px solid #c9a227;border-radius:8px;padding:14px 16px;color:#f0e6d2;font-size:12px;display:none;z-index:8;width:min(860px,94vw);max-height:90vh;overflow-y:auto;box-sizing:border-box;">
-  <h3 style="margin:0 0 8px 0;color:#e6c34a;font-size:13px;font-weight:normal;">Money</h3>
+  <div class="panelHead"><h3>Money</h3><button id="moneyPanelClose" class="hotbarSlot" style="padding:4px 12px;">Close</button></div>
         <div class="statsCard">
           <div class="statsH">Today by department</div><div class="acctHint"></div>
           <div id="deptTable" style="font-size:11px;"></div>
@@ -353,7 +355,6 @@
           </div>
           <button id="loanRepayBtn" class="hotbarSlot" style="width:100%;margin-top:6px;display:none;">Pay it off</button>
         </div>
-  <button id="moneyPanelClose" class="hotbarSlot" style="width:100%;">Close</button>
 </div>
 <div id="helpPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.97);border:1px solid #c9a227;border-radius:8px;padding:16px 18px;color:#f0e6d2;font-size:12px;display:none;z-index:9;width:min(780px,95vw);max-height:90vh;overflow-y:auto;box-sizing:border-box;line-height:1.55;"></div>
 <div id="machineConfigPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.97);border:1px solid #c9a227;border-radius:8px;padding:16px 18px;color:#f0e6d2;font-size:12px;display:none;z-index:8;min-width:280px;"></div>
@@ -367,7 +368,7 @@
 </div>
 <div id="keybindPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.97);border:1px solid #c9a227;border-radius:8px;padding:14px 16px;color:#f0e6d2;font-size:12px;display:none;z-index:9;width:min(460px,94vw);max-height:88vh;overflow-y:auto;box-sizing:border-box;"></div>
 <div id="settingsPanel" style="position:fixed;top:56px;right:14px;background:rgba(18,36,29,0.95);border:1px solid #c9a227;border-radius:6px;padding:12px 16px 14px;color:#f0e6d2;font-size:12px;display:none;z-index:6;min-width:250px;max-height:calc(100vh - 112px);overflow-y:auto;box-sizing:border-box;">
-  <h3 style="margin:0 0 10px 0;color:#e6c34a;font-size:13px;font-weight:normal;">Settings</h3>
+  <div class="panelHead"><h3>Settings</h3><button id="settingsPanelClose" class="hotbarSlot" style="padding:4px 12px;">Close</button></div>
 
   <div style="color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin:0 0 5px;">Controls</div>
   <label style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">Mouse sensitivity <input type="range" id="mainSensSlider" min="1" max="10" value="3"></label>
@@ -473,7 +474,7 @@
 <div id="eventsPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.97);border:1px solid #c9a227;border-radius:8px;padding:14px 16px;color:#f0e6d2;font-size:12px;display:none;z-index:8;width:min(860px,94vw);max-height:90vh;overflow-y:auto;box-sizing:border-box;"></div>
 <div id="categoryPopup" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.97);border:1px solid #c9a227;border-radius:8px;padding:18px 20px;color:#f0e6d2;font-size:12px;display:none;z-index:8;width:min(900px,96vw);box-sizing:border-box;max-height:90vh;overflow-y:auto;"></div>
 <div id="clubPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.97);border:1px solid #c9a227;border-radius:8px;padding:14px 16px;color:#f0e6d2;font-size:12px;display:none;z-index:8;width:min(640px,94vw);max-height:90vh;overflow-y:auto;box-sizing:border-box;">
-  <h3 style="margin:0 0 8px 0;color:#e6c34a;font-size:13px;font-weight:normal;">Club &amp; Guests</h3>
+  <div class="panelHead"><h3>Club &amp; Guests</h3><button id="clubPanelClose" class="hotbarSlot" style="padding:4px 12px;">Close</button></div>
   <div class="statsCard">
     <div class="statsH">What guests are grumbling about</div>
     <div id="gripeBox" style="font-size:11px;"></div>
@@ -495,7 +496,6 @@
     <button id="clubBtn" class="hotbarSlot" style="width:100%;margin-top:6px;">Launch Player&#39;s Club ($2000)</button>
   </div>
   <p style="color:#9fb3a8;font-size:10px;margin:2px 2px 10px;">Regulars are about a fifth of your parking; a Player&#39;s Club raises the cap, a poor reputation lowers it. Parking and floor size live in the Building tab.</p>
-  <button id="clubPanelClose" class="hotbarSlot" style="width:100%;">Close</button>
 </div>
 
 <div id="devPanel" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(18,36,29,0.97);border:1px solid #c9a227;border-radius:8px;padding:16px 18px;color:#f0e6d2;font-size:12px;display:none;z-index:8;min-width:280px;max-width:340px;max-height:85vh;overflow-y:auto;">
@@ -1457,6 +1457,8 @@ function deskStatusText(desk){
   if(!checkInOpen()) return 'closed until ' + hourLabel(hotel.fromH);
   return desk.staffer ? 'clerk on the way' : 'no clerk';
 }
+// The header every side-tab panel shares: the title on the left, the Close button top right (same look as the Build panel's).
+const panelHeadHtml = (title, closeId)=> `<div class="panelHead"><h3>${title}</h3><button id="${closeId}" class="hotbarSlot" style="padding:4px 12px;">Close</button></div>`;
 function hourLabel(h){ const x = ((h % 24) + 24) % 24, h12 = x % 12 === 0 ? 12 : x % 12; return h12 + (x < 12 ? ' AM' : ' PM'); }
 function roomDoorPoint(m){ return localToWorld(m, 0, ROOM_TIERS[m.room.tier].d/2 + 1.1); }
 function deskGuestPoint(m){ return localToWorld(m, 0, 1.6); }
@@ -2159,7 +2161,7 @@ function updateHotelPanel(){
       ${open ? rs.map(x => roomRow(x.m, x.i)).join('') : ''}`;
   }).join('');
   hotelPanelEl.innerHTML = `
-    <h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:13px;">Hotel</h3>
+    ${panelHeadHtml('Hotel', 'hotelClose')}
     <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Build a front desk and guest rooms on any floor. Guests check in, rest, then play bigger. <span title="Every room also brings visitors of its own (one per Standard Room, two per Deluxe, three and a half per Suite). Housekeepers turn rooms around; a clerk keeps the desk moving. Walk up to any vacant room and press F to step inside any time - re-furnishing it still needs the casino closed first." style="color:#e6c34a;cursor:help;">Hover for more.</span></p>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">${card('frontdesk')}${card('room_std')}${card('room_dlx')}${card('room_suite')}</div>
     <div style="margin:10px 0 4px;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;">
@@ -2183,8 +2185,7 @@ function updateHotelPanel(){
     </div>
     <p style="color:#9fb3a8;font-size:11px;margin:4px 0 0;">A narrow window means fewer bookings; a wide one keeps the desk busy all night.</p>
     <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 2px;">Rooms</div>
-    ${roomRows || '<p style="color:#9fb3a8;">No rooms yet.</p>'}
-    <button id="hotelClose" class="hotbarSlot" style="width:100%;margin-top:10px;">Close</button>`;
+    ${roomRows || '<p style="color:#9fb3a8;">No rooms yet.</p>'}`;
   hotelPanelEl.querySelectorAll('.hSel').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); const k = b.dataset.key, on = buildType !== k; setBuildType(on ? k : null); hotelPanelEl.style.display = 'none'; if(on) requestPlay(); }));
   hotelPanelEl.querySelectorAll('.hRate').forEach(s=> s.addEventListener('input', ()=>{ hotel.rateMult[s.dataset.t] = parseInt(s.value) / 100; s.parentElement.lastElementChild.textContent = '~$' + Math.round(ROOM_TIERS[s.dataset.t].rate * (parseInt(s.value)/100)) + '/night'; }));
   hotelPanelEl.querySelectorAll('.hGrp').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); const t = b.dataset.t; if(hotelRowsOpen.has(t)) hotelRowsOpen.delete(t); else hotelRowsOpen.add(t); updateHotelPanel(); }));
@@ -14780,6 +14781,7 @@ settingsBtn.addEventListener('click', (e)=>{
   toggleManagedPopup('settingsPanel');
 });
 settingsPanel.addEventListener('click', (e)=> e.stopPropagation());
+document.getElementById('settingsPanelClose').addEventListener('click', (e)=>{ e.stopPropagation(); settingsPanel.style.display = 'none'; });
 const staffPanel = document.getElementById('staffPanel');
 staffPanel.addEventListener('click', (e)=> e.stopPropagation());
 document.getElementById('staffPanelClose').addEventListener('click', (e)=>{ e.stopPropagation(); staffPanel.style.display = 'none'; });
@@ -15214,7 +15216,7 @@ function updateHelpPanel(){
       <div style="display:flex;gap:4px;flex:1;flex-wrap:wrap;">
         ${tabDef.map(([k, l]) => `<button class="helpTab${k === 'overview' ? ' active' : ''}" data-pane="${k}">${l}</button>`).join('')}
       </div>
-      <button id="helpClose" class="hotbarSlot" style="padding:3px 10px;">Close</button>
+      <button id="helpClose" class="hotbarSlot" style="padding:4px 12px;">Close</button>
     </div>
 
     ${pane('overview',
@@ -15894,7 +15896,7 @@ function updateRiggingPanel(){
   const mean = (list, d) => list.length ? Math.round(list.reduce((x, m) => x + valOf(m), 0) / list.length) : d;
   const slotHtml = section(slots), tableHtml = section(tables);
   riggingPanelEl.innerHTML = `
-    <h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:13px;">Rigging</h3>
+    ${panelHeadHtml('Rigging', 'riggingClose')}
     <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Set the payout (slots, wheels) or rig level (tables). Rigging earns more but guests get grumpier, and an inspector may catch it. <span title="An inspector visits at random - you'll see him walk in - and may catch anything rigged; set a machine back to fair before he reaches it and it passes. Slots only count as rigged below 80% RTP; a 100% rig means guests never win." style="color:#e6c34a;cursor:help;">Hover for the rules.</span></p>
     ${ctrl ? `
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px;">
@@ -15904,8 +15906,7 @@ function updateRiggingPanel(){
     ` : `<div style="color:#9fb3a8;font-size:11px;margin-bottom:8px;">${officeHint('controlroom')}</div>`}
     ${slots.length ? `<div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:6px 0 2px;">Slots &amp; wheels</div>${slotHtml}` : ''}
     ${tables.length ? `<div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:10px 0 2px;">Tables</div>${tableHtml}` : ''}
-    ${gambling.length ? '' : '<p style="color:#9fb3a8;">No gambling machines yet.</p>'}
-    <button id="riggingClose" class="hotbarSlot" style="width:100%;margin-top:10px;">Close</button>`;
+    ${gambling.length ? '' : '<p style="color:#9fb3a8;">No gambling machines yet.</p>'}`;
   const apply = (m, v)=>{ if(isSlotLike(m)) m.payout = v/100; else m.edge = v/100; };
   const setValue = (i, v)=>{
     const m = riggingRows[i];
@@ -16006,7 +16007,7 @@ function updateBuildingPanel(){
   const walls = machines.filter(m => m.type === 'wall').length;
   const stars = computeCasinoStars().categories.find(c => c.name === 'Architecture');
   buildingPanelEl.innerHTML = `
-    <h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:13px;">Building</h3>
+    ${panelHeadHtml('Building', 'buildingClose')}
     <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Shape your casino. Bigger floors, better walls and a bigger lot all raise your Architecture stars (see Stats). Walk out the front door to see your parking lot.</p>
     <div style="margin-bottom:6px;">Floor: <b>${floorArea().toLocaleString()} m&sup2;</b> · Interior walls: <b>${walls}</b> · Architecture: <b style="color:#e6c34a;">${starString(stars.stars)}</b></div>
     <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:8px 0 4px;" title="Your casino opens plain. Each upgrade also lifts your Architecture stars.">Finishes</div>
@@ -16021,8 +16022,7 @@ function updateBuildingPanel(){
       ? '<p style="margin:0;color:#cfd9d0;">Built. Place <b>Staircases</b> from the Build tab (Decor section - both ends need room) to connect the floors; every machine works upstairs too. Dealers and waiters stay on the ground floor.</p>'
       : `<button class="hotbarSlot" id="bpUpper" style="width:100%;" ${cash < UPPER_FLOOR_COST ? 'disabled' : ''}>Build an upper floor ($${UPPER_FLOOR_COST.toLocaleString()})</button>`}
     <div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">Parking lot</div>
-    <button class="hotbarSlot" id="bpParking" style="width:100%;" ${cash < parkingUpgradeCost ? 'disabled style="width:100%;opacity:.45;"' : ''}>Expand parking: ${parkingCapacity} &rarr; ${parkingCapacity + 5} spots ($${commas(parkingUpgradeCost)})</button>
-    <button id="buildingClose" class="hotbarSlot" style="width:100%;margin-top:10px;">Close</button>`;
+    <button class="hotbarSlot" id="bpParking" style="width:100%;" ${cash < parkingUpgradeCost ? 'disabled style="width:100%;opacity:.45;"' : ''}>Expand parking: ${parkingCapacity} &rarr; ${parkingCapacity + 5} spots ($${commas(parkingUpgradeCost)})</button>`;
   buildingPanelEl.querySelectorAll('.bpPlot').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(buyPlot(+b.dataset.c, +b.dataset.r)) updateBuildingPanel(); }));
   buildingPanelEl.querySelectorAll('.bpFinish').forEach(b=> b.addEventListener('click', (e)=>{ e.stopPropagation(); if(buyFinish(b.dataset.row)) updateBuildingPanel(); }));
   buildingPanelEl.querySelectorAll('.bpWall').forEach(b=> b.addEventListener('click', (e)=>{
@@ -16092,7 +16092,7 @@ function updateRegularsPanel(){
   if(prof){
     const e = prof, [tier, col] = affinityTier(e.affinity), npc = e.onFloor ? npcs.find(n => n.rid === e.id) : null;
     const net = regularNet(e), favs = Object.entries(e.fav).sort((a,b)=>b[1]-a[1]).slice(0,4);
-    html = `<button id="regBack" class="hotbarSlot" style="margin-bottom:8px;">&larr; All regulars</button>
+    html = `${panelHeadHtml('Regulars', 'regularsClose')}<button id="regBack" class="hotbarSlot" style="margin-bottom:8px;">&larr; All regulars</button>
       <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
         <img src="${avatarURL(e.look, 96)}" width="96" height="96" style="border-radius:50%;border:2px solid ${col};">
         <div style="flex:1 1 220px;">
@@ -16120,8 +16120,7 @@ function updateRegularsPanel(){
           || '<span style="color:#9fb3a8;font-style:normal;">Nothing notable yet - still getting to know the place.</span>'}
       </div>
       <div style="margin:12px 0 4px;color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Keep them sweet</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">${compButtons(e)}</div>
-      <button id="regularsClose" class="hotbarSlot" style="width:100%;margin-top:12px;">Close</button>`;
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${compButtons(e)}</div>`;
   } else {
     const list = regularPool.slice().sort((a,b)=>{
       if(regularsSort === 'loyalty') return b.affinity - a.affinity;
@@ -16146,7 +16145,7 @@ function updateRegularsPanel(){
     }).join('');
     const sortBtn = (k, label)=> `<button class="hotbarSlot regSort" data-k="${k}" style="font-size:10px;padding:3px 8px;${regularsSort===k?'border-color:#e6c34a;color:#e6c34a;':''}">${label}</button>`;
     html = `
-      <h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:13px;">Regulars</h3>
+      ${panelHeadHtml('Regulars', 'regularsClose')}
       <p style="color:#9fb3a8;font-size:11px;margin:0 0 8px 0;">Guests who leave a night happy are remembered by name and come back. Click one for their profile, or click them on the floor. Comp them (one per regular per day) to boost loyalty; cheat them and they cool off and drift away. Your regular count is capped at about a fifth of your parking.</p>
       <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;align-items:center;">
         <span><b>${list.length}</b> / ${maxRegulars()} regulars</span><span>${here} on the floor now</span>
@@ -16167,8 +16166,7 @@ function updateRegularsPanel(){
         </label>
         <span id="autoCompSpentLabel" style="color:#9fb3a8;">spent today: $${commas(Math.round(autoCompSpentToday))}${autoCompSmart ? '' : ' / $'+autoCompBudget}</span>
       </div>` : `<div style="color:#9fb3a8;font-size:10px;margin-bottom:6px;">${officeHint('relationsoffice')}</div>`}
-      ${rows || '<p style="color:#9fb3a8;">No regulars yet. Give guests a fair game and a good night - the ones who leave happy will start showing up here.</p>'}
-      <button id="regularsClose" class="hotbarSlot" style="width:100%;margin-top:10px;">Close</button>`;
+      ${rows || '<p style="color:#9fb3a8;">No regulars yet. Give guests a fair game and a good night - the ones who leave happy will start showing up here.</p>'}`;
   }
   regularsPanelEl.innerHTML = html;
   regularsPanelEl.querySelectorAll('.compBtn').forEach(b=>{
@@ -16235,7 +16233,7 @@ function updateEventsPanel(){
   const chip = (l, v) => `<span style="display:inline-block;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,0.28);border:1px solid #2a4a3c;font-size:11px;white-space:nowrap;"><span style="color:#9fb3a8;">${l}</span> <b>${v}</b></span>`;
   const bar = (f, col, h) => `<div style="height:${h || 6}px;background:#0d1a14;border-radius:3px;overflow:hidden;"><div style="height:100%;width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%;background:${col};border-radius:3px;"></div></div>`;
   const tile = t => `<div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:7px 9px;"><div style="color:#9fb3a8;font-size:10px;">${t.l}</div><b style="font-size:16px;color:${t.c || 'inherit'};">${t.v}</b>${t.s ? ` <span style="color:#9fb3a8;font-size:10px;">${t.s}</span>` : ''}</div>`;
-  let html = `<h3 style="margin:0 0 4px 0;color:#e6c34a;font-weight:normal;font-size:13px;">Events</h3>
+  let html = `${panelHeadHtml('Events', 'eventsClose')}
     <p style="color:#9fb3a8;font-size:11px;margin:0 0 6px 0;">Book a night. The fee is paid when you book; cancel and half comes back.</p>`;
   if(eventActive){
     const ev = eventActive, def = EVENTS[ev.key], len = evLen(def), left = Math.max(0, Math.ceil((len - ev.t) / len * def.maxHours * 60));
@@ -16289,8 +16287,7 @@ function updateEventsPanel(){
     html += `<div style="${g}color:#9fb3a8;font-size:10px;letter-spacing:1px;text-transform:uppercase;"><span>Day</span><span>Event</span><span>Review</span><span>Seats / Tickets</span><span>Takings</span><span>Drinks</span><span>Fee</span><span>Net</span></div>`;
     html += eventHistory.map(h => `<div style="${g}padding:3px 0;border-top:1px solid #2a4a3c;font-size:11px;"><span>${h.day}</span><span>${h.name}</span><span style="color:${String(h.review).startsWith('rave') ? '#e6c34a' : String(h.review).startsWith('bad') ? '#e08a8a' : '#cfd9d0'};">${h.review}</span><span>${h.tickets}</span><span style="color:${h.ticketMoney < 0 ? '#e08a8a' : 'inherit'};">${money(h.ticketMoney)}</span><span>${money(h.drinks)}</span><span>${money(-h.fee)}</span><span style="color:${h.net >= 0 ? '#8fd6a8' : '#e08a8a'};font-weight:bold;">${money(h.net)}</span></div>`).join('');
   }
-  html += '<button id="eventsClose" class="hotbarSlot" style="width:100%;margin-top:12px;">Close</button>';
-  eventsPanelEl.innerHTML = html;
+    eventsPanelEl.innerHTML = html;
   eventsPanelEl.querySelectorAll('.evMore').forEach(b => b.addEventListener('click', (ev)=>{ ev.stopPropagation(); const k = b.dataset.k; if(evOpen.has(k)) evOpen.delete(k); else evOpen.add(k); updateEventsPanel(); }));
   eventsPanelEl.querySelectorAll('.evBook').forEach(b => b.addEventListener('click', (ev)=>{ ev.stopPropagation(); if(bookEvent(b.dataset.k, parseInt(b.dataset.d))) updateEventsPanel(); }));
   const c = document.getElementById('evCancel'); if(c) c.addEventListener('click', (ev)=>{ ev.stopPropagation(); cancelEventBooking(); updateEventsPanel(); });
