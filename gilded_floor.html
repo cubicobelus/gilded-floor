@@ -1459,7 +1459,8 @@ function deskStatusText(desk){
 }
 // The header every side-tab panel shares: the title on the left, the Close button top right (same look as the Build panel's).
 const panelHeadHtml = (title, closeId)=> `<div class="panelHead"><h3>${title}</h3><button id="${closeId}" class="hotbarSlot" style="padding:4px 12px;">Close</button></div>`;
-function hourLabel(h){ const x = ((h % 24) + 24) % 24, h12 = x % 12 === 0 ? 12 : x % 12; return h12 + (x < 12 ? ' AM' : ' PM'); }
+// The one clock format for every player-facing time: "7 PM", "1 AM", with minutes only off the hour ("5:30 PM"). Takes game hours 0 to 24 (fractions allowed).
+function hourLabel(h){ const tot = Math.round((((h % 24) + 24) % 24) * 60) % 1440, x = Math.floor(tot / 60), m = tot % 60, h12 = x % 12 === 0 ? 12 : x % 12; return h12 + (m ? ':' + String(m).padStart(2, '0') : '') + (x < 12 ? ' AM' : ' PM'); }
 function roomDoorPoint(m){ return localToWorld(m, 0, ROOM_TIERS[m.room.tier].d/2 + 1.1); }
 function deskGuestPoint(m){ return localToWorld(m, 0, 1.6); }
 
@@ -7291,7 +7292,7 @@ function evHourT(h){ return (h - 8) / 24 * DAY_LENGTH; }
 function evBoostT(def){ return evHourT(def.boostHour); }
 function evStartT(def){ return evHourT(def.startHour); }
 function evLen(def){ return def.maxHours / 24 * DAY_LENGTH; }
-function evHourText(h){ return String(((h % 24) + 24) % 24).padStart(2, '0') + ':00'; }
+function evHourText(h){ return hourLabel(h); }
 function evMoney(v){ return (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString(); }
 function eventStage(){ return machines.find(m => m.type === 'stage') || null; }
 // The crowd boost: from the event's boost hour until it ends.
@@ -7792,12 +7793,12 @@ const EVENTS = {
     key:'show', name:'Headline show', cost:500, cooldownDays:3, boost:0.3, ticket:35, maxWatchers:24,
     boostHour:18, startHour:19, maxHours:6,
     venueOk(){ return !!eventStage(); }, venueText:'Needs a Stage', venueGone:'stage sold',
-    timesText:'Crowds from 18:00, show at 19:00 until 01:00',
+    timesText:'Crowds from 6 PM, show at 7 PM until 1 AM',
     doorsText:"Doors open for tonight's show",
     lost(ev){ return machines.includes(ev.stage) ? null : 'stage sold'; },
     cleanup(ev){ releaseAllWatchers(); removeShowVisuals(); },
     liveStats(ev){ return [{ l:'Watching now', v:showWatcherCount() }, { l:'Tickets sold', v:ev.tickets, s:evMoney(ev.ticketMoney) }, { l:'Bar since showtime', v:evMoney(ledger.drinks - ev.drinks0) }]; },
-    desc:'A headline act takes the Stage from 19:00 to 01:00. Crowds build from 18:00 (+30% guests), and 10 to 24 pay $35 a head to watch (more when the night is well run), and they keep drinking. A well-run night earns a rave review; a shambles earns a bad one.',
+    desc:'A headline act takes the Stage from 7 PM to 1 AM. Crowds build from 6 PM (+30% guests), and 10 to 24 pay $35 a head to watch (more when the night is well run), and they keep drinking. A well-run night earns a rave review; a shambles earns a bad one.',
     requires: headlineRows,
     start(ev){
       ev.stage = eventStage(); ev.spots = showSpots(ev.stage); ev.cheerT = 6 + Math.random() * 6; ev.acc = 0;
@@ -7837,8 +7838,8 @@ const EVENTS = {
     key:'tourney', name:'Poker tournament', cost:400, cooldownDays:4, boost:0.2, unlockRevenue:TOURNEY_UNLOCK,
     boostHour:17, startHour:18, maxHours:9,
     venueOk(){ return tourneyTables().length >= 1; }, venueText:"Needs a Hold'em table with a dealer", venueGone:"no Hold'em table",
-    timesText:'Registration 17:00, cards at 18:00, hard stop 03:00',
-    desc:"A sit-and-go on your Hold'em tables. Registration opens at 17:00 (+20% guests): $200 a head, $160 into the prize pool and $40 to you. Cards go in the air at 18:00, 1,500 chips each, no rake, blinds rising every 10 minutes. Play goes on until there is a champion or 03:00 (then the chip leader wins). 1st takes 65% of the pool, 2nd 35%. You can enter too. More dealt tables, a staffed bar, security and restrooms fill the field and earn better reviews.",
+    timesText:'Registration 5 PM, cards at 6 PM, hard stop 3 AM',
+    desc:"A sit-and-go on your Hold'em tables. Registration opens at 5 PM (+20% guests): $200 a head, $160 into the prize pool and $40 to you. Cards go in the air at 6 PM, 1,500 chips each, no rake, blinds rising every 10 minutes. Play goes on until there is a champion or 3 AM (then the chip leader wins). 1st takes 65% of the pool, 2nd 35%. You can enter too. More dealt tables, a staffed bar, security and restrooms fill the field and earn better reviews.",
     requires: tourneyRows,
     regTick(b, dt){
       if(!tourney){ if(!tourneyTables().length) return; tourneyOpen(); }
@@ -7889,9 +7890,9 @@ const EVENTS = {
     key:'hiroll', name:'High-roller night', cost:750, cooldownDays:7, boost:0.1, unlockRevenue:HIROLL_UNLOCK,
     boostHour:15, startHour:16, maxHours:10,
     venueOk(){ return hirollTables().length >= 1; }, venueText:'Needs a High Roller table with a dealer', venueGone:'no High Roller table',
-    timesText:'Guests of honour arrive from 15:00, until 02:00',
+    timesText:'Guests of honour arrive from 3 PM, until 2 AM',
     doorsText:"The velvet rope is up for tonight's High-roller night",
-    desc:"Invited big players start arriving at 15:00 and make a long night of it, until 02:00, heading for your High Roller tables. A well-run night brings more of them (and the odd whale), and they stay longer and drink. There is no ticket money, and the house can lose on the night: a lucky guest can take thousands off you, a cold one can leave you thousands richer. Wide swings on purpose. A well-run night earns a rave review; a shambles earns a bad one.",
+    desc:"Invited big players start arriving at 3 PM and make a long night of it, until 2 AM, heading for your High Roller tables. A well-run night brings more of them (and the odd whale), and they stay longer and drink. There is no ticket money, and the house can lose on the night: a lucky guest can take thousands off you, a cold one can leave you thousands richer. Wide swings on purpose. A well-run night earns a rave review; a shambles earns a bad one.",
     requires: hirollRows,
     lost(ev){ return hirollTables().length ? null : 'no High Roller table left'; },
     regTick(b, dt){ if(hirollTables().length) hirollAdvance(dt, eventReadiness(hirollRows())); },
@@ -8509,7 +8510,7 @@ function licenseTick(){
   if(licenseHeld === null && hlTickN % 60 === 0 && !tipsSeen.has('licenseReady') && lifetimeRevenue() >= LICENSES.basic.revenue && licenseRequirements('basic').ok) tip('licenseReady', `The Basic licence is on sale in the Stats tab [4]: it brings a richer crowd and lets you build a High Limit Room.`);
   if(licenseHeld !== null){
     if(currentDay >= licenseNextAudit && dayTime >= LICENSE_AUDIT_TIME){
-      if(casinoClosed){ licenseNextAudit = currentDay + 1; logEvent('The licence audit was put off a day: the casino was closed at 14:00', '#9fb3a8'); }
+      if(casinoClosed){ licenseNextAudit = currentDay + 1; logEvent('The licence audit was put off a day: the casino was closed at 2 PM', '#9fb3a8'); }
       else runLicenseAudit();
     }
     const sus = licenseSuspended();
@@ -8769,7 +8770,7 @@ function openHlDoorPanel(m){
 function licenseCardHtml(){
   const L = LICENSES.basic, held = licenseHeld !== null, sus = licenseSuspended();
   const money = n => '$' + Math.round(n).toLocaleString();
-  const rules = `A licence is bought once and cannot be sold. Its fee is charged every day, even while it is suspended. Every ${LICENSE_AUDIT_DAYS} days at 14:00 an auditor checks the four things listed on the card (if the casino is closed at 14:00 the audit moves to the next day). `
+  const rules = `A licence is bought once and cannot be sold. Its fee is charged every day, even while it is suspended. Every ${LICENSE_AUDIT_DAYS} days at 2 PM an auditor checks the four things listed on the card (if the casino is closed at 2 PM the audit moves to the next day). `
     + `Pass all four and reputation goes up by ${LICENSE_PASS_REP}. Fail any and the first time is only a warning; fail the next audit as well and the licence is suspended for ${LICENSE_SUSPEND_DAYS} days: its benefits stop (what you built stays) until the suspension ends. `
     + `The Basic licence brings a richer crowd and lets you build a High Limit Doorway: wall off a room around it and every game inside plays at 2x, 3x or 5x minimum bets for big spenders.`;
   const tip = rules.replace(/"/g, '&quot;');
@@ -8792,7 +8793,7 @@ function licenseCardHtml(){
   const status = sus ? ['Suspended until Day ' + licenseSuspendedUntil, '#e08a8a'] : licenseFails >= 1 ? ['Warning: one failed audit', '#e6c34a'] : ['Good standing', '#8fd6a8'];
   h += `<b style="font-size:12px;color:${status[1]};">${status[0]}</b></div>
     <div style="font-size:11px;color:#cfd9d0;margin-top:4px;">Fee ${money(licenseDailyFee())} a day &middot; opens ${LICENSES[licenseHeld].opens}${sus ? ' (closed while suspended)' : ''}</div>
-    <div style="font-size:12px;margin-top:7px;">Next audit: <b>Day ${licenseNextAudit}</b> <span style="color:#9fb3a8;">(${left <= 0 ? 'today at 14:00' : 'in ' + left + (left === 1 ? ' day' : ' days')})</span></div>
+    <div style="font-size:12px;margin-top:7px;">Next audit: <b>Day ${licenseNextAudit}</b> <span style="color:#9fb3a8;">(${left <= 0 ? 'today at 2 PM' : 'in ' + left + (left === 1 ? ' day' : ' days')})</span></div>
     <div style="font-size:11px;margin-top:3px;color:#9fb3a8;">Last audit: ${last ? `Day ${last.day}, <b style="color:${last.ok ? '#8fd6a8' : '#e08a8a'};">${last.ok ? 'passed' : 'failed'}</b>${last.ok ? '' : ' (' + last.failed.map(id => (checks.find(c => c.id === id) || { id }).id).join(', ') + ')'}` : 'none yet'}</div>
     <div style="margin-top:6px;">${checks.map(c => line(c.ok, c.label, c.note)).join('')}</div>
     <div style="color:#6b7d70;font-size:10px;margin-top:6px;">The ticks show what an audit would find right now, so you can fix things ahead of time.</div>`;
@@ -16229,7 +16230,7 @@ function updateEventsPanel(){
   const scroll = eventsPanelEl.scrollTop;
   const money = v => (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v)).toLocaleString();
   const sh = t => `<div style="color:#9fb3a8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px;">${t}</div>`;
-  const hh = h => String(h % 24).padStart(2, '0') + ':00';
+  const hh = hourLabel;
   const chip = (l, v) => `<span style="display:inline-block;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,0.28);border:1px solid #2a4a3c;font-size:11px;white-space:nowrap;"><span style="color:#9fb3a8;">${l}</span> <b>${v}</b></span>`;
   const bar = (f, col, h) => `<div style="height:${h || 6}px;background:#0d1a14;border-radius:3px;overflow:hidden;"><div style="height:100%;width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%;background:${col};border-radius:3px;"></div></div>`;
   const tile = t => `<div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:7px 9px;"><div style="color:#9fb3a8;font-size:10px;">${t.l}</div><b style="font-size:16px;color:${t.c || 'inherit'};">${t.v}</b>${t.s ? ` <span style="color:#9fb3a8;font-size:10px;">${t.s}</span>` : ''}</div>`;
