@@ -3247,6 +3247,19 @@ function buildEntrance(){
 buildEntrance();
 
 // ---------------- Placeholder machines ----------------
+// World labels (name plates, wallet tags, floating money, signs) are depth-tested so walls, stairs and scenery hide them.
+// The vertex shader pulls the depth (not the position) of a label WORLD_LABEL_BIAS metres towards the camera, so the
+// guest or machine it belongs to never slices it. All of them share one shader program.
+const WORLD_LABEL_BIAS = 0.75;
+function worldSpriteMat(map){
+  const mat = new THREE.SpriteMaterial({ map, transparent:true, depthTest:true, depthWrite:false });
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace(/gl_Position\s*=\s*projectionMatrix\s*\*\s*mvPosition\s*;/,
+      'gl_Position = projectionMatrix * mvPosition; { vec4 gfP = projectionMatrix * (mvPosition + vec4(0.0, 0.0, min(' + WORLD_LABEL_BIAS.toFixed(2) + ', -mvPosition.z * 0.6), 0.0)); gl_Position.z = gfP.z / gfP.w * gl_Position.w; }');
+  };
+  mat.customProgramCacheKey = () => 'gfWorldLabel';
+  return mat;
+}
 // The placard over the door: the same gold Georgia on dark green as the casino's name sign (system font, nothing downloaded).
 function makeEntranceSign(text){
   const c = document.createElement('canvas');
@@ -3261,7 +3274,7 @@ function makeEntranceSign(text){
   ctx.fillStyle = '#e6c34a';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, 256, 66);
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest:false }));
+  const sprite = new THREE.Sprite(worldSpriteMat(new THREE.CanvasTexture(c)));
   sprite.scale.set(2.4, 0.6, 1);
   return sprite;
 }
@@ -3280,7 +3293,7 @@ function makeLabel(text){
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, 128, 32);
   const tex = new THREE.CanvasTexture(c);
-  const mat = new THREE.SpriteMaterial({ map: tex, depthTest:false });
+  const mat = worldSpriteMat(tex);
   const sprite = new THREE.Sprite(mat);
   sprite.scale.set(2.2, 0.55, 1);
   return sprite;
@@ -4306,7 +4319,7 @@ function makeBillboardSign(text, w, h, opts = {}){
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, c.width/2, c.height/2 + 2);
   const tex = new THREE.CanvasTexture(c);
-  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
+  const mat = worldSpriteMat(tex);
   const sprite = new THREE.Sprite(mat);
   sprite.scale.set(w, h, 1);
   return sprite;
@@ -8692,7 +8705,7 @@ function hlLabelSprite(lines, w, h){
   x.fillText(lines.a, 256, lines.b ? 40 : 56);
   if(lines.b){ x.fillStyle = '#cfd9d0'; x.font = '24px Arial'; x.fillText(lines.b, 256, 84); }
   const tex = new THREE.CanvasTexture(c);
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  const sp = new THREE.Sprite(worldSpriteMat(tex));
   sp.scale.set(w, h, 1); sp.renderOrder = 5;
   return sp;
 }
@@ -11568,7 +11581,7 @@ function makeWalletLabel(amount, prefix='', name=''){
   c.width = name ? 192 : 128; c.height = name ? 64 : 40;
   const ctx = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c);
-  const mat = new THREE.SpriteMaterial({ map: tex, depthTest:false });
+  const mat = worldSpriteMat(tex);
   const sprite = new THREE.Sprite(mat);
   sprite.scale.set(name ? 1.5 : 1.0, name ? 0.5 : 0.3, 1);
   sprite.userData = { canvas:c, ctx, texture:tex, prefix, name };
@@ -12147,7 +12160,7 @@ function spawnFloatingText(text, pos, color){
   ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 6;
   ctx.fillText(text, c.width/2, 30);
   const tex = new THREE.CanvasTexture(c);
-  const mat = new THREE.SpriteMaterial({ map: tex, depthTest:false, transparent:true });
+  const mat = worldSpriteMat(tex);
   const sprite = new THREE.Sprite(mat);
   sprite.scale.set(1.4 * c.width/200, 0.42, 1);
   sprite.position.copy(pos);
@@ -13984,6 +13997,40 @@ function releaseNpcFromMachine(npc, wasGambling){
     if(m.seatOwners) releaseSeat(m, npc.seatIndex, npc);
   }
   npc.machine = null;
+}
+
+// When two floating plates (guest names and wallets, machine name tags) overlap on screen, only the nearer one shows.
+// Runs ten times a second over the visible ones: project, sort by distance, keep a plate only if it clears every nearer kept one.
+// A hidden plate is moved to layer 1 (the camera only draws layer 0), so it costs no draw call.
+const labelOverlapList = [], labelOverlapKept = [], _lov = new THREE.Vector3();
+let labelOverlapT = 0;
+function updateLabelOverlap(dt){
+  labelOverlapT -= dt; if(labelOverlapT > 0) return; labelOverlapT = 0.1;
+  const list = labelOverlapList; list.length = 0;
+  const add = s => { if(s && s.visible && s.parent) list.push(s); };
+  for(let i = 0; i < npcs.length; i++){ const n = npcs[i]; if(n.mesh && n.mesh.visible) add(n.walletLabel); }
+  for(let i = 0; i < machines.length; i++) add(machines[i].label);
+  if(inspector) add(inspector.label);
+  const p00 = camera.projectionMatrix.elements[0], p11 = camera.projectionMatrix.elements[5];
+  const items = [];
+  for(let i = 0; i < list.length; i++){
+    const s = list[i]; _lov.copy(s.position).applyMatrix4(camera.matrixWorldInverse);
+    const d = -_lov.z;
+    if(d < 0.1){ s.layers.set(0); continue; }
+    _lov.copy(s.position).project(camera);
+    if(Math.abs(_lov.x) > 1.3 || Math.abs(_lov.y) > 1.3){ s.layers.set(0); continue; } // off screen: nothing to overlap
+    items.push({ s, d, x: _lov.x, y: _lov.y, hw: s.scale.x * 0.5 * p00 / d, hh: s.scale.y * 0.5 * p11 / d });
+  }
+  items.sort((a, b) => a.d - b.d);
+  const kept = labelOverlapKept; kept.length = 0;
+  for(let i = 0; i < items.length; i++){
+    const a = items[i]; let hit = false;
+    for(let j = 0; j < kept.length; j++){
+      const b = kept[j];
+      if(Math.abs(a.x - b.x) < (a.hw + b.hw) * 0.9 && Math.abs(a.y - b.y) < (a.hh + b.hh) * 0.9){ hit = true; break; }
+    }
+    if(hit) a.s.layers.set(1); else { a.s.layers.set(0); kept.push(a); }
+  }
 }
 
 function updateNPCs(dt){
@@ -17140,6 +17187,7 @@ function animate(ts){        // machine - a standing banner says so regardless o
   gfbSync();
   giSync();
   upiSync();
+  camera.updateMatrixWorld(); updateLabelOverlap(dt);
   renderer.render(scene, camera);
 }
 // ---------------- Benchmark ----------------
