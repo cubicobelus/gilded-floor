@@ -1082,7 +1082,7 @@ function makeWallMaterial(w, h){
   const m = new THREE.MeshStandardMaterial({ color: wp.pattern ? 0xffffff : new THREE.Color(wp.color), roughness: wp.pattern === 'marble' ? 0.3 : 0.8 });
   if(wp.pattern){
     const t = wallpaperTexture(wallpaperKey).clone(); t.needsUpdate = true;
-    t.repeat.set(Math.max(1, w/3), Math.max(1, h/3));
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w/3, h/3);   // one pattern tile is 3 m on every wall, short ones included
     m.map = t;
   }
   return m;
