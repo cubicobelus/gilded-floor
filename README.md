@@ -6,11 +6,11 @@ A first-person casino tycoon in your browser. You walk the floor yourself: place
 
 ## Play
 
-**[▶ Play in your browser](https://cubicobelus.github.io/gilded-floor/gilded_floor.html)**: nothing to download or install.
+**[▶ Play in your browser](https://cubicobelus.github.io/gilded-floor/)**: nothing to download or install.
 
 It is built for a desktop browser with a keyboard and mouse (it uses mouse look), so it is not meant for phones.
 
-To run it offline, download `gilded_floor.html` (open the file on GitHub and click "Download raw file", or use Code > Download ZIP) and open it in any modern browser. It is one self-contained file and needs no internet connection.
+To run it offline, download `index.html` (open the file on GitHub and click "Download raw file", or use Code > Download ZIP) and open it in any modern browser. It is one self-contained file and needs no internet connection.
 
 Click the page to start. You begin with $5,000 and a closed, empty casino: buy a first machine from the Build tab, then open the doors.
 
